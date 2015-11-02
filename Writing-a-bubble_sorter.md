@@ -1,5 +1,3 @@
-# Writing a `bubble_sorter`
-
 If you have read the general tutorial about [writing sorters](writing-sorter.md),
 you might be interested in a full concrete example. In this tutorial, we will see
 step by step how to implement a simple [bubble sort](https://en.wikipedia.org/wiki/Bubble_sort)
