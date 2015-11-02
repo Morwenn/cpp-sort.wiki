@@ -1,22 +1,12 @@
-**cpp-sort** uses function objects called *sorters* instead of regular function
-templates in order to implement sorting algorithms. The library provides two
-categories of sorters: generic sorters that will sort a collection with any given
-comparison function, and type-specific sorters which will be optimized to sort
-collections of a given type, and generally don't allow to use custom comparison
-functions due to the way they work.
+**cpp-sort** uses function objects called *sorters* instead of regular function templates in order to implement sorting algorithms. The library provides two categories of sorters: generic sorters that will sort a collection with any given comparison function, and type-specific sorters which will be optimized to sort collections of a given type, and generally don't allow to use custom comparison functions due to the way they work.
 
-While these function objects offer little more than regular sorting functions by
-themselves, you can use them together with [*sorter adapters*](sorter-adapters.md)
-to craft more elaborate sorters effortlessly. Every sorter is available in its own
-file. However, you can also include all the available sorters at once with the
-following line:
+While these function objects offer little more than regular sorting functions by themselves, you can use them together with *[[sorter adapters|Sorter adapters]]* to craft more elaborate sorters effortlessly. Every sorter is available in its own file. However, you can also include all the available sorters at once with the following line:
 
 ```cpp
 #include <cpp-sort/sorters.h>
 ```
 
-If you want to read more about sorters and/or write your own one, then you should
-have a look at [the dedicated page](writing-sorter.md).
+If you want to read more about sorters and/or write your own one, then you should have a look at [[the dedicated page|Writing a sorter]] or at [[a specific example|Writing a bubble_sorter]].
 
 ## Generic sorters
 
@@ -29,8 +19,7 @@ works and should accept any well-formed comparison function:
 #include <cpp-sort/sorters/default_sorter.h>
 ```
 
-Sorter striving to use a sorting algorithm as optimized as possible. The current
-implementation defines it as follows:
+Sorter striving to use a sorting algorithm as optimized as possible. The current implementation defines it as follows:
 
 ```cpp
 using default_sorter = self_sort_adapter<
@@ -83,10 +72,7 @@ Implements a [merge sort](https://en.wikipedia.org/wiki/Merge_sort).
     n log n     n log n     n log n     n           Yes         Bidirectional
     n log n     n log n     n²          n           Yes         Forward
 
-**Note:** the worst-case complexity of n² for forward iterators may only be
-reached when no additional memory can be allocated. That means that the sort
-won't ever have the worst-case memory *and* the worst-case complexity at the
-same time.
+**Note:** the worst-case complexity of n² for forward iterators may only be reached when no additional memory can be allocated. That means that the sort won't ever have the worst-case memory *and* the worst-case complexity at the same time.
 
 ### `pdq_sorter`
 
@@ -95,7 +81,6 @@ same time.
 ```
 
 Implements a [pattern-defeating quicksort](https://github.com/orlp/pdqsort).
-
 
     Best        Average     Worst       Memory      Stable      Iterators
     n           n log n     n log n     log n       No          Random access
@@ -108,7 +93,6 @@ Implements a [pattern-defeating quicksort](https://github.com/orlp/pdqsort).
 
 Implements a [quicksort](https://en.wikipedia.org/wiki/Quicksort).
 
-
     Best        Average     Worst       Memory      Stable      Iterators
     n log n     n log n     n²          n           No          Forward
 
@@ -120,7 +104,6 @@ Implements a [quicksort](https://en.wikipedia.org/wiki/Quicksort).
 
 Implements a [selection sort](https://en.wikipedia.org/wiki/Selection_sort).
 
-
     Best        Average     Worst       Memory      Stable      Iterators
     n²          n²          n²          1           No          Forward
 
@@ -130,8 +113,7 @@ Implements a [selection sort](https://en.wikipedia.org/wiki/Selection_sort).
 #include <cpp-sort/sorters/std_sorter.h>
 ```
 
-Uses the standard library [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort)
-to sort a collection.
+Uses the standard library [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort) to sort a collection.
 
     Best        Average     Worst       Memory      Stable      Iterators
     ?           n log n     n log n     ?           No          Random access
@@ -159,11 +141,7 @@ Implements a [vergesort](https://github.com/Morwenn/vergesort).
     n           n log n     n log n     n           No          Random access
     n           n log n     n²          n           No          Bidirectional
 
-**Note:** while the worst-case complexity is n², I don't even know how to reach
-such a case: the fallback quicksort tends to have its worst-case complexity for
-patterns and the vergesort layer defeats such patterns. Therefore, it *may* be
-impossible for this sort to have a quadratic behavior. If you ever find a way to
-trigger a quadratic behavior, don't hesitate to report it.
+**Note:** while the worst-case complexity is n², I don't even know how to reach such a case: the fallback quicksort tends to have its worst-case complexity for patterns and the vergesort layer defeats such patterns. Therefore, it *may* be impossible for this sort to have a quadratic behavior. If you ever find a way to trigger a quadratic behavior, don't hesitate to report it.
 
 ## Type-specific sorters
 
@@ -175,16 +153,16 @@ The following sorters are available but will only work for some specific types:
 #include <cpp-sort/sorters/spread_sorter.h>
 ```
 
-`spread_sorter` impements a [spreadsort](https://en.wikipedia.org/wiki/Spreadsort)
-and comes into three main flavours:
-
-* `integer_spread_sorter` works with any type satisfying `std::is_integral`.
-* `float_spread_sorter` works with any type satisfying `std::numeric_limits::is_iec559`.
-* `string_spread_sorter` works with `std::string` and `std::wstring` (if `wchar_t` is 2
-bytes). This sorter also supports reverse sorting with `std::greater<>`.
+`spread_sorter` implements a [spreadsort](https://en.wikipedia.org/wiki/Spreadsort).
 
     Best        Average     Worst       Memory      Stable      Iterators
     ?           n*(k/d)     n*(k/s+d)   n*(k/d)     No          Random access
+
+It comes into three main flavours (available individually if needed):
+
+* `integer_spread_sorter` works with any type satisfying `std::is_integral`.
+* `float_spread_sorter` works with any type satisfying `std::numeric_limits::is_iec559`.
+* `string_spread_sorter` works with `std::string` and `std::wstring` (if `wchar_t` is 2 bytes). This sorter also supports reverse sorting with `std::greater<>`.
 
 These three sorters are aggregated into one main sorter the following way:
 
