@@ -1,12 +1,12 @@
 * [[Home]]
 * Sorting library
-    * [`cppsort::sort`](https://github.com/Morwenn/cpp-sort/wiki/sort)
-    * [[Sorters|sorters]]
-    * [[Fixed-size sorters|fixed-sorters]]
-    * [[Sorter adapters|sorter-adapters]]
-    * [[Sorter facade|sorter-facade]]
-    * [[Sorter traits|sorter-traits]]
-* [[Miscellaneous utilities|utilities]]
+    * [`cppsort::sort`](https://github.com/Morwenn/cpp-sort/wiki/cppsort::sort)
+    * [[Sorters]]
+    * [[Fixed-size sorters]]
+    * [[Sorter adapters]]
+    * [[Sorter facade]]
+    * [[Sorter traits]]
+* [[Miscellaneous utilities]]
 * Tutorials
-    * [[Writing a sorter|writing-sorter]]
-    * [Writing a `bubble_sorter`](https://github.com/Morwenn/cpp-sort/wiki/writing-bubble-sorter)
+    * [[Writing a sorter]]
+    * [Writing a `bubble_sorter`](https://github.com/Morwenn/cpp-sort/wiki/writing-a-bubble_sorter)
