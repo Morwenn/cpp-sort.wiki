@@ -1,5 +1,3 @@
-# Fixed-size sorters
-
 Fixed-size sorters, sometimes called *fixed sorters* for simplicity are a special
 kind of sorters designed to sort a fixed number of values. Their `operator()` also
 takes a pair of iterators and an optional comparison function. Most of the time,
