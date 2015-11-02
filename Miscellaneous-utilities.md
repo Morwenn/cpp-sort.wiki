@@ -1,5 +1,3 @@
-# Miscellaneous utilities
-
 The following utilities are available in the directory `cpp-sort/utility`
 and live in the namespace `cppsort::utility`. While not directly related
 to sorting, they might be useful.
