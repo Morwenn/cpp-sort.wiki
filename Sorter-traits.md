@@ -1,5 +1,3 @@
-# Sorter traits
-
 ```cpp
 #include <cpp-sort/sorter_traits.h>
 ```
