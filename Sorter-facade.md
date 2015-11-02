@@ -1,5 +1,3 @@
-# Sorter facade
-
 The [`Sorter`](sorters.md) and `ComparisonSorter` require sorter implementers
 to implement a variety of methods (up to eight) with a redundancy factor that
 can be rather high. Therefore, **cpp-sort** provides a CRTP base class which
