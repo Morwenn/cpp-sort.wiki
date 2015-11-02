@@ -48,6 +48,6 @@ auto sort(Iterator first, Iterator last,
     -> decltype(auto);
 ```
 
-These overloads take an `Iterable` or a pair of `Iterator` and sort the corresponding collection in-place in ascending order using the given sorter. The comparator `compare` is used instead if provided and if the sorter satisfies the `ComparisonSorter` concept. The value returned corresponds to the value returned by the sorter when given the other parameters.
+These overloads take an `Iterable` or a pair of `Iterator` and sort the corresponding collection in-place in ascending order using the given sorter. The comparator `compare` is used instead if provided and if the sorter satisfies the `ComparisonSorter` concept. The returned value corresponds to the value returned by the sorter when given the other parameters.
 
 Note that there is some SFINAE magic happening to ensure that none of the overloads are ambiguous. This magic has been stripped from the documentation for clarity.
