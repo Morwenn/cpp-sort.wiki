@@ -55,7 +55,7 @@ Size | Algorithm
 9 | Insertion sort
 10 | Insertion sort
 11 | Insertion sort
-12 | [Double insertion sort](research.md)
+12 | [Double insertion sort](https://github.com/Morwenn/cpp-sort/wiki/Original-research#double-insertion-sort)
 13 | Double insertion sort
 
 However, many of the dedicated sorting algorithms are probably still suboptimal and could use a merge insertion sort instead.
