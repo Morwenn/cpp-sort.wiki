@@ -1,5 +1,3 @@
-# Sorter adapters
-
 Sorter adapters are the main reason for using sorter function objects instead
 of regular functions. A *sorter adapter* is a class template that takes another
 `Sorter` template parameter and alters its behavior. The resulting class can be
