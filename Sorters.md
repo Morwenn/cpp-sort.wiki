@@ -1,5 +1,3 @@
-# Sorters
-
 **cpp-sort** uses function objects called *sorters* instead of regular function
 templates in order to implement sorting algorithms. The library provides two
 categories of sorters: generic sorters that will sort a collection with any given
