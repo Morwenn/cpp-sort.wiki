@@ -1,5 +1,3 @@
-# Writing a sorter
-
 In this tutorial, you will learn the quirks involved in writing a good sorter to
 wrap a sorting algorithm. Writing a basic sorter is easy, but getting everything
 right to the details might be a bit tricky from time to time. This guide should
