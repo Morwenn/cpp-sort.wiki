@@ -30,7 +30,7 @@ This algorithm was originally used in **cpp-sort** to generate small array sorts
 
 While trying to reimplement size-optimal sorting networks as described by [*Finding Better Sorting Networks*](https://etd.ohiolink.edu/!etd.send_file?accession=kent1239814529), I ended up implementing a sorting network of size 24 whose size was equivalent to that of the one described in the paper (123 compare-exchange units). However, it seems that this sorting network does not use an odd-even merge network but another merge network. From this network, it was also trivial to generate the corresponding network of size 23, whose size also corresponds to the best-known one (118). Here are the two networks and the corresponding sequences of indices:
 
-![Sorting network 23](http://i.imgur.com/gH4JnFP.png)
+![Sorting network 23](https://github.com/Morwenn/cpp-sort/wiki/images/sorting-network-23.png)
 
     [[0, 1],[2, 3],[4, 5],[6, 7],[8, 9],[10, 11],[12, 13],[14, 15],[16, 17],[18, 19],[20, 21]]
     [[1, 3],[5, 7],[9, 11],[0, 2],[4, 6],[8, 10],[13, 15],[17, 19],[12, 14],[16, 18],[20, 22]]
@@ -51,7 +51,7 @@ While trying to reimplement size-optimal sorting networks as described by [*Find
     [[6, 8],[10, 12],[14, 16],[7, 9],[11, 13],[15, 17]]
     [[1, 2],[3, 4],[5, 6],[7, 8],[9, 10],[11, 12],[13, 14],[15, 16],[17, 18],[19, 20],[21, 22]]
 
-![Sorting network 24](http://i.imgur.com/qjQrWgj.png)
+![Sorting network 24](https://github.com/Morwenn/cpp-sort/wiki/images/sorting-network-24.png)
 
     [[0, 1],[2, 3],[4, 5],[6, 7],[8, 9],[10, 11],[12, 13],[14, 15],[16, 17],[18, 19],[20, 21],[22, 23]]
     [[1, 3],[5, 7],[9, 11],[0, 2],[4, 6],[8, 10],[13, 15],[17, 19],[21, 23],[12, 14],[16, 18],[20, 22]]
