@@ -1,5 +1,3 @@
-# `cppsort::sort`
-
 `cppsort::sort` has several overloads. Some take a [sorter](sorters.md) to sort
 the given iterable while others call the library's default sorter instead. It is
 designed so that it is possible to pass either a collection so sort or a pair of
