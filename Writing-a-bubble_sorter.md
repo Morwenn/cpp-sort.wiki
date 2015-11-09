@@ -223,6 +223,8 @@ auto bubble_sort(ForwardIterator first, StrictWeakOrdering compare,
 struct bubble_sorter:
     cppsort::sorter_facade<bubble_sorter>
 {
+    using cppsort::sorter_facade<bubble_sorter>::operator();
+
     // Pair of iterators overload
     template<
         typename ForwardIterator,
@@ -251,6 +253,6 @@ struct bubble_sorter:
 };
 ```
 
-Note that we didn't import any `operator()` overload from `sorter_facade` in this version of `bubble_sorter`: this is because they are unneeded, we already provide all the interesting overloads. Moreover, they may make some overloads ambiguous and we want to avoid that. `sorter_facade` still provides the full set of conversions to function pointers.
+Note that we did import `operator()` overload from `sorter_facade` even though it isn't useful in this version of `bubble_sorter`: `sorter_facade` currently provides overloads for iterables and for `std::less` when none are provided. All of these scenarios are actually handled directly in our `bubble_sorter` implementation. However, future versions of **cpp-sort** might add additional overloads to `sorter_facade`; importing `operator()` is a way to make your sorter benefit from the future improvements for free.
 
 And that's it: we have covered pretty much every interesting aspect of writing a simple comparison sorter and we have seen how to implement some small optimizations without too much effort. I hope you enjoyed the tutorial, even if bubble sort is not the most interesting sorting algorithm around. You can find the full implementation in the examples folder :)
