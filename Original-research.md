@@ -26,9 +26,17 @@ As the regular insertion sort, it comes into two flavours: the version that uses
 
 This algorithm was originally used in **cpp-sort** to generate small array sorts, but it has since been mostly dropped in favour of better alternatives depending on the aim of the small array sort.
 
+### Half-cleaner network tricks
+
+A half-cleaner network is a comparison network of depth 1 in which input line i is compared with line `i + n/2` for `i = 1, 2, ..., n/2`. For the sake of simplicity, we only consier networks whose size is even. This kind f network is mostly mentioned to describe a particular step in bitonic sorting networks. I played a bit with half-cleaners to try to create new merging networks. The results are of course not as good as the existing sorting networks, but interesting nonetheless.
+
+When given two sorted inputs of size `n/2`, a half-cleaner seems to have the following property: the first element of the output will be the smallest of the network and the last element of the output will be the greatest f the network. Moreover, both halves of the output are sorted. That means that it is possible to create what I would call a *shrinking merge* network that half-cleans the input of size `n`, then half-cleans the output of size `n-2`, then half-cleans the output of size `n-4`, etc... While easy to implement, it is a merging network slower than the most well-known ones and is of depth `n/2`, which is rather bad...
+
+Anyway, the nice property of this half-cleaning is that it can be performed on networks of any size. It means that it is for example possible to half-clean an input of size 12 (elements 1 and 12 will be in their final position, elements [2-6] and [7-11] are sorted), then to sort the elements 2 and 11 and to perform an odd-even merge on the elements [3-10]. Once again, it does not produce better results than an odd-even merge, but it's easy to implement for any size of arrays and is sometimes as good as an odd-even merge.
+
 ### Sorting networks 23 and 24
 
-While trying to reimplement size-optimal sorting networks as described by [*Finding Better Sorting Networks*](https://etd.ohiolink.edu/!etd.send_file?accession=kent1239814529), I ended up implementing a sorting network of size 24 whose size was equivalent to that of the one described in the paper (123 compare-exchange units). However, it seems that this sorting network does not use an odd-even merge network but another merge network. From this network, it was also trivial to generate the corresponding network of size 23, whose size also corresponds to the best-known one (118). Here are the two networks and the corresponding sequences of indices:
+While trying to reimplement size-optimal sorting networks as described by [*Finding Better Sorting Networks*](https://etd.ohiolink.edu/!etd.send_file?accession=kent1239814529), I ended up implementing a sorting network of size 24 whose size was equivalent to that of the one described in the paper (123 compare-exchange units). However, it seems that this sorting network does not use an odd-even merge network but another merge network, obtained by the method described in the previous section. From this network, it was also trivial to generate the corresponding network of size 23, whose size also corresponds to the best-known one (118). Here are the two networks and the corresponding sequences of indices:
 
 ![Sorting network 23](https://github.com/Morwenn/cpp-sort/wiki/images/sorting-network-23.png)
 
