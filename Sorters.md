@@ -113,10 +113,22 @@ Implements a [selection sort](https://en.wikipedia.org/wiki/Selection_sort).
 #include <cpp-sort/sorters/std_sorter.h>
 ```
 
-Uses the standard library [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort) to sort a collection.
+Uses the standard library [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort) to sort a collection. While the complexity guarantees are only partial in the standard, here is what's expected:
 
     Best        Average     Worst       Memory      Stable      Iterators
-    ?           n log n     n log n     ?           No          Random access
+    n           n log n     n log n     1           No          Random access
+
+### `std_stable_sorter`
+
+```cpp
+#include <cpp-sort/sorters/std_stable_sorter.h>
+```
+
+Uses the standard library [`std::stable_sort`](http://en.cppreference.com/w/cpp/algorithm/stable_sort) to sort a collection. Its complexity depends on whether it can allocate additional memory or not. While the complexity guarantees are only partial in the standard, here is what's expected:
+
+    Best        Average     Worst       Memory      Stable      Iterators
+    n log n     n log n     n log n     n           Yes         Random access
+    n log² n    n log² n    n log² n    1           Yes         Random access
 
 ### `tim_sorter`
 
@@ -124,7 +136,7 @@ Uses the standard library [`std::sort`](http://en.cppreference.com/w/cpp/algorit
 #include <cpp-sort/sorters/tim_sorter.h>
 ```
 
-Implements a [timsort](https://en.wikipedia.org/wiki/Timsort).
+Implements a [timsort](https://en.wikipedia.org/wiki/Timsort). While the sort is stable and the complexity guarantees are good enough, this sorter is rather slow compared to the other ones when the data distribution is random.
 
     Best        Average     Worst       Memory      Stable      Iterators
     n           n log n     n log n     n           Yes         Random access
