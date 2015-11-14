@@ -1,8 +1,8 @@
-If you have read the general tutorial about [[writing sorters|Writing a sorter]], you might be interested in a full concrete example. In this tutorial, we will see step by step how to implement a simple [bubble sort](https://en.wikipedia.org/wiki/Bubble_sort) and how to write a `bubble_sorter` to wrap it.
+If you have read the general tutorial about [[writing sorters|Writing a sorter]], you might be interested in a full concrete example. In this tutorial, we will see step by step how to implement a simple [bubble sort](https://en.wikipedia.org/wiki/Bubble_sort) and how to write a `bubble_sorter` to wrap it. Step by step.
 
 ## The bubble sort algorithm
 
-The bubble sort is a simple algorithm that goes through an iterable, comparing adjacent elements and switching them if they are not in order. There are some very specific cases where it might be the ideal algorithm, but it is useless most of the time. Anyway, here a basic implementation, taking a pair of iterators like many standard library algorithms:
+The bubble sort is a simple sorting algorithm that goes through a collection, comparing adjacent elements and switching them if they are not in order. It does so repeatedly until the collection is sorted. There are some very specific cases where it might be the ideal algorithm, but it is useless most of the time. Anyway, here a basic implementation, taking a pair of iterators like many standard library algorithms:
 
 ```cpp
 template<typename RandomAccessIterator>
@@ -47,7 +47,7 @@ Some versions of `bubble_sort` track whether swaps were actually performed durin
 
 ## A simple `bubble_sorter`
 
-Now that we have a working `bubble_sort` algorithm, we will wrap it into a sorter so that it can use the full potential of the **cpp-sort** tools when needed. Here is a very basic `bubble_sorter` implementation:
+Now that we have a working `bubble_sort` algorithm, we will wrap it into a sorter so that it can benefit from the many tools available in **cpp-sort** when needed. Here is a very basic `bubble_sorter` implementation:
 
 ```cpp
 struct bubble_sorter
@@ -61,14 +61,11 @@ struct bubble_sorter
 };
 ```
 
-Unfortunately, **cpp-sort** requires sorters to be convertible to function pointers and to implement range-based algorithms too. Implementing by hand the whole set of features is boring and error-prone. Fortunately, **cpp-sort** provides the utility class template [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade) to automagically generate the missing feature from an iterator-based `operator()`:
+Unfortunately, **cpp-sort** requires sorters to implement range-based algorithms too in order to satisfy the `Sorter` concept. Implementing by hand the whole set of features is boring and error-prone. Fortunately, **cpp-sort** provides the utility class template [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade) to automagically generate the missing features when an iterator-based `operator()` exists:
 
 ```cpp
-struct bubble_sorter:
-    cppsort::sorter_facade<bubble_sorter>
+struct bubble_sorter_impl
 {
-    using cppsort::sorter_facade<bubble_sorter>::operator();
-
     template<typename BidirectionalIterator>
     auto operator()(BidirectionalIterator first, BidirectionalIterator last) const
         -> void
@@ -76,9 +73,13 @@ struct bubble_sorter:
         bubble_sort(first, last);
     }
 };
+
+struct bubble_sorter:
+    cppsort::sorter_facade<bubble_sorter_impl>
+{};
 ```
 
-Now our `bubble_sorter` satisfies the library's requirements and implements all the additional features without too much additional work. However, we might also want it to work in an [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter), the main building block which allows to merge different sorters together. In order to do so, we will need to specialize the class [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits) for our `bubble_sorter` to explicitly document the sorter's stability and the category of iterators it works with:
+Now our `bubble_sorter` satisfies the library's requirements and implements all the additional features without too much additional work. However, we might also want it to play nice with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter), the main building block which allows to merge different sorters together. In order to do so, we need to specialize the class [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits) for our `bubble_sorter`, where we explicitly document the sorter's stability and the category of iterators it works with:
 
 ```cpp
 namespace cppsort
@@ -122,11 +123,8 @@ auto bubble_sort(BidirectionalIterator first, BidirectionalIterator last,
 **cpp-sort** is designed to handle both comparison and non-comparison sorters. There isn't much to change to make `bubble_sorter` use the new addition to its underlying sorting algorithm:
 
 ```cpp
-struct bubble_sorter:
-    cppsort::sorter_facade<bubble_sorter>
+struct bubble_sorter_impl
 {
-    using cppsort::sorter_facade<bubble_sorter>::operator();
-
     template<
         typename BidirectionalIterator,
         typename StrictWeakOrdering = std::less<>
@@ -138,9 +136,13 @@ struct bubble_sorter:
         bubble_sort(first, last, compare);
     }
 };
+
+struct bubble_sorter:
+    cppsort::sorter_facade<bubble_sorter_impl>
+{};
 ```
 
-With this addition, a `bubble_sorter` instance can be called with a custom comparison function or without one, defaulting to `std::less<>`. Note that `sorter_facade` still generates the appropriate overloads so that the sorter can still be called with either a pair of iterators, a pair of iterators and a comparison function, a range or a range and a comparison functions. It aso makes sure that an instance of `bubble_sorter` can be converted to a function pointer corresponding to any of the four overloads of `operator()`.
+With this addition, a `bubble_sorter` instance can be called with a custom comparison function or without one, defaulting to `std::less<>`. Note that `sorter_facade` generates the appropriate overloads so that the sorter can still be called with either a pair of iterators, a pair of iterators and a comparison function, a collection or a collection and a comparison function. It also ensures that an instance of `bubble_sorter` can be converted to a function pointer corresponding to any of the four overloads of `operator()`.
 
 ## Using `bubble_sorter` with forward iterators
 
@@ -220,11 +222,8 @@ auto bubble_sort(ForwardIterator first, StrictWeakOrdering compare,
     }
 }
 
-struct bubble_sorter:
-    cppsort::sorter_facade<bubble_sorter>
+struct bubble_sorter_impl
 {
-    using cppsort::sorter_facade<bubble_sorter>::operator();
-
     // Pair of iterators overload
     template<
         typename ForwardIterator,
@@ -251,8 +250,12 @@ struct bubble_sorter:
         );
     }
 };
+
+struct bubble_sorter:
+    cppsort::sorter_facade<bubble_sorter_impl>
+{};
 ```
 
-Note that we did import `operator()` overload from `sorter_facade` even though it isn't useful in this version of `bubble_sorter`: `sorter_facade` currently provides overloads for iterables and for `std::less` when none are provided. All of these scenarios are actually handled directly in our `bubble_sorter` implementation. However, future versions of **cpp-sort** might add additional overloads to `sorter_facade`; importing `operator()` is a way to make your sorter benefit from the future improvements for free.
+Note that `sorter_facade` will make sure to call our new `operator()` for ranges instead of dispatching the call to the overload that takes a pair of iterators when given a full collection, so everything should work smoothly enough.
 
 And that's it: we have covered pretty much every interesting aspect of writing a simple comparison sorter and we have seen how to implement some small optimizations without too much effort. I hope you enjoyed the tutorial, even if bubble sort is not the most interesting sorting algorithm around. You can find the full implementation in the examples folder :)
