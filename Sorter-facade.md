@@ -80,21 +80,21 @@ not provide overloads for `operator()` taking custom comparison functions.
 ```cpp
 template<typename Iterable>
 auto operator()(Iterable& iterable, std::less<>) const
-    -> decltype(Sorter{}(iterable));
+    -> decltype(Sorter::operator()(iterable));
 
 template<typename Iterator>
 auto operator()(Iterator first, Iterator last, std::less<>) const
-    -> decltype(Sorter{}(first, last));
+    -> decltype(Sorter::operator()(first, last));
 
 template<typename Iterable>
 auto operator()(Iterable& iterable,
                 std::less<typename std::iterator_traits<decltype(std::begin(iterable))>::value_type>) const
-    -> decltype(Sorter{}(iterable));
+    -> decltype(Sorter::operator()(iterable));
 
 template<typename Iterator>
 auto operator()(Iterator first, Iterator last,
                 std::less<typename std::iterator_traits<Iterator>::value_type>) const
-    -> decltype(Sorter{}(first, last));
+    -> decltype(Sorter::operator()(first, last));
 ```
 
-While is does not appear in the signatures above, there are some SFINAE tricks to ensure that these overloads are generated only if the adapted sorter is not already a comparison sorter.
+While is does not appear in the signatures above, there are some SFINAE tricks to ensure that these overloads are generated only if the adapted sorter is not already a comparison sorter, but also to handle some tricky corner cases.
