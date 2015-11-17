@@ -1,5 +1,6 @@
 * [[Home]]
 * Sorting library
+    * [[Library concepts]]
     * [`cppsort::sort`](https://github.com/Morwenn/cpp-sort/wiki/sorting-function)
     * [[Sorters]]
     * [[Fixed-size sorters]]
