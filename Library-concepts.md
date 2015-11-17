@@ -29,4 +29,4 @@
 
 * *Stability*: a sorting algorithm is *stable* if it preserves the relative order of equivalent elements. While it does not matter when the equivalence relationship is also an equality relationship, it may have its importance in other situations. It is possible to query the stability of a sorter thanks to the [`is_stable`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_stable) sorter trait.
 
-        static constexpr stability = cppsort::is_stable<cppsort::tim_sorter>;
+        static constexpr bool stability = cppsort::is_stable<cppsort::tim_sorter>;
