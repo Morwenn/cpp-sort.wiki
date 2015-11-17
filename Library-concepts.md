@@ -8,20 +8,25 @@
 
     Some algorithms don't accept such an additional parameter. It may be because they implement a non-comparison sort instead, a sorting algorithm that uses the properties of the elements to perform the sort rather than a comparison function (for example a [radix sort](https://en.wikipedia.org/wiki/Radix_sort)).
 
-* *Fixed-size sorter*:
+* *Fixed-size sorter*:  [[fixed-size sorters]] are a special breed of sorters designed to sort a fixed number of values. While they try their best to be full-fledge sorters, they are definitely not full-fledge sorters and probably don't blend as well as one would like into the library. Their main advantage is that they can be more performant than regular sorters in some specific scenarios.
 
 * *Iterator category*: the C++ standard defines [several categories of iterators](http://en.cppreference.com/w/cpp/iterator) such as forward iterators, bidirectional iterators or random-access iterators. The standard library uses [iterator tags](http://en.cppreference.com/w/cpp/iterator/iterator_tags) to document the category of an iterator. These categories are important since algorithms are designed to work with some categories of iterators and not with other categories, and those in this library are not different: in-place sorting needs at least forward iterators. You can use the [`iterator_category`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#iterator_category) sorter trait to get the least constrained iterator category associated with a sorter.
 
         using category = cppsort::iterator_category<cppsort::merge_sorter>;
 
-* *Projection*: some algorithm accept a projection as an additional parameter. A projection is a unary function that allows to "view" the values of a collection differently. For example it may allow to sort a collection of values on a specific field. The available sorting algorithms transform projections on the fly so that pointers to member data can also be used as projections. Projections were pioneered by the [Adobe Source Libraries](http://stlab.adobe.com/) and also appear in the more recent [Ranges TS](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/n4560.pdf).
+* *Projection*: some sorters accept a projection as an additional parameter. A projection is a unary function that allows to "view" the values of a collection differently. For example it may allow to sort a collection of values on a specific field. The available sorting algorithms transform projections on the fly so that pointers to member data can also be used as projections. Projections were pioneered by the [Adobe Source Libraries](http://stlab.adobe.com/) and also appear in the more recent [Ranges TS](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/n4560.pdf).
 
         struct wrapper { int value; };
         std::vector<wrapper> collection = { /* ... */ };
         cppsort::sort(collection, &wrapper::value);
 
-* *Sorter*:
+* *Sorter*: [[sorters]] are the protagonists in this library. They are function objects implementing specific sorting algorithms. Their `operator()` is overloaded so that it can handle iterables, pairs of iterators and conditionally overloaded so that it can handle user-provided comparison and/or projection functions.
 
-* *Sorter adapter*:
+        cppsort::pdq_sorter{}(std::begin(collection), std::end(collection),
+                              std::greater<>{}, &wrapper::value);
 
-* *Stability*:
+* *Sorter adapter*: [[sorter adapters]] are class templates that take one or several sorters and produce a new sorter from the parameters. What a sorter adapter can do is not constrained. For example, **cpp-sort** contains adapters to count the number of comparisons performed by a sorting algorithms or to aggregate several sorters together. The best way to learn more about them is still to read the dedicated section in the documentation. 
+
+* *Stability*: a sorting algorithm is *stable* if it preserves the relative order of equivalent elements. While it does not matter when the equivalence relationship is also an equality relationship, it may have its importance in other situations. It is possible to query the stability of a sorter thanks to the [`is_stable`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_stable) sorter trait.
+
+        static constexpr stability = cppsort::is_stable<cppsort::tim_sorter>;
