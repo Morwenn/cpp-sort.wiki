@@ -1,4 +1,4 @@
-**cpp-sort** uses function objects called *sorters* instead of regular function templates in order to implement sorting algorithms. The library provides two categories of sorters: generic sorters that will sort a collection with any given comparison function, and type-specific sorters which will be optimized to sort collections of a given type, and generally don't allow to use custom comparison functions due to the way they work.
+**cpp-sort** uses function objects called *sorters* instead of regular function templates in order to implement sorting algorithms. The library provides two categories of sorters: generic sorters that will sort a collection with any given comparison function, and type-specific sorters which will be optimized to sort collections of a given type, and generally don't allow to use custom comparison functions due to the way they work. Generic sorters may also take an additional projection parameter, allowing the algorithm to "view" the data to sort through an on-the-fly transformation.
 
 While these function objects offer little more than regular sorting functions by themselves, you can use them together with *[[sorter adapters|Sorter adapters]]* to craft more elaborate sorters effortlessly. Every sorter is available in its own file. However, you can also include all the available sorters at once with the following line:
 
@@ -10,8 +10,7 @@ If you want to read more about sorters and/or write your own one, then you shoul
 
 ## Generic sorters
 
-The following sorters are available and will work with any type for which `std::less`
-works and should accept any well-formed comparison function:
+The following sorters are available and will work with any type for which `std::less` works and should accept any well-formed comparison function:
 
 ### `default_sorter`
 
@@ -46,8 +45,8 @@ using default_sorter = self_sort_adapter<
 
 Implements a [heapsort](https://en.wikipedia.org/wiki/Heapsort).
 
-    Best        Average     Worst       Memory      Stable      Iterators
-    n log n     n log n     n log n     1           No          Random access
+    Best        Average     Worst       Memory      Stable      Projection  Iterators  
+    n log n     n log n     n log n     1           No          Yes         Random access
 
 ### `insertion_sorter`
 
@@ -57,8 +56,8 @@ Implements a [heapsort](https://en.wikipedia.org/wiki/Heapsort).
 
 Implements an [insertion sort](https://en.wikipedia.org/wiki/Insertion_sort).
 
-    Best        Average     Worst       Memory      Stable      Iterators
-    n           n²          n²          1           Yes         Forward
+    Best        Average     Worst       Memory      Stable      Projection  Iterators
+    n           n²          n²          1           Yes         Yes         Forward
 
 ### `merge_sorter`
 
@@ -68,9 +67,9 @@ Implements an [insertion sort](https://en.wikipedia.org/wiki/Insertion_sort).
 
 Implements a [merge sort](https://en.wikipedia.org/wiki/Merge_sort).
 
-    Best        Average     Worst       Memory      Stable      Iterators
-    n log n     n log n     n log n     n           Yes         Bidirectional
-    n log n     n log n     n²          n           Yes         Forward
+    Best        Average     Worst       Memory      Stable      Projection  Iterators
+    n log n     n log n     n log n     n           Yes         Yes         Bidirectional
+    n log n     n log n     n²          n           Yes         Yes         Forward
 
 **Note:** the worst-case complexity of n² for forward iterators may only be reached when no additional memory can be allocated. That means that the sort won't ever have the worst-case memory *and* the worst-case complexity at the same time.
 
@@ -82,8 +81,8 @@ Implements a [merge sort](https://en.wikipedia.org/wiki/Merge_sort).
 
 Implements a [pattern-defeating quicksort](https://github.com/orlp/pdqsort).
 
-    Best        Average     Worst       Memory      Stable      Iterators
-    n           n log n     n log n     log n       No          Random access
+    Best        Average     Worst       Memory      Stable      Projection  Iterators
+    n           n log n     n log n     log n       No          Yes         Random access
 
 ### `quick_sorter`
 
@@ -93,8 +92,8 @@ Implements a [pattern-defeating quicksort](https://github.com/orlp/pdqsort).
 
 Implements a [quicksort](https://en.wikipedia.org/wiki/Quicksort).
 
-    Best        Average     Worst       Memory      Stable      Iterators
-    n log n     n log n     n²          n           No          Forward
+    Best        Average     Worst       Memory      Stable      Projection  Iterators
+    n log n     n log n     n²          n           No          Yes         Forward
 
 ### `selection_sorter`
 
@@ -104,8 +103,8 @@ Implements a [quicksort](https://en.wikipedia.org/wiki/Quicksort).
 
 Implements a [selection sort](https://en.wikipedia.org/wiki/Selection_sort).
 
-    Best        Average     Worst       Memory      Stable      Iterators
-    n²          n²          n²          1           No          Forward
+    Best        Average     Worst       Memory      Stable      Projection  Iterators
+    n²          n²          n²          1           No          Yes         Forward
 
 ### `std_sorter`
 
@@ -115,8 +114,8 @@ Implements a [selection sort](https://en.wikipedia.org/wiki/Selection_sort).
 
 Uses the standard library [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort) to sort a collection. While the complexity guarantees are only partial in the standard, here is what's expected:
 
-    Best        Average     Worst       Memory      Stable      Iterators
-    n           n log n     n log n     1           No          Random access
+    Best        Average     Worst       Memory      Stable      Projection  Iterators
+    n           n log n     n log n     1           No          No          Random access
 
 ### `std_stable_sorter`
 
@@ -126,9 +125,9 @@ Uses the standard library [`std::sort`](http://en.cppreference.com/w/cpp/algorit
 
 Uses the standard library [`std::stable_sort`](http://en.cppreference.com/w/cpp/algorithm/stable_sort) to sort a collection. Its complexity depends on whether it can allocate additional memory or not. While the complexity guarantees are only partial in the standard, here is what's expected:
 
-    Best        Average     Worst       Memory      Stable      Iterators
-    n log n     n log n     n log n     n           Yes         Random access
-    n log² n    n log² n    n log² n    1           Yes         Random access
+    Best        Average     Worst       Memory      Stable      Projection  Iterators
+    n log n     n log n     n log n     n           Yes         No          Random access
+    n log² n    n log² n    n log² n    1           Yes         No          Random access
 
 ### `tim_sorter`
 
@@ -138,8 +137,8 @@ Uses the standard library [`std::stable_sort`](http://en.cppreference.com/w/cpp/
 
 Implements a [timsort](https://en.wikipedia.org/wiki/Timsort). While the sort is stable and the complexity guarantees are good enough, this sorter is rather slow compared to the other ones when the data distribution is random.
 
-    Best        Average     Worst       Memory      Stable      Iterators
-    n           n log n     n log n     n           Yes         Random access
+    Best        Average     Worst       Memory      Stable      Projection  Iterators
+    n           n log n     n log n     n           Yes         Yes         Random access
 
 ### `verge_sorter`
 
@@ -149,9 +148,9 @@ Implements a [timsort](https://en.wikipedia.org/wiki/Timsort). While the sort is
 
 Implements a [vergesort](https://github.com/Morwenn/vergesort).
 
-    Best        Average     Worst       Memory      Stable      Iterators
-    n           n log n     n log n     n           No          Random access
-    n           n log n     n²          n           No          Bidirectional
+    Best        Average     Worst       Memory      Stable      Projection  Iterators
+    n           n log n     n log n     n           No          Yes         Random access
+    n           n log n     n²          n           No          Yes         Bidirectional
 
 **Note:** while the worst-case complexity is n², I don't even know how to reach such a case: the fallback quicksort tends to have its worst-case complexity for patterns and the vergesort layer defeats such patterns. Therefore, it *may* be impossible for this sort to have a quadratic behavior. If you ever find a way to trigger a quadratic behavior, don't hesitate to report it.
 
@@ -167,13 +166,13 @@ The following sorters are available but will only work for some specific types:
 
 `spread_sorter` implements a [spreadsort](https://en.wikipedia.org/wiki/Spreadsort).
 
-    Best        Average     Worst       Memory      Stable      Iterators
-    ?           n*(k/d)     n*(k/s+d)   n*(k/d)     No          Random access
+    Best        Average     Worst       Memory      Stable      Projection  Iterators
+    ?           n*(k/d)     n*(k/s+d)   n*(k/d)     No          No          Random access
 
 It comes into three main flavours (available individually if needed):
 
-* `integer_spread_sorter` works with any type satisfying `std::is_integral`.
-* `float_spread_sorter` works with any type satisfying `std::numeric_limits::is_iec559`.
+* `integer_spread_sorter` works with any type satisfying the trait `std::is_integral`.
+* `float_spread_sorter` works with any type satisfying the trait `std::numeric_limits::is_iec559`.
 * `string_spread_sorter` works with `std::string` and `std::wstring` (if `wchar_t` is 2 bytes). This sorter also supports reverse sorting with `std::greater<>`.
 
 These three sorters are aggregated into one main sorter the following way:
