@@ -191,20 +191,24 @@ namespace cppsort
 }
 ```
 
-## Final optimizations
+## Handling projection parameters
 
-Our current version of `bubble_sort` has to compute the size of the collection to sort prior to the actual sort. This is not optimal since some of the containers in the standard library know their size and can provide it in O(1). **cpp-sort** makes it possible to easily use this information: the function [`utility::size`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#size) takes a container and returns the result of the member function `size` if the container has one, and `std::distance(std::begin(container), std::end(container))` instead if it doesn't have such a member function. This small tool allows us to rewrite `bubble_sort` and `bubble_sorter` so that they can take advantage of this information when available:
+Projections are functions that can be used to "view" the values to sort differently during the comparison. Most of the comparison sorters in **cpp-sort** take an optional projection parameter. The bubble sort being a comparison sorter, it may be interesting to have it handle projections too. In order to do that, we will have to alter both the sorting algorithm and the sorter. Fortunately, the modification are pretty straigthforward: in the algorithm, we only have to add another parameter and use it on the values that are being compared:
 
 ```cpp
 template<
     typename ForwardIterator,
-    typename StrictWeakOrdering
+    typename StrictWeakOrdering,
+    typename Projection
 >
-auto bubble_sort(ForwardIterator first, StrictWeakOrdering compare,
-                 std::size_t size)
+auto bubble_sort(ForwardIterator first, ForwardIterator last,
+                 StrictWeakOrdering compare, Projection projection)
     -> void
 {
+    auto size = std::distance(first, last);
     if (size < 2) return;
+
+    auto&& proj = cppsort::utility::as_function(projection);
 
     while (--size)
     {
@@ -212,7 +216,68 @@ auto bubble_sort(ForwardIterator first, StrictWeakOrdering compare,
         ForwardIterator next = std::next(current);
         for (std::size_t i = 0 ; i < size ; ++i)
         {
-            if (compare(*next, *current))
+            if (compare(proj(*next), proj(*current)))
+            {
+                std::iter_swap(current, next);
+            }
+            ++next;
+            ++current;
+        }
+    }
+}
+```
+
+Note the use of [`utility::as_function`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#as_function) used to transform the projection parameter. While using the raw projection would have been enough in most scenarios, this line makes it possible to pass pointers to member data instead of functions so that the algorithm can sort the collection on a specific field; this is a rather powerful mechanism. Now, to the sorter:
+
+```cpp
+struct bubble_sorter_impl
+{
+    template<
+        typename ForwardIterator,
+        typename StrictWeakOrdering = std::less<>,
+        typename Projection = cppsort::utility::identity,
+        typename = std::enable_if_t<cppsort::is_projection_iterator<
+            Projection, ForwardIterator, StrictWeakOrdering
+        >>
+    >
+    auto operator()(ForwardIterator first, ForwardIterator last,
+                    StrictWeakOrdering compare={}, Projection projection={}) const
+        -> void
+    {
+        bubble_sort(first, last, compare, projection);
+    }
+};
+```
+
+We can see several improvements compared to the previous version: first of all, we added an optional projection parameter which defauts to [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#identity). This is a function object that returns a value as is so that the default behaviour of the algorithm is to run *as if* projections didn't exist. It is very likely to be optimized aways by the compiler anyway.
+
+The second modification is one I wish we code do without: [`is_projection_iterator`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_projection-and-is_projection_iterator) is a trait checks whether a projection function can be used on a dereferenced iterator. It also optionally checks that a given comparison function can be called with the result of two such projections. This trait exists to ensure that `cppsort::sort` won't call the functor when these conditions are not satisfied, which may be crucial when aggregating sorters with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter).
+
+## Final optimizations
+
+Our current version of `bubble_sort` has to compute the size of the collection to sort prior to the actual sort. This is not optimal since some of the containers in the standard library know their size and can provide it in O(1). **cpp-sort** makes it possible to easily use this information: the function [`utility::size`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#size) takes a container and returns the result of the member function `size` if the container has one, and `std::distance(std::begin(container), std::end(container))` instead if it doesn't have such a member function. This small tool allows us to rewrite `bubble_sort` and `bubble_sorter` so that they can take advantage of this information when available:
+
+```cpp
+template<
+    typename ForwardIterator,
+    typename StrictWeakOrdering,
+    typename Projection
+>
+auto bubble_sort(ForwardIterator first, StrictWeakOrdering compare,
+                 Projection projection, std::size_t size)
+    -> void
+{
+    if (size < 2) return;
+
+    auto&& proj = cppsort::utility::as_function(projection);
+
+    while (--size)
+    {
+        ForwardIterator current = first;
+        ForwardIterator next = std::next(current);
+        for (std::size_t i = 0 ; i < size ; ++i)
+        {
+            if (compare(proj(*next), proj(*current)))
             {
                 std::iter_swap(current, next);
             }
@@ -227,27 +292,39 @@ struct bubble_sorter_impl
     // Pair of iterators overload
     template<
         typename ForwardIterator,
-        typename StrictWeakOrdering = std::less<>
+        typename StrictWeakOrdering = std::less<>,
+        typename Projection = cppsort::utility::identity,
+        typename = std::enable_if_t<cppsort::is_projection_iterator<
+            Projection, ForwardIterator, StrictWeakOrdering
+        >>
     >
     auto operator()(ForwardIterator first, ForwardIterator last,
-                    StrictWeakOrdering compare={}) const
+                    StrictWeakOrdering compare={}, Projection projection={}) const
         -> void
     {
-        bubble_sort(first, compare, std::distance(first, last));
+        bubble_sort(first,
+                    compare,
+                    projection,
+                    std::distance(first, last));
     }
-    
+
     // Iterable overload
     template<
         typename ForwardIterable,
-        typename StrictWeakOrdering = std::less<>
+        typename StrictWeakOrdering = std::less<>,
+        typename Projection = cppsort::utility::identity,
+        typename = std::enable_if_t<cppsort::is_projection<
+            Projection, ForwardIterable, StrictWeakOrdering
+        >>
     >
-    auto operator()(ForwardIterable& iterable, StrictWeakOrdering compare={}) const
+    auto operator()(ForwardIterable& iterable, StrictWeakOrdering compare={},
+                    Projection projection={}) const
         -> void
     {
-        bubble_sort(
-            std::begin(iterable), compare,
-            cppsort::utility::size(iterable)
-        );
+        bubble_sort(std::begin(iterable),
+                    compare,
+                    projection,
+                    cppsort::utility::size(iterable));
     }
 };
 
@@ -258,4 +335,4 @@ struct bubble_sorter:
 
 Note that `sorter_facade` will make sure to call our new `operator()` for ranges instead of dispatching the call to the overload that takes a pair of iterators when given a full collection, so everything should work smoothly enough.
 
-And that's it: we have covered pretty much every interesting aspect of writing a simple comparison sorter and we have seen how to implement some small optimizations without too much effort. I hope you enjoyed the tutorial, even if bubble sort is not the most interesting sorting algorithm around. You can find the full implementation in the examples folder :)
+And that's it: we have covered pretty much every interesting aspect of writing a simple comparison sorter and we have seen how to implement some small optimizations as well as how to enhance it with projections. I hope you enjoyed the tutorial, even if bubble sort is not the most interesting sorting algorithm around. You can find the full implementation in the examples folder :)
