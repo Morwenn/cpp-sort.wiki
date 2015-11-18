@@ -1,6 +1,4 @@
-Fixed-size sorters, sometimes called *fixed sorters* for simplicity are a special
-kind of sorters designed to sort a fixed number of values. Their `operator()` also
-takes a pair of iterators and an optional comparison function. Most of the time, the end iterator is unused, but future versions of the library may start to use it to optionaly perform bounds-checking.
+Fixed-size sorters, sometimes called *fixed sorters* for simplicity are a special kind of sorters designed to sort a fixed number of values. Their `operator()` also takes a pair of iterators and an optional comparison function. Most of the time, the end iterator is unused, but future versions of the library may start to use it to optionaly perform bounds-checking. As of now, every available fixed-sized sorter also supports projection parameters.
 
 Fixed-sized sorters are not actual sorters per se but class templates that takes an `std::size_t` template parameter. Every specialization of a class template for some size gives a "valid" sorter. Many of them have specializations for some sizes only and will produce a compile-time error otherwise. **cpp-sort** provides some tools to enhance the usability of fixed-sized sorters. You can read more about such tools in the page about *[[sorter adapters|Sorter adapters]]*.
 
@@ -107,7 +105,7 @@ struct low_moves_sorter;
 
 This sorter provides [sorting network](https://en.wikipedia.org/wiki/Sorting_network) algorithms to sort collections of size 0 to 32. While using a generic algorithm for the task such as a Batcher's odd-even mergesort may be too slow to be usable, the unrolled resulting sorting networks may be fast enough and even tend to be faster than everything else when it comes to sorting small arrays of integers without even requiring additional memory.
 
-*Note: don't be fooled by the name, none of the algorithms in this sorter perform any operation in parallel. Everything is sequential. The algorithms are but long sequences of compare-and-exchange units.*
+*Note: don't be fooled by the name, none of the algorithms in this fixed-size sorter perform any operation in parallel. Everything is sequential. The algorithms are but long sequences of compare-and-exchange units.*
 
 ```cpp
 template<std::size_t N>
