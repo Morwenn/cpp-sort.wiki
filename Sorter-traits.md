@@ -2,11 +2,29 @@
 #include <cpp-sort/sorter_traits.h>
 ```
 
+### `is_projection` and `is_projection_iterator`
+
+The goal is these variable templates is to check whether a projection function can be vallued on the `value_type` of an iterable or an iterator. The additional template parameter `Compare` may be passed and the traits will also check whether the given binary comparison function can be called with two projected values.
+
+```cpp
+template<
+    typename Projection,
+    typename Iterable,
+    typename Compare = std::less<>
+>
+constexpr bool is_projection = /* implementation-defined */;
+
+template<
+    typename Projection,
+    typename Iterator,
+    typename Compare = std::less<>
+>
+constexpr bool is_projection_iterator = /* implementation-defined */;
+```
+
 ### `is_sorter` and friends
 
-The variable templates `is_sorter<typename Sorter, typename Iterable>` and `is_comparison_sorter<typename Sorter, typename Iterable, typename Compare>` respectively equal `true` if the type `Sorter` satisfies the [`Sorter` or `ComparisonSorter` concept](https://github.com/Morwenn/cpp-sort/wiki/Writing-a-sorter#concepts) and equal `false` otherwise.
-
-In our case, a `Sorter` is a type that can be called with an `Iterable&` while a  `ComparisonSorter` is a that can be called with an `Iterable&` and a `Compare`. These traits mainly exist for SFINAE purpose and concept checking.
+The `is_sorter` family of variable templates is to check whether a given sorter satisfies some properties: being able to be called with of variety of parameters and checking whether the parameters play nice together. For example, `is_comparison_sorter` returns `true` if `Sorter` is a type that can be called with an collection `Iterable&` and a comparison function `Compare` and returns `false` otherwise. These traits mainly exist for SFINAE purpose and concept checking.
 
 ```cpp
 template<typename Sorter, typename Iterable>
@@ -14,6 +32,12 @@ constexpr bool is_sorter = /* implementation-defined */;
 
 template<typename Sorter, typename Iterable, typename Compare>
 constexpr bool is_comparison_sorter = /* implementation-defined */;
+
+template<typename Sorter, typename Iterable, typename Projection>
+constexpr bool is_projection_sorter = /* implementation-defined */;
+
+template<typename Sorter, typename Iterable, typename Compare, typename Projection>
+constexpr bool is_comparison_projection_sorter = /* implementation-defined */;
 ```
 
 There are also variants of these variable templates which take a potential sorter type and an iterator type. They exist to check whether the sorter can be called with a pair of iterators.
@@ -24,6 +48,12 @@ constexpr bool is_sorter_iterator = /* implementation-defined */;
 
 template<typename Sorter, typename Iterator, typename Compare>
 constexpr bool is_comparison_sorter_iterator = /* implementation-defined */;
+
+template<typename Sorter, typename Iterator, typename Projection>
+constexpr bool is_projection_sorter_iterator = /* implementation-defined */;
+
+template<typename Sorter, typename Iterator, typename Compare, typename Projection>
+constexpr bool is_comparison_projection_sorter_iterator = /* implementation-defined */;
 ```
 
 ### `sorter_traits`
