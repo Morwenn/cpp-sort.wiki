@@ -26,6 +26,21 @@ template<typename... Bools>
 constexpr bool all(bool head, Bools... tail);
 ```
 
+### `as_function`
+
+```cpp
+#include <cpp-sort/utility/as_function.h>
+```
+
+`as_function` is an utility function borrowed from Eric Niebler's [Ranges v3](https://github.com/ericniebler/range-v3) library. This function takes a parameter and does what it can to return a corresponding function. It is mostly useful to transform a pointer to member data into a function taking an instance of the class and returning the member.
+
+```cpp
+struct wrapper { int foo; };
+// func is a function taking an instance of wrapper
+// and returning the value of its member foo
+auto&& func = utility::as_function(&wrapper::foo);
+```
+
 ### `has_sort_method`
 
 ```cpp
@@ -41,6 +56,10 @@ constexpr bool has_sort_method = /* implementation-defined */;
 
 ### `identity`
 
+```cpp
+#include <cpp-sort/utility/identity.h>
+```
+
 The struct `identity` is a function object that can type any value of any movable type and return it as is. It is used as a default for every projection parameter in the library so that sorters view the values as they are by default, without a modification.
 
 ```cpp
@@ -55,6 +74,10 @@ struct identity
 It is equivalent to the proposed `std::identity` from the [Ranges TS](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/n4560.pdf) and will probably be replaced by the standard function object the day it makes its way into the standard.
 
 ### `inplace_merge`
+
+```cpp
+#include <cpp-sort/utility/inplace_merge.h>
+```
 
 This function is similar to [`std::inplace_merge`](http://en.cppreference.com/w/cpp/algorithm/inplace_merge) except that it is aso allowed to work with forward iterators while the standard version only works with bidirectional iterators. Moreover, it has also been enhanced to accept a projection parameter. This function will try to use additional memory to merge the ranges, and use a slower algorithm if it cannot allocate extra memory.
 
