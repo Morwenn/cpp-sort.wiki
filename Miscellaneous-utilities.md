@@ -26,33 +26,46 @@ template<typename... Bools>
 constexpr bool all(bool head, Bools... tail);
 ```
 
-### `has_sort_method` and `has_comparison_sort_method`
+### `has_sort_method`
 
 ```cpp
 #include <cpp-sort/utility/has_sort_method.h>
 ```
 
-The variable template `has_sort_method<typename Iterable>` equals `true` if the type `Iterable` has a method named `sort` which can be called without any parameter and equals `false` otherwise. Its companion variable template `has_comparison_sort_method<typename Iterable, typename Compare>` equals `true` if the type `Iterable` has a method named `sort` which can be called with a parameter of type `Compare` and equals `false` otherwise.
+The variable template `has_sort_method` equals `true` if the type `Iterable` has a method named `sort` which can be called with the parameters `Args...` and equals `false` otherwise.
 
 ```cpp
-template<typename Iterable>
+template<typename Iterable, typename... Args>
 constexpr bool has_sort_method = /* implementation-defined */;
-
-template<typename Iterable, typename Compare>
-constexpr bool has_comparison_sort_method = /* implementation-defined */;
 ```
+
+### `identity`
+
+The struct `identity` is a function object that can type any value of any movable type and return it as is. It is used as a default for every projection parameter in the library so that sorters view the values as they are by default, without a modification.
+
+```cpp
+struct identity
+{
+    template<typename T>
+    constexpr auto operator()(T&& t) const noexcept
+        -> T&&;
+};
+```
+
+It is equivalent to the proposed `std::identity` from the [Ranges TS](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/n4560.pdf) and will probably be replaced by the standard function object the day it makes its way into the standard.
 
 ### `inplace_merge`
 
-This function is similar to [`std::inplace_merge`](http://en.cppreference.com/w/cpp/algorithm/inplace_merge) except that it is aso allowed to work with forward iterators while the standard version only works with bidirectional iterators. This function will try to use additional memory to merge the ranges, and use a slower algorithm if it cannot allocate extra memory.
+This function is similar to [`std::inplace_merge`](http://en.cppreference.com/w/cpp/algorithm/inplace_merge) except that it is aso allowed to work with forward iterators while the standard version only works with bidirectional iterators. Moreover, it has also been enhanced to accept a projection parameter. This function will try to use additional memory to merge the ranges, and use a slower algorithm if it cannot allocate extra memory.
 
 ```cpp
 template<
     typename ForwardIterator,
-    typename Compare = std::less<>
+    typename Compare = std::less<>,
+    typename Projection = utility::identity
 >
-void inplace_merge(ForwardIterator first, ForwardIterator middle,
-                   ForwardIterator last, Compare compare={});
+void inplace_merge(ForwardIterator first, ForwardIterator middle, ForwardIterator last,
+                   Compare compare={}, Projection projection={});
 ```
 
 ### `is_in_range`
