@@ -325,8 +325,30 @@ struct bubble_sorter_impl
 
 Note that `sorter_facade` will make sure to call the new `operator()` overload for ranges instead of dispatching the call to the overload that takes a pair of iterators when given a full collection, so everything should work smoothly enough.
 
-## Better error message
+## Better error messages
 
-***TODO***
+We now have a versatile `bubble_sorter`, able to handle many scenarios, and also optimized as much as a bubble sort can be. It works really well... until it doesn't. **cpp-sort** has one major drawback (some would say more than one, but...): when not used correctly, the error messages are close to unreadable; forget one `const` and embrace the hundreds of lines of cryptic error messages, and I really mean it! It sometimes took me far longer than it should have to find bugs. The sorter works properly, but we can still improve the way it fails...
 
-And that's it: we have covered pretty much every interesting aspect of writing a simple comparison sorter and we have seen how to implement some small optimizations as well as how to enhance it with projections. I hope you enjoyed the tutorial, even if bubble sort is not the most interesting sorting algorithm around. You can find the full implementation in the examples folder :)
+Starting easy: we can use strong `typedef`s to hide some irrelevant template parameters and shorten some error messages a bit. In our case, we can make `bubble_sorter` *inherit* from `cppsort::sorter_facade<bubble_sorter_impl>` instead of defining it as a type alias. It doesn't improve error messages that much, but at least the error messages use the name `bubble_sorter` until they have to display the full name.
+
+```cpp
+struct bubble_sorter:
+    cppsort::sorter_facade<bubble_sorter_impl>
+{};
+```
+
+One small change that can greatly improve error messages is the addition of a static assertion in the `operator()` to assert that the iterator category of the passed collection is compatible with that of the sorter. It doesn't have that much of an impact with `bubble_sorter` since we designed it to work with forward iterators and I hardly see why would anyone pass simple input iterators to it. But it's good practice anyway if you design sorters that only work with more restricted iterator categories. For example, passing an `std::list` to [`heap_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#heap_sorter) used to spawn more than 70 lines of cryptic error messages with g++ 5.2 (basically, it failed when it encoutered an operation in the heapsort implementation not supported by bidirectional iterators); with such a static assertion, it came down to 4 lines: the 4th line was the static assertion message, and the one above the faulty call site, which is quite a big improvement.
+
+```cpp
+static_assert(
+    std::is_base_of<
+        std::forward_iterator_tag,
+        typename std::iterator_traits<ForwardIterator>::iterator_category
+    >::value,
+    "bubble_sorter requires at least forward iterators"
+);
+```
+
+Concepts would probably improve some error messages too, but we will have wait for at least C++17. In the current state of the library, many error messages remain pretty noisy and tough to understand, and we can't realistically put static assertions all over the place because too many things rely on SFINAE. That is why even these small improvements to error messages matter; if one can't understand why something fails, they are less likely to fix the error.
+
+And that's it: we have covered pretty much every interesting aspect of writing a simple comparison sorter and we have seen how to implement some small optimizations and care about error messages as well as how to enhance it with projections. I hope you enjoyed the tutorial, even if bubble sort is not the most interesting sorting algorithm around. You can find the full implementation in the examples folder :)
