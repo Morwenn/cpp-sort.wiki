@@ -74,12 +74,10 @@ struct bubble_sorter_impl
     }
 };
 
-struct bubble_sorter:
-    cppsort::sorter_facade<bubble_sorter_impl>
-{};
+usinng bubble_sorter = cppsort::sorter_facade<bubble_sorter_impl>;
 ```
 
-Now our `bubble_sorter` satisfies the library's requirements and implements all the additional features without too much additional work. However, we might also want it to play nice with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter), the main building block which allows to merge different sorters together. In order to do so, we need to specialize the class [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits) for our `bubble_sorter`, where we explicitly document the sorter's stability and the category of iterators it works with:
+Now our `bubble_sorter` satisfies the library's requirements and implements all the additional features without too much additional work. However, we might also want it to play nice with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter), the main building block which allows to aggregate different sorters together. In order to do so, we need to specialize the class [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits) for our `bubble_sorter`, where we explicitly document the sorter's stability and the category of iterators it works with:
 
 ```cpp
 namespace cppsort
@@ -136,13 +134,9 @@ struct bubble_sorter_impl
         bubble_sort(first, last, compare);
     }
 };
-
-struct bubble_sorter:
-    cppsort::sorter_facade<bubble_sorter_impl>
-{};
 ```
 
-With this addition, a `bubble_sorter` instance can be called with a custom comparison function or without one, defaulting to `std::less<>`. Note that `sorter_facade` generates the appropriate overloads so that the sorter can still be called with either a pair of iterators, a pair of iterators and a comparison function, a collection or a collection and a comparison function. It also ensures that an instance of `bubble_sorter` can be converted to a function pointer corresponding to any of the four overloads of `operator()`.
+With this addition, a `bubble_sorter` instance can be called with a custom comparison function or without one, defaulting to `std::less<>`. Note that `sorter_facade` generates the appropriate overloads so that the sorter can still be called with either a pair of iterators, a pair of iterators and a comparison function, a collection, or a collection and a comparison function. It also ensures that an instance of `bubble_sorter` can be converted to a function pointer corresponding to any of the overloads of `operator()`.
 
 ## Using `bubble_sorter` with forward iterators
 
@@ -193,7 +187,7 @@ namespace cppsort
 
 ## Handling projection parameters
 
-Projections are functions that can be used to "view" the values to sort differently during the comparison. Most of the comparison sorters in **cpp-sort** take an optional projection parameter. The bubble sort being a comparison sorter, it may be interesting to have it handle projections too. In order to do that, we will have to alter both the sorting algorithm and the sorter. Fortunately, the modification are pretty straigthforward: in the algorithm, we only have to add another parameter and use it on the values that are being compared:
+Projections are functions that can be used to "view" the values to sort differently during the comparison. Most of the comparison sorters in **cpp-sort** take an optional projection parameter. The bubble sort being a comparison sorter, it may be interesting to have it handle projections too. In order to do that, we will have to alter both the sorting algorithm and the sorter. Fortunately, the modifications are pretty straigthforward: in the algorithm, we only have to add another parameter and use it on the values that are being compared:
 
 ```cpp
 template<
@@ -327,12 +321,12 @@ struct bubble_sorter_impl
                     cppsort::utility::size(iterable));
     }
 };
-
-struct bubble_sorter:
-    cppsort::sorter_facade<bubble_sorter_impl>
-{};
 ```
 
-Note that `sorter_facade` will make sure to call our new `operator()` for ranges instead of dispatching the call to the overload that takes a pair of iterators when given a full collection, so everything should work smoothly enough.
+Note that `sorter_facade` will make sure to call the new `operator()` overload for ranges instead of dispatching the call to the overload that takes a pair of iterators when given a full collection, so everything should work smoothly enough.
+
+## Better error message
+
+***TODO***
 
 And that's it: we have covered pretty much every interesting aspect of writing a simple comparison sorter and we have seen how to implement some small optimizations as well as how to enhance it with projections. I hope you enjoyed the tutorial, even if bubble sort is not the most interesting sorting algorithm around. You can find the full implementation in the examples folder :)
