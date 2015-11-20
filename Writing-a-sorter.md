@@ -2,11 +2,19 @@ In this tutorial, we will see the quirks involved in writing a good sorter to wr
 
 ## Concepts
 
-To simplify things, we will introduce two concepts: `Sorter` and `ComparisonSorter`. Note that this part is a bit old and some things need to be defined again, but it is a good starting point to to introduce the ideas used by the library.
+Without talking about C++ concepts, **cpp-sort** sorters imply the knowledge of a range of [concepts](https://github.com/Morwenn/cpp-sort/wiki/Library-concepts), each of which implies design decisions and things to take into account. Basically, these concepts can be converted into a series of questions to answer before designing a sorter:
+* Is it a *fixed-size sorter*? Is it meant to sort a collection of arbitrary size or a fixed number of values?
+* Which *category of iterators* does it work with? Can it be used to sort an `std::forward_list`?
+* Does it implement a *comparison sort*? Does it handle arbitrary comparison functions?
+* If it is a comparison sorter, does it handle *projections* too?
+* Is it a *type-specific sorter*? If so, which types does it work with?
+* Is it *stable*?
 
-A type satisfies the `Sorter` concept if it can be called on a `ForwardIterable&` object, where a type satisfies the `ForwardIterable` concept if and only if calls to `std::begin` and `std::end` on this object return instances of a type satisfying the [`ForwardIterator`](http://en.cppreference.com/w/cpp/concept/ForwardIterator) concept (since the iterable is sorted in-place and thus altered, sorting an `InputIterable` type is not possible). To satisfy the `Sorter` concept, a type also has to provide an overload of `operator()` which takes a pair of `ForwardIterator`.
+This tutorial describes what should be taken into account when writing a sorter, depending on the answers given to the previous questions. Some things are obvious, some are not, some may be a bit too clever in the end. If something ever seems too clever, not obvious enough or outright broken - or simply if you think that it could use a bit more detail -, don't hesitate to submit an issue.
 
-A type satisfies the `ComparisonSorter` concept if it satisfies the `Sorter` concept and can additionally be called with another parameter satisfying the [`Compare`](http://en.cppreference.com/w/cpp/concept/Compare) concept. While most sorters satisfy this concept, some of them might implement non-comparison based sorting algorithms such as radix sort, and thus only satisfy the `Sorter` concept.
+---
+
+***Old tutorial below, will be rewritten later.***
 
 ## Writing a generic sorter
 
