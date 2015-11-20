@@ -1,4 +1,6 @@
-In this tutorial, we will see the quirks involved in writing a good sorter to wrap a sorting algorithm. Writing a basic sorter is easy, but getting everything right to the details might be a bit tricky from time to time. This guide should help you to make the good choices (well, at least I hope so).
+Someday, you might want to use a specific sorting algorithm that does not exist in **cpp-sort** (I am pretty sure there are plenty of those) but still benefit from the tools avaiable in this library. In order to do so, you would have to wrap this algorithm into a sorter. In this tutorial, we will see the quirks involved in writing a good sorter to wrap a sorting algorithm. Writing a basic sorter is easy, but getting everything right to the details might be a bit tricky from time to time. This guide should help you to make the good choices (well, at least I hope so).
+
+*This tutorial is mostly a collection of good practice, tips, and design considerations. For a full step-by-step tutorial to write a sorter, you can read [Writing a `bubble_sorter`](https://github.com/Morwenn/cpp-sort/wiki/writing-a-bubble_sorter).*
 
 ## Concepts
 
@@ -11,6 +13,71 @@ Without talking about C++ concepts, **cpp-sort** sorters imply the knowledge of 
 * Is it *stable*?
 
 This tutorial describes what should be taken into account when writing a sorter, depending on the answers given to the previous questions. Some things are obvious, some are not, some may be a bit too clever in the end. If something ever seems too clever, not obvious enough or outright broken - or simply if you think that it could use a bit more detail -, don't hesitate to submit an issue.
+
+## The most basic sorter
+
+Let's put *fixed-size sorters* aside for a while since they are a really special breed of sorters and concentrate on sorters meant to sort collections of any size. Let's assume that we already have the following `selection_sort` algorithm, which implements a [selection sort](https://en.wikipedia.org/wiki/Selection_sort) in the most straightforward way, taking a pair of iterators like many standard library algorithms, and sorting the corresponding range in-place:
+
+```cpp
+template<typename ForwardIterator>
+auto selection_sort(ForwardIterator first, ForwardIterator last)
+    -> void
+{
+    for (auto it = first ; it != last ; ++it)
+    {
+        auto selection = std::min_element(it, last);
+        std::iter_swap(selection, it); 
+    }
+}
+```
+
+In order to use it with **cpp-sort**, we will need to wrap it into a sorter object. Doing so is actually trivial, here is the sorter:
+
+```cpp
+struct selection_sorter_impl
+{
+    template<typename ForwardIterator>
+    auto operator()(ForwardIterator first, ForwardIterator last) const
+        -> void
+    {
+        selection_sort(first, last);
+    }
+};
+
+struct selection_sorter:
+    cppsort::sorter_facade<selection_sorter_impl>
+{};
+```
+
+We wrote what we call a *sorter implementation* and wrapped it into [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade), a class template designed to provide additional features to a given sorter implementation. We only had to write an `operator()` that takes a pair of iterators and forwards it to `selection_sort`, yet the resulting `selection_sorter` also has an `operator()` overload which can be passed a full collection instead of a pair of iterators, and it is additionally convertible to function pointers of type `void(*)(Iterator, Iterator)` and `void(*)(Iterable&)`. This is what `sorter_facade` gives you for even the most basic sorter, without any effort.
+
+## Category of iterators
+
+*TODO: introduce sorter traits and `hybrid_adapter`*
+
+## Comparison sorters
+
+*TODO: example and rules*
+
+## Handling projections
+
+*TODO: example and rules*
+
+## Non-comparison sorters
+
+*TODO: partial comparison sorters and remind rules*
+
+## Type-specific sorters
+
+*TODO: SFINAE on supported type and `hybrid_adapter`*
+
+## Stability
+
+*TODO: more about sorter traits*
+
+## Fixed-size sorters
+
+*TODO: rules, broken design and `low_projections_sorter` example*
 
 ---
 
