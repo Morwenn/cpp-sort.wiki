@@ -204,7 +204,48 @@ Thanks to that small trick, the `selection_sorter` will sort `vec`, using the me
 
 ## Non-comparison sorters
 
-*TODO: partial comparison sorters and remind rules*
+While most of the algorithms handle user-provided comparison functions, some do not. It might be for several reasons: the sorter might simply wrap an algorithm that does not support such custom comparisons, or the algorithm may simply not be based on comparison. I have yet to see a sorting algorithm that is not comparison sort but that is not type-specific, but a sorter implementing such an algorithm woud also fall in the category of non-comparison sorters (if you know such an algorithm, please let me know!).
+
+Anyway, let's put aside the type-specific part for now and talk about non-comparison sorts in general. Let's assume that we have got our hands on a `counting_sort` function, implementing a [counting sort](https://en.wikipedia.org/wiki/Counting_sort) algorithm. We can trivially write a *sorter implementation* to wrap it:
+
+
+```cpp
+struct counting_sorter_impl
+{
+    template<typename ForwardIterator>
+    auto operator()(ForwardIterator first, ForwardIterator last) const
+        -> void
+    {
+        counting_sort(first, last);
+    }
+};
+```
+
+Until there, everything is fine. However, the package where we found the `counting_sort` function also provides its evil twin, to which we will give the name of `reverse_counting_sort`, meant to sort a collection in descending order. We would like to take advantage of this function too, but all the rules defined in the previous sections make it pretty clear that we can't write a `reverse_counting_sorter` since such a sorter wouldn't satisfy the `std::is_sorted` guarantee that every sorter should satisfy. However, what we can do without breaking the rules is to overload `operator()` so that it takes an `std::greater<>` parameter:
+
+```cpp
+struct counting_sorter_impl
+{
+    template<typename ForwardIterator>
+    auto operator()(ForwardIterator first, ForwardIterator last) const
+        -> void
+    {
+        counting_sort(first, last);
+    }
+
+    template<typename ForwardIterator>
+    auto operator()(ForwardIterator first, ForwardIterator last,
+                    std::greater<>) const
+        -> void
+    {
+        reverse_counting_sort(first, last);
+    }
+};
+```
+
+Calling `std::is_sorted` with an `std::greater<>` instance on the resulting collection would return `true`, so this sorter does not break any of the rules previously defined. In other words, this sorter satisfies the *comparison sorter* concept when given `std::greater<>`. Now it may seem a bit unfair for `std::less<>`... but actually [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade) automagically generates many specific `operator()` overloads taking `std::less<>` when the provided *sorter implementation* doesn't handle it natively. Note that even though this section is about non-comparison sorters, the same applies to non-projection sorters (you could provide a specific overload for `std::negate<>` for a descending sort too), and `sorter_facade` provides equivalents `operator()` overloads taking `utility::identity` for *sorter implementation* that cannot handle it natively.
+
+The most beautiful thing in my opinion is that no new rule is needed to support that model. All the rules previously defined guarantee that these specific overloads using standard function object as tags work. The only advice I can give is to try to used the most standard function objects as tags, or at least the ones that are the most likely to be used for the specific task.
 
 ## Type-specific sorters
 
@@ -221,100 +262,6 @@ Thanks to that small trick, the `selection_sorter` will sort `vec`, using the me
 ---
 
 ***Old tutorial below, will be rewritten later.***
-
-## Writing a generic sorter
-
-Let's say you have the following `selection_sort` algorithm and you want to write a sorter to wrap it:
-
-```cpp
-template<
-    typename ForwardIterator,
-    typename Compare = std::less<>
->
-void selection_sort(ForwardIterator first, ForwardIterator last,
-                    Compare compare={})
-{
-    for (auto it = first ; it != last ; ++it)
-    {
-        auto selection = std::min_element(it, last, compare);
-        std::iter_swap(selection, it); 
-    }
-}
-```
-
-Wrapping this algorithm into a `selection_sorter` object to benefit from some of the power of **cpp-sort** is actually rather trivial. Here is the corresponding sorter:
-
-```cpp
-struct selection_sorter
-{
-    template<
-        typename ForwardIterator,
-        typename Compare = std::less<>
-    >
-    auto operator()(ForwardIterator first, ForwardIterator last,
-                    Compare compare={}) const
-        -> void
-    {
-        selection_sort(first, last, compare);
-    }
-};
-```
-
-As you can see, you simply have to provide an `operator()` overload that forwards its values to the sorting function. If your sorter supports custom comparison functions, make sure that it can also be called *without* a comparison function. The reason is that a `ComparisonSorter` should also be usable wherever a `Sorter` is usable.
-
-However, while somehow usable, the class in the the previous example does not satisfy the `Sorter` concept because it cannot be passed an iterable. Instead of adding another overload by hand, we will wrap the class into [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade) which will provide the missing `operator()` overloads. It additionally provides fancy conversions to function pointers.
-
-```cpp
-struct selection_sorter_impl
-{
-    template<
-        typename ForwardIterator,
-        typename Compare = std::less<>
-    >
-    auto operator()(ForwardIterator first, ForwardIterator last,
-                    Compare compare={}) const
-        -> void
-    {
-        selection_sort(first, last, compare);
-    }
-};
-
-struct selection_sorter:
-    cppsort::sorter_facade<selection_sorter_impl>
-{};
-```
-
-Note that you can still provide `operator()` overloads equivalent to those provided by `sorter_facade`. For example, if the sorting algorithm you are wrapping allows an additional `size` parameter as a hint (computing the size of a `ForwardIterable` may be needed but expensive), you can add the following `operator()` overload to your sorter, and it should properly hide the corresponding overload in `sorter_facade`:
-
-```cpp
-template<
-    typename ForwardIterable,
-    typename Compare = std::less<>
->
-auto operator()(ForwardIterable& iterable, Compare compare={}) const
-    -> void
-{
-    selection_sort(iterable, compare, utility::size(iterable));
-}
-```
-
-## Sorter traits
-
-While the `selection_sorter` we wrote should work with most of the library, a little bit of work is still needed so that it can benefit from [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter), which is subjectively the one of the most interesting components in this library. `hybrid_adapter::operator()` needs to know the iterator category of the sorters it aggregates so that it can dispatch a call to the most suitable sorter. You can provide this information by specializing [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits) for your sorter:
-
-```cpp
-namespace cppsort
-{
-    template<>
-    struct sorter_traits<::selection_sorter>
-    {
-        using iterator_category = std::forward_iterator_tag;
-        static constexpr bool is_stable = false;
-    };
-}
-```
-
-Note that `sorter_traits` also contains information about the stability of the sorting algorithm. This information is currently unused in the library but still provided for every available sorter and sorter adapter.
 
 ## Writing a type-specific sorter
 
