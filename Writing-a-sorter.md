@@ -51,9 +51,61 @@ struct selection_sorter:
 
 We wrote what we call a *sorter implementation* and wrapped it into [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade), a class template designed to provide additional features to a given sorter implementation. We only had to write an `operator()` that takes a pair of iterators and forwards it to `selection_sort`, yet the resulting `selection_sorter` also has an `operator()` overload which can be passed a full collection instead of a pair of iterators, and it is additionally convertible to function pointers of type `void(*)(Iterator, Iterator)` and `void(*)(Iterable&)`. This is what `sorter_facade` gives you for even the most basic sorter, without any effort.
 
+Now, let's define a set of rules to apply when writing sorters. These rules don't have to be enforced, but enforcing them will ensure that a sorter will work smoothly with every tool available from the library. In this tutorial, every section will define a small set of rules instead of defining all of them at once without introducing the relevant concepts first. Fortunately, the simpler the sorter, the simpler the rules.
+
+**Rule 1.1:** for any *sorter*, [`std::is_sorted`](http://en.cppreference.com/w/cpp/algorithm/is_sorted) called without a comparison function on the resulting range shall return `true` (note that this is not exactly true: floating point numbers are an example of types that will almost always cause problems).
+
+**Rule 1.2:** a *sorter* shall be callable with either a pair of iterators or an iterable.
+
+**Rule 1.3:** a *sorter implementation* shall provide at least an overload of `operator()` that takes a pair of iterators. Overloads of `operator()` taking an iterable can be provided as well when they add value to the *sorter* (optimization, correctness, better error messages...) but should never totally replace the overload taking a pair of iterators.
+
+**Rule 1.4:** *sorters* should be immutable and the overloads of `operator()` should explicitly be marked as `const` (make sure to check twice: forgetting to `const`-qualify them can cause hundreds of cryptic error messages).
+
 ## Category of iterators
 
-*TODO: introduce sorter traits and `hybrid_adapter`*
+When writing a sorter, one of the most importants to consider is the [category of iterators](http://en.cppreference.com/w/cpp/iterator) it is meant to work with. It directly influences the kinds of collections that the sorter will be able to sort. Sorters implement in-place sorting algorithms, therefore they can only sort forward iterators or more specific types. **cpp-sort** does more than documentation the sorter category a sorter is supposed to work with: it actually embeds the information into spiecialized [sorter traits](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#sorter_traits). If we take the `selection_sorter` from the previous section, we can document its properties as follows:
+
+```cpp
+namespace cppsort
+{
+    typename<>
+    struct sorter_traits<::selection_sorter>
+    {
+        using iterator_category = std::forward_iterator_tag;
+        static constexpr bool is_stable = false;
+    };
+}
+```
+
+The standard library's [iterator tags](http://en.cppreference.com/w/cpp/iterator/iterator_tags) are used to document the iterator category supported by the sorter (stability is also documented but we'll come back to that later). It is a bit useful for error messages, but some other tools from the library rely of this information. For example [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter) can take several sorters with different iterator categories and generate a new sorter that will call the appropriate sorter depending on the iterator category of the passed collection:
+
+```cpp
+using sorter = cppsort::hybrid_adapter<
+    forward_sorter,
+    bidirectional_sorter,
+    random_access_sorter
+>;
+
+sorter{}(std::vector<int>{});        // calls random_access_sorter
+sorter{}(std::forward_list<int>{});  // calls forward_sorter
+sorter{}(std::list<int>{});          // calls bidirectional_sorter
+```
+
+Say you have several sorters with the same iterator category (`std::forward_iterator_tag`) but you know that one of them is better with forward iterators while the other one is better when it comes to random-access and bidirectional iterators. You can use [`rebind_iterator_category`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#rebind_iterator_category) so that the second sorter is considered as a bidirectional sorter instead:
+
+```cpp
+using sorter = cppsort::hybrid_adapter<
+    forward_sorter1,
+    cppsort::rebind_iterator_category<
+        forward_sorter2,
+        std::bidirectional_iterator_tag
+    >
+>;
+```
+
+The iterator category supported by a given sorter is not only there for documentation. You have tools to play with it and tools that actually need the information, so make sure to get it right when designing your sorters.
+
+**Rule 2.1:** the *iterator category* of a *sorter* shall correspond to the least specific iterator category that the sorter can handle.
 
 ## Comparison sorters
 
