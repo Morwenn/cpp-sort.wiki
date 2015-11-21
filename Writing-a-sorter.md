@@ -154,7 +154,53 @@ The rules for *comparison sorters* are but an extension to the rules defined for
 
 ## Handling projections
 
-*TODO: example and rules*
+The [Ranges TS](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/n4560.pdf) introduces the notion of callable *projections*, borrowed from the [Adobe Source Libraries](http://stlab.adobe.com/). A projection is a callable function that can be passed to an algorithm so that it "views" the value to be compared differently. Algorithms generally apply the projection on-the-fly to the values when they are compared. For example, [`std::negate<>`](http://en.cppreference.com/w/cpp/utility/functional/negate_void) could be used to sort a collection of integers in descending order. Let's assume that our `selection_sort` algorithm from a while has been given a fourth parameter to handle projections; here is the corresponding *sorter implementation*: 
+
+```cpp
+struct selection_sorter_impl
+{
+    template<
+        typename ForwardIterator,
+        typename Compare = std::less<>,
+        typename Projection = cppsort::utility::identity,
+        typename = std::enable_if_t<cppsort::is_projection_iterator<
+            Projection, ForwardIterator, Compare
+        >>
+    >
+    auto operator()(ForwardIterator first, ForwardIterator last,
+                    Compare compare={}, Projection projection={}) const
+        -> void
+    {
+        selection_sort(first, last, compare, projection);
+    }
+};
+```
+
+As you can see, extending the sorter to handle projections is similar to extending it to support comparisons. Note that this sorter is both a *comparison sorter* and a *projection sorter*, but a sorter could also handle projections without handling comparisons. While default comparison function object is `std::less`, the equivalent default function object for projections is [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#identity) (and probably `std::identity` in a future revision of the C++ standard): it simply returns the passed value as is.
+
+The only subtle trick in the example above is the use of [`is_projection_iterator`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_projection-and-is_projection_iterator): this trait is used disambiguate comparison functions from projection functions when a sorter can be called with both at once and is not needed when the sorter is only a *projection sorter*. It is actually some kind of concept check and should go away when concepts make their way to the standard.
+
+Note that most of the algorithms (actually, every *projection sorter* provided by the library) transform the projection parameter with [`utility::as_function`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#as_function) before actually using it. This small utility allows to use pointers to member data as projections; here is an example of how it can be used:
+
+```cpp
+struct wrapper { int value; }
+std::vector<wrapper> vec = { {5}, {9}, {6}, {1}, {2}, {8}, {3}, {0}, {7}, {4} };
+cppsort::sort(vec, selection_sorter{}, &wrapper::value);
+```
+
+Thanks to that small trick, the `selection_sorter` will sort `vec`, using the member data `wrapper::value` instead of a full `wrapper` instance (which cannot be compared) to perform the comparisons on. The rules for *projection sorters* are really close to the ones for *comparison sorters* and there are additiona rules when a sorter is both at once. In the following section, assume a projection-enhanced `std::is_sorted`, even if such a function is not standard yet.
+
+**Rule 4.1:** a *projection sorter* is also a *sorter*, which means that it shall be called without a projection function and shall obey all the rules defined for regular *sorters*.
+
+**Rule 4.2:** a sorter can be both a *comparison sorter* and a *projection sorter* at once. Such a sorter shall also obey all the rules defined for *sorters*, for *comparison sorters* and for *projection sorters*.
+
+**Rule 4.3:** for any *projection sorter* called with a specific projection function, [`std::is_sorted`](http://en.cppreference.com/w/cpp/algorithm/is_sorted) called with `std::less<>` and the same projection function on the resulting collection shall return `true`. If the *projection sorter* is also a *comparison sorter*, for any such sorter called with a specific pair of comparison and projection function, `std::is_sorter` called with the same pair of functions on the resulting collection shall return `true`.
+
+**Rule 4.4:** calling a *projection sorter* with `utility::identity` or without a projection function shall be strictly equivalent: calling `std::is_sorted` without a comparison function and without a projection function on the resulting collection shall return `true`. If the *projection sorter* is also a *comparison sorter*, calling such a sorter with any valid combination of `std::less<>` and `utility::identity`, and calling it without any additional function should be strictly equivalent.
+
+**Rule 4.5:** a *projection sorter* which can be called with a collection and a projection function shall also be callable with two corresponding iterators and the same projection function. If the *projection sorter* is also a *comparison sorter*, it shall also be callable with an iterable, a comparison function and a projection function.
+
+**Rule 4.6:** the projection parameter always comes after the parameters corresponding to the collection to sort. If the *projection sorter* is also a *comparison sorter*, the projection parameter always comes after the comparison parameter.
 
 ## Non-comparison sorters
 
