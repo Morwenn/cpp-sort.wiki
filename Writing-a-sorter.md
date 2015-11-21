@@ -63,7 +63,7 @@ Now, let's define a set of rules to apply when writing sorters. These rules don'
 
 ## Category of iterators
 
-When writing a sorter, one of the most importants to consider is the [category of iterators](http://en.cppreference.com/w/cpp/iterator) it is meant to work with. It directly influences the kinds of collections that the sorter will be able to sort. Sorters implement in-place sorting algorithms, therefore they can only sort forward iterators or more specific types. **cpp-sort** does more than documentation the sorter category a sorter is supposed to work with: it actually embeds the information into spiecialized [sorter traits](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#sorter_traits). If we take the `selection_sorter` from the previous section, we can document its properties as follows:
+When writing a sorter, one of the most importants things to consider is the [category of iterators](http://en.cppreference.com/w/cpp/iterator) it is meant to work with. It directly influences the kinds of collections that the sorter will be able to sort. Sorters implement in-place sorting algorithms, therefore they can only sort forward iterators or more specific types. **cpp-sort** does more than documentation the sorter category a sorter is supposed to work with: it actually embeds the information into spiecialized [sorter traits](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#sorter_traits). If we take the `selection_sorter` from the previous section, we can document its properties as follows:
 
 ```cpp
 namespace cppsort
@@ -109,7 +109,48 @@ The iterator category supported by a given sorter is not only there for document
 
 ## Comparison sorters
 
-*TODO: example and rules*
+Most sorting algorithms are actually [comparison sorts](https://en.wikipedia.org/wiki/Comparison_sort). It means that, to sort the elements of a collection, they repeatedly use a comparison functions that returns whether two elements are aleady in order. The standard library's [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort) implicitly uses an ADL-found `operator<` to compare two elements, but it also provides an overload which takes a user-provided comparison function to compare two elements. **cpp-sort** follows this design and allows its sorters to take an additional parameter for user-provided comparison functions. Let's write a *sorter implementation* to wrap the three-parameter overload of `std::sort`:
+
+```cpp
+struct std_sorter_impl
+{
+    template<
+        typename RandomAccessIterator,
+        typename Compare = std::less<>
+    >
+    auto operator()(RandomAccessIterator first, RandomAccessIterator last
+                    Compare compare={}) const
+        -> void
+    {
+        std::sort(first, last, compare);
+    }
+};
+
+struct std_sorter:
+    cppsort::sorter_facade<std_sorter_impl>
+{};
+```
+
+Compared to the previous `selection_sorter_impl`, the only things we add to add was a template parameter defaulted to [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and a default-contructed (when not provided) parameter to `operator()`. As usual, [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade) generates a bunch of additional features: it still adds the overload of `operator()` taking a single iterable, but also adds an overload taking an iterable and a comparison function. Basically, it makes sure that you always ony have to provide a single overload of `operator()` and generates all the other ones as well as all the corresponding conversions to function pointers.
+
+This kind of comparison sorters help to compare things that don't have an overload `operator<` or to compare things differently. For example, passing [`std::greater<>`](http://en.cppreference.com/w/cpp/utility/functional/greater_void) to a sorter instead of `std::less<>` sorts a collection in descending order:
+
+```cpp
+// Sort collection in reverse order with std::sort
+cppsort::sort(collection, std_sorter{}, std::greater<>{});
+```
+
+The rules for *comparison sorters* are but an extension to the rules defined for basic sorters. You will see that they are very similar.
+
+**Rule 3.1:** a *comparison sorter* is also a *sorter*, which means that it shall be called without a comparison function and shall obey all the rules defined for regular *sorters*.
+
+**Rule 3.2:** for any *comparison sorter* called with a specific comparison function, [`std::is_sorted`](http://en.cppreference.com/w/cpp/algorithm/is_sorted) called with the same comparison function on the resulting collection shall return `true`.
+
+**Rule 3.3:** calling a *comparison sorter* with `std::less<>`, with `std::less<T>` (where `T` is the type of the elements of the collection to sort) or without a comparison function shall be strictly equivalent: calling `std::is_sorted` without a comparison function on the resulting collection shall return `true`.
+
+**Rule 3.4:** a *comparison sorter* which can be called with a collection and a comparison function shall also be callable with two corresponding iterators and the same comparison function.
+
+**Rule 3.5:** the comparison parameter always comes after the parameters corresponding to the collection to sort.
 
 ## Handling projections
 
