@@ -221,7 +221,13 @@ struct counting_sorter_impl
 };
 ```
 
-Until there, everything is fine. However, the package where we found the `counting_sort` function also provides its evil twin, to which we will give the name of `reverse_counting_sort`, meant to sort a collection in descending order. We would like to take advantage of this function too, but all the rules defined in the previous sections make it pretty clear that we can't write a `reverse_counting_sorter` since such a sorter wouldn't satisfy the `std::is_sorted` guarantee that every sorter should satisfy. However, what we can do without breaking the rules is to overload `operator()` so that it takes an `std::greater<>` parameter:
+Until there, everything is fine. However, the package where we found the `counting_sort` function also provides its evil twin, to which we will give the name of `reverse_counting_sort`, meant to sort a collection in descending order. We would like to take advantage of this function too, but all the rules defined in the previous sections make it pretty clear that we can't write a `reverse_counting_sorter` since such a sorter wouldn't satisfy the `std::is_sorted` guarantee that every sorter should satisfy. Note however that, after having reverse-sorted a collection of integers, the following assertion should hold:
+
+```cpp
+assert( std::is_sorted(std::begin(collection), std::end(collection), std::greater<>{}) );
+```
+
+We would like our `counting_sorter` to reverse-sort a collection when given `std::greater<>` as a comparison function, but there is no way it can handle arbitrary comparison functions. Well... let's just make it handle specific comparison functions then:
 
 ```cpp
 struct counting_sorter_impl
@@ -243,51 +249,13 @@ struct counting_sorter_impl
 };
 ```
 
-Calling `std::is_sorted` with an `std::greater<>` instance on the resulting collection would return `true`, so this sorter does not break any of the rules previously defined. In other words, this sorter satisfies the *comparison sorter* concept when given `std::greater<>`. Now it may seem a bit unfair for `std::less<>`... but actually [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade) automagically generates many specific `operator()` overloads taking `std::less<>` when the provided *sorter implementation* doesn't handle it natively. Note that even though this section is about non-comparison sorters, the same applies to non-projection sorters (you could provide a specific overload for `std::negate<>` for a descending sort too), and `sorter_facade` provides equivalents `operator()` overloads taking `utility::identity` for *sorter implementation* that cannot handle it natively.
+With such an implementation, this sorter satisfies the *comparison sorter* concept when given an instance of `std::greater<>` without breaking any of the rules defined in the previous sections. Now it may seem a bit unfair for `std::less<>`... but actually [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade) automagically generates many specific `operator()` overloads taking `std::less<>` when the provided *sorter implementation* doesn't handle it natively. Note that even though this section is about non-comparison sorters, the same applies to non-projection sorters (you could provide a specific overload for `std::negate<>` for a descending sort too), and `sorter_facade` provides equivalents `operator()` overloads taking `utility::identity` for *sorter implementation* that cannot handle it natively.
 
 The most beautiful thing in my opinion is that no new rule is needed to support that model. All the rules previously defined guarantee that these specific overloads using standard function object as tags work. The only advice I can give is to try to used the most standard function objects as tags, or at least the ones that are the most likely to be used for the specific task.
 
 ## Type-specific sorters
 
-*TODO: SFINAE on supported type and `hybrid_adapter`*
-
-## Stability
-
-*TODO: more about sorter traits*
-
-## Fixed-size sorters
-
-*TODO: rules, broken design and `low_projections_sorter` example*
-
----
-
-***Old tutorial below, will be rewritten later.***
-
-## Writing a type-specific sorter
-
-While most sorting algorithms are comparison sorts designed to work with any type for which a total order exists (given the appropriate comparison function, which tends to be `std::less<>` by default), it is also possible to write sorters for algorithms that do not implement a comparison sort. In this chapter, we will see how to make a sorter to wrap a [counting sort](https://en.wikipedia.org/wiki/Counting_sort).
-
-A couting sort is not a comparison sort since it does not really care that much about which element is greater than another, but relies on integer an array arithmetics to perform the sort. That said, it being a non-comparison sort means that it cannot be given an arbitrary comparison function to perform the sort. The naive implementation for such a sorter remains trivial:
-
-```cpp
-struct counting_sorter_impl
-{
-    template<typename ForwardIterator>
-    auto operator()(ForwardIterator first, ForwardIterator last) const
-        -> void
-    {
-        counting_sort(first, last);
-    }
-};
-
-struct counting_sorter:
-    cppsort::sorter_facade<counting_sorter_impl>
-{};
-```
-
-The appropriate operations will still be generated by `sorter_facade` and you should not experiment a problem until you try to feed a comparison function to this sorter. That being said, non-comparison sorts tend to work only with collections of some specific types since they generally use the properties of these types to sort a collection. For example, our `counting_sorter` only works with built-in integer types, but this information currently does not appear anywhere in the interface.
-
-While it could be possible to trigger a hard error with a `static_assert`, using SFINAE to trigger a soft error instead is actually more interesting:
+Now is time to remember that the counting sort is also a type-specific sorter: it is only designed to handled integers, so giving it a collection of any other type will eventually end up not compiling. As of now, this information is implicit and does not appear anywhere in the interface. We could use a static assertion to make it clear that using anything else than an integer is not allowed, but using SFINAE to trigger a soft error instead is actually more interesting:
 
 ```cpp
 struct counting_sorter_impl
@@ -302,71 +270,42 @@ struct counting_sorter_impl
     {
         counting_sort(first, last);
     }
+
+    template<typename ForwardIterator>
+    auto operator()(ForwardIterator first, ForwardIterator last,
+                    std::greater<>) const
+        -> std::enable_if_t<
+            std::is_integral<
+                typename std::iterator_traits<ForwardIterator>::value_type
+            >::value
+        >
+    {
+        reverse_counting_sort(first, last);
+    }
 };
-
-struct counting_sorter:
-    cppsort::sorter_facade<counting_sorter_impl>
-{};
 ```
 
-Using such a soft error mechanism instead of a hard one will make it possible to use your sorter together with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter) (provided you specialized `sorter_traits` accordingly) so that you can make it fallback to a generic sorting algorithm when a collection not handled by your sorter is given to the resulting sorter:
-
-```cpp
-// This sorter will use couting_sorter if a collection
-// of integers is given to it, and will fallback to
-// inplace_merge_sorter otherwise
-using generic_sorter = cppsort::hybrid_adapter<
-    counting_sorter,
-    cppsort::inplace_merge_sorter
->;
-```
-
-## Rules and guarantees
-
-Enforcing everything from the library side is rather difficult and **cpp-sort** remains rather permissive. That said, if you don't want to be surprised when implementing your sorters, you should at least follow a small set of rules...
-
-* For any sorter called without a comparison function, [`std::is_sorted`](http://en.cppreference.com/w/cpp/algorithm/is_sorted) called without a comparison function on the resulting collection shall return `true` (note that this is not *exactly* true: floating point numbers are an example of types that will almost always cause problems).
-* For any sorter called with a specific comparison function, `std::is_sorted` called with the same comparison function on the resulting collection shall return `true`.
-* Calling a sorter with `std::less<>`, with `std::less<T>` (where `T` is the type of the elements of the collection to sort) or without a comparison function should be strictly equivalent: calling `std::is_sorted` without a comparison function on the resulting collection should return `true`.
-* Every sorter shall be callable without a comparison function.
-* Every sorter which can be called with a collection and a comparison function shall also be callable with two corresponding iterators and the same comparison function.
-
-Some parts of the library may still work even if these rules are not enforced, but enforcing them should protect you against surprising behaviour.
-
-## Improving type-specific sorters
-
-The rules above allow to safely break from the black & white world of comparison and non-comparison sorters, and to write sorters that accept only *some* specific comparison functions. To support that model, [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade) adds overloads to `operator()` which take an `std::less<>` or an `std::less<T>` instance to non-comparison sorters so that *any* non-comparison sorter can also be called with `std::less<>`, so you don't have to do that by yourself either.
-
-Now, assume that our `counting_sort` algorithm also has an evil twin to which we will give the name of `reverse_counting_sort`. The rules defined in the previous section make it pretty clear that creating a  `reverse_counting_sorter` would be a bad idea since sorters called without a comparison function are supposed to sort a collection in ascending order. Note however that, after having reverse-sorted a collection of integers, the following assertion should hold:
-
-```cpp
-assert( std::is_sorted(std::begin(collection), std::end(collection), std::greater<>{}) );
-```
-
-It means that we can actually safely add `reverse_counting_sort` to `counting_sorter` by adding an overload that takes an instance of `std::greater<>` and still satisfy all the aforementioned rules. Here is the overload:
-
-```cpp
-template<typename ForwardIterator>
-auto operator()(ForwardIterator first, ForwardIterator last, std::greater<>) const
-    -> std::enable_if_t<
-        std::is_integral<
-            typename std::iterator_traits<ForwardIterator>::value_type
-        >::value
-    >
-{
-    reverse_counting_sort(first, last);
-}
-```
-
-For the sorter to be really complete, it would need to take an equivalent overload for `std::greater<T>`. Unfortunately, `sorter_facade` does not automate the generation of such overloads for you (yet?), so you are bound to write that boilerplate by yourself if you really want it. Now, the `hybrid_adapter` from a while ago just got a bit more powerful:
+Using such a soft error mechanism instead of a hard one will make it possible to use this sorter together with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter) (provided `sorter_traits` is specialized accordingly) so that it can fallback to a generic sorting algorithm when a collection not handled by `counting_sorter` is given to the resulting sorter:
 
 ```cpp
 // This sorter will use couting_sorter if a random-access collection of
 // integers is given to it with no comparison function, with std::less,
-// or with std::greater and will fall back to inplace_merge_sorter in
-// every other case
+// or with std::greater, and will fall back to merge_sorter in every
+// other case
 using generic_sorter = cppsort::hybrid_adapter<
     counting_sorter,
-    cppsort::inplace_merge_sorter
+    cppsort::merge_sorter
 >;
 ```
+
+Note that the aggregate above plays well: `counting_sorter` sorter will be called if `generic_sorter` is given a collection of integers and either `std::less<>`, `std::greater<>` or no comparison function at all. `cppsort::merge_sorter` will only be called if `counting_sorter` really has no means to sort the collection.
+
+**Rule 5.1:** a *type-specific sorter*'s `operator()` shall use SFINAE instead of hard errors to avoid being considered during overload resolution when the value type of the collection to sort is not compatible.
+
+## Stability
+
+*TODO: more about sorter traits*
+
+## Fixed-size sorters
+
+*TODO: rules, broken design and `low_projections_sorter` example*
