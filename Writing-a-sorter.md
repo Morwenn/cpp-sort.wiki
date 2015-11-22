@@ -312,6 +312,10 @@ static constexpr bool stability = cppsort::is_stable<cppsort::tim_sorter>;
 
 The library doesn't make use of this information as of now, but there are plans to add some tools to take advantage of stable algorithms.
 
+**Rule 6.1:** a *sorter*'s stability shall evaluate to `true` if and only if every algorithm provided by the sorter is stable.
+
+**Rule 6.2:** it only makes sense to provide an unstable *sorter* when it offers performance benefits over a stable version of the same sorter.
+
 ## Fixed-size sorters
 
 *TODO: rules, broken design and `low_projections_sorter` example*
