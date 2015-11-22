@@ -304,7 +304,13 @@ Note that the aggregate above plays well: `counting_sorter` sorter will be calle
 
 ## Stability
 
-*TODO: more about sorter traits*
+A sorting algorithm is said to be [stable](https://en.wikipedia.org/wiki/Sorting_algorithm#Stability) if it preserves the relative order of equivalent elements. **cpp-sort** documents the stability of every sorter in [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#sorter_traits) and allows to query the stability of a given sorter with [`is_stable`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_stable).
+
+```cpp
+static constexpr bool stability = cppsort::is_stable<cppsort::tim_sorter>;
+```
+
+The library doesn't make use of this information as of now, but there are plans to add some tools to take advantage of stable algorithms.
 
 ## Fixed-size sorters
 
