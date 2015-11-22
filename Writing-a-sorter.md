@@ -318,4 +318,83 @@ The library doesn't make use of this information as of now, but there are plans 
 
 ## Fixed-size sorters
 
-*TODO: rules, broken design and `low_projections_sorter` example*
+Sorters are generally designed to sort collections of arbitrary size. However, **cpp-sort** also includes [*fixed-size sorters*](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters), especially designed to sort a fixed size of values. Among other things, those algorithms include [sorting networks](https://en.wikipedia.org/wiki/Sorting_network) or sorting algorithms designed to perform a minimal number of moves or comparisons. They mainly exist to sort small fixed-size arrays, when the sorting operation appears in a critical section of the code and needs to be as fast as possible.
+
+A *fixed-size sorter* is not a sorter per se: it's a class template taking an `std::size_t` template parameter corresponding to the number of values to sort. Every specialization of such a template is an actual sorter, which obeys to all the rules defined in the previous sections as long as the collection to sort has the right size. Let's have a look at what a `low_projections_sorter` - a fixed-size sorter designed to perform a minimal number of projections - may look like:
+
+```cpp
+template<std::size_t N>
+struct low_projections_sorter_impl
+{
+    static_assert(
+        N && false,
+        "low_projections_sorter has no specialization for this size of N"
+    );
+};
+
+template<std::size_t N>
+struct low_projections_sorter:
+    cppsort::sorter_facade<::low_projections_sorter_impl<N>>
+{};
+```
+
+As you can see, the main body is empty. A *fixed-size sorter* is not a single sorting algorithm (even though a generic algorithm can be used in the main body), but a collection of algorithms designed to sort a fixed number of value. Our `low_projections_sorter` would probably nothing for the sizes 0 and 1 and perform a simple compare-and-exchange operations for the size 2:
+
+```cpp
+template<>
+struct low_projections_sorter_impl<0u>
+{
+    template<
+        typename RandomAccessIterator,
+        typename Compare = std::less<>,
+        typename Projection = utility::identity
+    >
+    auto operator()(RandomAccessIterator, RandomAccessIterator,
+                    Compare={}, Projection={}) const
+        -> void
+    {}
+};
+
+// Same for low_projections_sorter_impl<1u>
+
+template<>
+struct low_projections_sorter_impl<2u>
+{
+    template<
+        typename RandomAccessIterator,
+        typename Compare = std::less<>,
+        typename Projection = utility::identity
+    >
+    auto operator()(RandomAccessIterator first, RandomAccessIterator,
+                    Compare compare={}, Projection projection={}) const
+        -> void
+    {
+        auto&& proj = cppsort::utility::as_function(projection);
+        if (compare(proj(first[0u]), proj(first[1u])))
+        {
+            using std::swap;
+            swap(first[0u], first[1u]);
+        }
+    }
+};
+```
+
+We won't show other specializations because it is rather tedious and takes some place in the tutorial, but the idea is clear: any valid specialization can be a full-fledge sorter when used properly and can also be both a *comparison sorter* and a *projection sorter* if needed.
+
+Using the specializations by hand is not the sweetest thing either; that is why the library provides the fixed-size sorter adapter [`small_array_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#small_array_adapter) which takes a whole *fixed-size sorter* and almost transforms it into a sorter (the resulting class doesn't handle pair of iterators). The resulting object, when given an instance of [`std::array`](http://en.cppreference.com/w/cpp/container/array) or a fixed-size C array, will sort it in-place with the specialization corresponding to the sie of the passed array. To transform that into a full sorter able to handle anything, one needs to aggregate it with another sorter into a `hybrid_adapter`:
+
+```cpp
+using sorter = cppsort::hybrid_adapter<
+    cppsort::small_array_adapter<
+        low_projections_sorter,
+        std::make_index_sequence<5>
+    >,
+    cppsort::verge_sorter
+>;
+```
+
+In the example above, the resulting sorter will use our `low_projections_sorter` when given an `std::array` or a fixed-size C array of size less than 5, and fall back to [`verge_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#verge_sorter) when given any other collection or a pair of iterators.
+
+**Rule 7.1:** a *fixed-size sorter* is able but not required to work with fixed arrays of any size.
+
+**Rule 7.2:** a valid specialization of a *fixed-size sorter* for a given size is a *sorter*, and shall therefore obey all the rules defined for sorters provided the collection to sort has the correct size. It can also be a *comparison sorter* and/or a *projection sorter*, in which case it shall obey the specific rules for these kinds of orters too.
