@@ -106,6 +106,19 @@ Implements a [selection sort](https://en.wikipedia.org/wiki/Selection_sort).
     Best        Average     Worst       Memory      Stable      Projection  Iterators
     n²          n²          n²          1           No          Yes         Forward
 
+### `smooth_sorter`
+
+```cpp
+#include <cpp-sort/sorters/smooth_sorter.h>
+```
+
+Implements a [smoothsort](https://en.wikipedia.org/wiki/Smoothsort).
+
+    Best        Average     Worst       Memory      Stable      Projection  Iterators
+    n           n log n     n log n     1           No          Yes         Random-Access
+
+**Note:** while the complexity guarantees of this algorithm are optimal, this smoothsort isn't actually *performant* in practice. Except for some specific patterns (where `tim_sorter`, `pdq_sorter` or `verge_sorter` are far better anyway), it is always almost twice as slow as `heap_sorter`. Huge collections and/or huge objects may make a difference, but I have yet to see a case where this is the ideal sorting algorithm.
+
 ### `std_sorter`
 
 ```cpp
@@ -135,10 +148,12 @@ Uses the standard library [`std::stable_sort`](http://en.cppreference.com/w/cpp/
 #include <cpp-sort/sorters/tim_sorter.h>
 ```
 
-Implements a [timsort](https://en.wikipedia.org/wiki/Timsort). While the sort is stable and the complexity guarantees are good enough, this sorter is rather slow compared to the other ones when the data distribution is random.
+Implements a [timsort](https://en.wikipedia.org/wiki/Timsort).
 
     Best        Average     Worst       Memory      Stable      Projection  Iterators
     n           n log n     n log n     n           Yes         Yes         Random access
+
+**Note:** while the sort is stable and the complexity guarantees are good enough, this sorter is rather slow compared to the some other ones when the data distribution is random.
 
 ### `verge_sorter`
 
