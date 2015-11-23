@@ -45,8 +45,9 @@ using default_sorter = self_sort_adapter<
 
 Implements a [heapsort](https://en.wikipedia.org/wiki/Heapsort).
 
-    Best        Average     Worst       Memory      Stable      Projection  Iterators  
-    n log n     n log n     n log n     1           No          Yes         Random access
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n log n     | n log n     | n log n     | 1           | No          | Yes         | Random-access |
 
 ### `insertion_sorter`
 
@@ -56,8 +57,9 @@ Implements a [heapsort](https://en.wikipedia.org/wiki/Heapsort).
 
 Implements an [insertion sort](https://en.wikipedia.org/wiki/Insertion_sort).
 
-    Best        Average     Worst       Memory      Stable      Projection  Iterators
-    n           n²          n²          1           Yes         Yes         Forward
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n²          | n²          | 1           | Yes         | Yes         | Forward
 
 ### `merge_sorter`
 
@@ -67,9 +69,10 @@ Implements an [insertion sort](https://en.wikipedia.org/wiki/Insertion_sort).
 
 Implements a [merge sort](https://en.wikipedia.org/wiki/Merge_sort).
 
-    Best        Average     Worst       Memory      Stable      Projection  Iterators
-    n log n     n log n     n log n     n           Yes         Yes         Bidirectional
-    n log n     n log n     n²          n           Yes         Yes         Forward
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n log n     | n log n     | n log n     | n           | Yes         | Yes         | Bidirectional |
+| n log n     | n log n     | n²          | n           | Yes         | Yes         | Forward       |
 
 **Note:** the worst-case complexity of n² for forward iterators may only be reached when no additional memory can be allocated. That means that the sort won't ever have the worst-case memory *and* the worst-case complexity at the same time.
 
@@ -81,8 +84,9 @@ Implements a [merge sort](https://en.wikipedia.org/wiki/Merge_sort).
 
 Implements a [pattern-defeating quicksort](https://github.com/orlp/pdqsort).
 
-    Best        Average     Worst       Memory      Stable      Projection  Iterators
-    n           n log n     n log n     log n       No          Yes         Random access
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | log n       | No          | Yes         | Random-access |
 
 ### `quick_sorter`
 
@@ -92,8 +96,9 @@ Implements a [pattern-defeating quicksort](https://github.com/orlp/pdqsort).
 
 Implements a [quicksort](https://en.wikipedia.org/wiki/Quicksort).
 
-    Best        Average     Worst       Memory      Stable      Projection  Iterators
-    n log n     n log n     n²          n           No          Yes         Forward
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n log n     | n log n     | n²          | n           | No          | Yes         | Forward       |
 
 ### `selection_sorter`
 
@@ -103,8 +108,9 @@ Implements a [quicksort](https://en.wikipedia.org/wiki/Quicksort).
 
 Implements a [selection sort](https://en.wikipedia.org/wiki/Selection_sort).
 
-    Best        Average     Worst       Memory      Stable      Projection  Iterators
-    n²          n²          n²          1           No          Yes         Forward
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n²          | n²          | n²          | 1           | No          | Yes         | Forward       |
 
 ### `smooth_sorter`
 
@@ -114,8 +120,9 @@ Implements a [selection sort](https://en.wikipedia.org/wiki/Selection_sort).
 
 Implements a [smoothsort](https://en.wikipedia.org/wiki/Smoothsort).
 
-    Best        Average     Worst       Memory      Stable      Projection  Iterators
-    n           n log n     n log n     1           No          Yes         Random-Access
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | 1           | No          | Yes         | Random-Access |
 
 **Note:** while the complexity guarantees of this algorithm are optimal, this smoothsort isn't actually *performant* in practice. Except for some specific patterns (where `tim_sorter`, `pdq_sorter` or `verge_sorter` are far better anyway), it is always almost twice as slow as `heap_sorter`. Huge collections and/or huge objects may make a difference, but I have yet to see a case where this is the ideal sorting algorithm.
 
@@ -127,8 +134,9 @@ Implements a [smoothsort](https://en.wikipedia.org/wiki/Smoothsort).
 
 Uses the standard library [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort) to sort a collection. While the complexity guarantees are only partial in the standard, here is what's expected:
 
-    Best        Average     Worst       Memory      Stable      Projection  Iterators
-    n           n log n     n log n     1           No          No          Random access
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | 1           | No          | No          | Random-access |
 
 ### `std_stable_sorter`
 
@@ -138,9 +146,10 @@ Uses the standard library [`std::sort`](http://en.cppreference.com/w/cpp/algorit
 
 Uses the standard library [`std::stable_sort`](http://en.cppreference.com/w/cpp/algorithm/stable_sort) to sort a collection. Its complexity depends on whether it can allocate additional memory or not. While the complexity guarantees are only partial in the standard, here is what's expected:
 
-    Best        Average     Worst       Memory      Stable      Projection  Iterators
-    n log n     n log n     n log n     n           Yes         No          Random access
-    n log² n    n log² n    n log² n    1           Yes         No          Random access
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n log n     | n log n     | n log n     | n           | Yes         | No          | Random-access |
+| n log² n    | n log² n    | n log² n    | 1           | Yes         | No          | Random-access |
 
 ### `tim_sorter`
 
@@ -150,8 +159,9 @@ Uses the standard library [`std::stable_sort`](http://en.cppreference.com/w/cpp/
 
 Implements a [timsort](https://en.wikipedia.org/wiki/Timsort).
 
-    Best        Average     Worst       Memory      Stable      Projection  Iterators
-    n           n log n     n log n     n           Yes         Yes         Random access
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | n           | Yes         | Yes         | Random-access |
 
 **Note:** while the sort is stable and the complexity guarantees are good enough, this sorter is rather slow compared to the some other ones when the data distribution is random.
 
@@ -163,11 +173,12 @@ Implements a [timsort](https://en.wikipedia.org/wiki/Timsort).
 
 Implements a [vergesort](https://github.com/Morwenn/vergesort).
 
-    Best        Average     Worst       Memory      Stable      Projection  Iterators
-    n           n log n     n log n     n           No          Yes         Random access
-    n           n log n     n²          n           No          Yes         Bidirectional
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | n           | No          | Yes         | Random-access |
+| n           | n log n     | n²          | n           | No          | Yes         | Bidirectional |
 
-**Note:** while the worst-case complexity is n², I don't even know how to reach such a case: the fallback quicksort tends to have its worst-case complexity for patterns and the vergesort layer defeats such patterns. Therefore, it *may* be impossible for this sort to have a quadratic behavior. If you ever find a way to trigger a quadratic behavior, don't hesitate to report it.
+**Note:** while the worst-case complexity is n², I don't even know how to reach such a case: the fallback quicksort tends to have its worst-case complexity for patterns that the vergesort layer typically defeats. Therefore, it *may* be impossible for this sort to have a quadratic behavior. If you ever find a way to trigger a quadratic behavior or to prove that it doesn't have one, don't hesitate to report it.
 
 ## Type-specific sorters
 
@@ -181,8 +192,9 @@ The following sorters are available but will only work for some specific types:
 
 `spread_sorter` implements a [spreadsort](https://en.wikipedia.org/wiki/Spreadsort).
 
-    Best        Average     Worst       Memory      Stable      Projection  Iterators
-    ?           n*(k/d)     n*(k/s+d)   n*(k/d)     No          No          Random access
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| ?           | n*(k/d)     | n*(k/s+d)   | n*(k/d)     | No          | No          | Random-access |
 
 It comes into three main flavours (available individually if needed):
 
