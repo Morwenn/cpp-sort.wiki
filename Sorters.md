@@ -22,7 +22,7 @@ Implements a [block sort](https://en.wikipedia.org/wiki/Block_sort).
 
 | Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n           | n log n     | n log n     | 1           | Yes         | Yes         | Contiguous    |
+| n           | n log n     | n log n     | 1           | Yes         | Yes         | Random-access |
 
 **Note:** the O(1) auxiliary memory is achieved by allocating a fixed buffer of 512 elements. This algorithm does not work with move-only types nor with types that are not default-constructible.
 
