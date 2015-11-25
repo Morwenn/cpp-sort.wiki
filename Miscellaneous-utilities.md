@@ -41,6 +41,32 @@ struct wrapper { int foo; };
 auto&& func = utility::as_function(&wrapper::foo);
 ```
 
+
+### Bit operations
+
+```cpp
+#include <cpp-sort/utility/bitops.h>
+```
+
+Sometimes, algorithms need to perform some fast math operations and play with bits a bit, generally for sorting heuristics. This header exposes the bit operations used in the library, and some more for consistency.
+
+```cpp
+template<typename Integer>
+Integer log2(Integer n);
+```
+
+This function computes the [binary logarithm](https://en.wikipedia.org/wiki/Binary_logarithm) of the given integer. The binary logarithm of the size of a collection to sort is typically used as a heuristic by sorting algorithms to perform tasks a limited number of times before switching to another algorithm to allow optimizations but still guarantee that the algorithm will run in logarithmic time.
+
+```cpp
+template<typename Unsigned>
+Unsigned hyperceil(Unsigned n);
+
+template<typename Unsigned>
+Unsigned hyperfloor(Unsigned n);
+```
+
+These functions compute the [hyperfloor](http://math.stackexchange.com/a/1311232/36352) and the hyperceiling of a given integer, basically *2^floor(log2(n))* and *2^ceil(log2(n))*.
+
 ### `has_sort_method`
 
 ```cpp
@@ -102,19 +128,6 @@ The variable template `is_in_range<std::size_t Value, std::size_t... Values>` eq
 ```cpp
 template<std::size_t Value, std::size_t... Values>
 constexpr bool is_in_pack = /* implementation-defined */;
-```
-
-### `log2`
-
-```cpp
-#include <cpp-sort/utility/log2.h>
-```
-
-The function `log2` computes the [binary logarithm](https://en.wikipedia.org/wiki/Binary_logarithm) of the given integer. The binary logarithm of the size of a collection to sort is typically used as a heuristic by sorting algorithms to perform tasks a limited number of times before switching to another algorithm to allow optimizations but still guarantee that the algorithm will run in logarithmic time.
-
-```cpp
-template<typename Integer>
-Integer log2(Integer n);
 ```
 
 ### `make_integer_range`
