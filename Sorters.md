@@ -51,6 +51,20 @@ using default_sorter = self_sort_adapter<
 >;
 ```
 
+### `exact_sorter`
+
+```cpp
+#include <cpp-sort/sorters/exact_sorter.h>
+```
+
+Implements an enhanced [exact sort](http://www.geocities.ws/p356spt/).
+
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n²          | n²          | n²          | n           | No          | Yes         | Random-access |
+
+**Note:** the table above makes exact sort look like the worst sorting algorithm ever. However, it is designed for one specific purpose: perform a minimal number of move operations. Between 0 and 3/2*(n-1) move operations are performed to sort a collection (where n is the size of the collection). It shouldn't be possible to sort a collection with less move operations.
+
 ### `heap_sorter`
 
 ```cpp
