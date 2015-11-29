@@ -68,7 +68,7 @@ struct sorter_traits {};
 This class template can be specialized for every sorter object and contains the following fields:
 
 * `using iterator_category = /* depends on the sorter */;`
-* `static constexpr bool is_stable = /* depends on the context */;`
+* `using is_stable = /* depends on the sorter */;`
 
 The non-specialized version of `sorter_traits` is defined but empty for SFINAE-friendliness.
 
@@ -87,12 +87,12 @@ When a sorter is adapted so that it may be used with several categories of itera
 
 ```cpp
 template<typename Sorter>
-constexpr bool is_stable = sorter_traits<Sorter>::is_stable;
+using is_stable = typename sorter_traits<Sorter>::is_stable;
 ```
 
-This variable template contains a boolean value which tells whether a sorting algorithm is [stable](https://en.wikipedia.org/wiki/Sorting_algorithm#Stability) or not. This information may be useful in some contexts.
+This type traits is always either [`std::true_type`](http://en.cppreference.com/w/cpp/types/integral_constant) or `std::false_type` and tells whether a sorting algorithm is [stable](https://en.wikipedia.org/wiki/Sorting_algorithm#Stability) or not. This information may be useful in some contexts, even though it is currently unused by the library.
 
-When a sorter adapter is used, the stability of the resulting sorter is `true` if and only if its stability can be guaranteed and `false` otherwise, even when the adapted sorter *may* be stable (for example, [`self_sort_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#self_sort_adapter) is always `false` since you can't guarantee the stability of any `sort` method).
+When a sorter adapter is used, the *resulting sorter* is stable if and only if its stability can be guaranteed and unstable otherwise, even when the *adapted sorter* may be stable (for example, [`self_sort_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#self_sort_adapter) is always considered unstable since you can't guarantee the stability of any `sort` method).
 
 ### `rebind_iterator_category`
 
