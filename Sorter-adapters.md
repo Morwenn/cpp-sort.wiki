@@ -50,7 +50,7 @@ using general_purpose_sorter = hybrid_adapter<
 
 This adapter uses `cppsort::iterator_category` to check the iterator category of the sorters to aggregate. Therefore, if you write a sorter and want it to be usable with `hybrid_adapter`, you will need to specialize `cppsort::sorter_traits` for your sorter. If you write specific sorters that only work with some specific types, you might want to SFINAE out the overloads of `operator()` when they are not valid instead of triggering a hard error. Doing so will allow to use them with fallback sorters in `hybrid_adapter` to handle the cases where the type to sort cannot be handled by your sorter.
 
-The stability of the *resulting sorter* is `true` if and only if the stability of every *adapted sorter* is `true`. The iterator category of the *resulting sorter* is the most permissive iterator category among the the *adapted sorters*.
+The *resulting sorter* is stable if and only if every *adapted sorter* is stable. The iterator category of the *resulting sorter* is the most permissive iterator category among the the *adapted sorters*.
 
 ### `self_sort_adapter`
 
@@ -67,7 +67,7 @@ template<typename Sorter>
 struct self_sort_adapter;
 ```
 
-Since it is impossible to guarantee the stability of the `sort` method of a given iterable, the stability of the *resulting sorter* is always `false`. The iterator category of the *resulting sorter* is that of the *adapted sorter*.
+Since it is impossible to guarantee the stability of the `sort` method of a given iterable, the *resulting sorter* is considered unstable. The iterator category of the *resulting sorter* is that of the *adapted sorter*.
 
 ### `small_array_adapter`
 
@@ -85,8 +85,7 @@ template<
 struct small_array_adapter;
 ```
 
-The `Indices` parameter may be either `void` or a specialization of the standard class template `std::index_sequence`. If it is `void`, `small_array_adapter` will try to call the underlying fixed-size sorter for C arrays or `std::array` instances of any size. If an `std::index_sequence` specialization is given instead, the adapter will try to call the underlying fixed-size sorter only if the size of the
-array to be sorted appears in the index sequence. The `operator()` overloads are SFINAEd out if these conditions are not fulfilled.
+The `Indices` parameter may be either `void` or a specialization of the standard class template `std::index_sequence`. If it is `void`, `small_array_adapter` will try to call the underlying fixed-size sorter for C arrays or `std::array` instances of any size. If an `std::index_sequence` specialization is given instead, the adapter will try to call the underlying fixed-size sorter only if the size of the array to be sorted appears in the index sequence. The `operator()` overloads are SFINAEd out if these conditions are not fulfilled.
 
 These soft errors allow `small_array_adapter` to play nice with `hybrid_adapter`. For example, if one wants to call `low_moves_sorter` when a sorter is given an array of size 0 to 8 and a `pdq_sorter` otherwise, they could easily create an appropriate sorter the following way:
 
