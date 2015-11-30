@@ -24,7 +24,7 @@ As the regular insertion sort, it comes into two flavours: the version that uses
     Best        Average     Worst       Memory      Stable      Iterators
     n           n²          n²          1           No          Bidirectional
 
-This algorithm was originally used in **cpp-sort** to generate small array sorts, but it has since been mostly dropped in favour of better alternatives depending on the aim of the small array sort.
+A double liner gnome sort (same as double linear insertion sort, but putting the value in place thanks to a series of swaps) was originally used in **cpp-sort** to generate small array sorts, but it has since been mostly dropped in favour of better alternatives depending on the aim of the small array sort.
 
 ### Half-cleaner network tricks
 
