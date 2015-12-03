@@ -69,9 +69,9 @@ struct low_comparisons_sorter;
 #include <cpp-sort/fixed/low_moves_sorter.h>
 ```
 
-This fixed-size sorter implements specific sorting agolrithms whose goal is to keep the number of moves performed at its lowest, which may be useful when comparisons are cheap but moves are expensive (large objects that only use one field for the comparison for example). To know which sorting algorithm performs the lowest number of move operations overall for an array of a given size, the following method is used: count the total number of moves needed to sort all the permutations of the array, we will call this the *move weight* of the array.
+This fixed-size sorter implements specific sorting agolrithms whose goal is to keep the number of moves performed low, which may be useful when comparisons are cheap but moves are expensive (large objects that only use one field for the comparison for example). To know which sorting algorithm performs the lowest number of move operations overall for an array of a given size, the following method is used: count the total number of moves needed to sort all the permutations of the array, we will call this the *move weight* of the array.
 
-The following table illustrates the *move weight* of the algorithms used by the different specializations of `low_moves_sorter`. If you ever find an algorithm that beats one of those, do not hesitate to contribute:
+The following table illustrates the *move weight* of the algorithms used by the different specializations of `low_moves_sorter`. If you ever find an algorithm that beats one of those without a big memory footprint, do not hesitate to contribute:
 
 Size | Move weight
 ---- | -----------
@@ -91,6 +91,8 @@ Size | Move weight
 13 | 179294186880
 
 The algorithms 0 to 3 use an unrolled insertion sort. The algorithm 4 uses a simple selection sort. The following algorithms use a recursive bidirectional selection sort, sometimes known as cocktail selection sort or minmax sort. While it does not perform less moves than a selection sort, it performs a bit less comparisons. This sorter has no upper bound, it can sort an array of size 155 if needed, but then it might generate too much code, so try to keep the size low if possible.
+
+Note that this fixed-sized sorter is *not* move-optimal: it tries to perform a few moves without wasting too much memory and with a somewhat reasonable number of comparisons for small collections. If you really need a sorting algorithm that performs the lowest possible number of move operations, you can use the library's [`mountain_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#mountain_adapter) instead, but it comes at the cost of a higher memory footprint, unless the objects are *really* expensive to copy.
 
 ```cpp
 template<std::size_t N>
