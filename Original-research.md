@@ -2,7 +2,7 @@ While most of **cpp-sort**'s algorithms are actually taken from other open-sourc
 
 ### Vergesort
 
-The vergesort is a new sorting algorithm which combines merge operations on almost sorted data, and falls back to a [pattern-defeating quicksort](https://github.com/orlp/pdqsort) when the data is not sorted enough. Just like TimSort, it achieves linear time on some patterns, generally for almost sorted data, and should never be worse than O(n log n) in the worst case. This last statement has not been proven, but the many benchmarks show that it is only slightly slower than a pattern-defeating quicksort for shuffled data, which is its worst case, so...
+The vergesort is a new sorting algorithm which combines merge operations on almost sorted data, and falls back to a [pattern-defeating quicksort][1] when the data is not sorted enough. Just like TimSort, it achieves linear time on some patterns, generally for almost sorted data, and should never be worse than O(n log n) in the worst case. This last statement has not been proven, but the many benchmarks show that it is only slightly slower than a pattern-defeating quicksort for shuffled data, which is its worst case, so...
 
     Best        Average     Worst       Memory      Stable
     n           n log n     n log n     n           No
@@ -12,7 +12,7 @@ While vergesort has been designed to work with random-access iterators, there al
     Best        Average     Worst       Memory      Stable
     n           n log n     n²          n           No
 
-This sorting algorithm has been split as a separate project. You can read more about in the [dedicated repository](https://github.com/Morwenn/vergesort).
+This sorting algorithm has been split as a separate project. You can read more about in the [dedicated repository][2].
 
 ### Double insertion sort
 
@@ -36,7 +36,7 @@ Anyway, the nice property of this half-cleaning is that it can be performed on n
 
 ### Sorting networks 23 and 24
 
-While trying to reimplement size-optimal sorting networks as described by [*Finding Better Sorting Networks*](https://etd.ohiolink.edu/!etd.send_file?accession=kent1239814529), I ended up implementing a sorting network of size 24 whose size was equivalent to that of the one described in the paper (123 compare-exchange units). However, it seems that this sorting network does not use an odd-even merge network but another merge network, obtained by the method described in the previous section. From this network, it was also trivial to generate the corresponding network of size 23, whose size also corresponds to the best-known one (118). Here are the two networks and the corresponding sequences of indices:
+While trying to reimplement size-optimal sorting networks as described by [*Finding Better Sorting Networks*][3], I ended up implementing a sorting network of size 24 whose size was equivalent to that of the one described in the paper (123 compare-exchange units). However, it seems that this sorting network does not use an odd-even merge network but another merge network, obtained by the method described in the previous section. From this network, it was also trivial to generate the corresponding network of size 23, whose size also corresponds to the best-known one (118). Here are the two networks and the corresponding sequences of indices:
 
 ![Sorting network 23](https://github.com/Morwenn/cpp-sort/wiki/images/sorting-network-23.png)
 
@@ -79,3 +79,21 @@ While trying to reimplement size-optimal sorting networks as described by [*Find
     [[8, 12],[9, 13],[10, 14],[11, 15]]
     [[6, 8],[10, 12],[14, 16],[7, 9],[11, 13],[15, 17]]
     [[1, 2],[3, 4],[5, 6],[7, 8],[9, 10],[11, 12],[13, 14],[15, 16],[17, 18],[19, 20],[21, 22]]
+
+### Mountain sort
+
+The mountain sort is a new sorting algorithm designed to perform a minimal number of move operations on the elements of the collection to sort. It derives from [cycle sort][4] and [Exact-Sort][5] but is still slightly different: the goal of cycle sort is to perform a minimal number of writes to the original array, and while Exact-Sort performs the same number of moves and write to the original array, the description says that it's the best algorithm to sort fridges by price, so its goal would actually be closer to that of mountain sort. However, both have a rather similar implementation: find cycles of values to rotate, swap the first value into a temporary variable, find where it goes, swap the contents of the temporary variable with the value in the location, find where goes the new value, etc... Exact-Sort is a bit more optimized but the lookup still makes it a O(n²) algorithm. Mountain sort chooses to consume more memory and to store the iterators and to sort them beforehand so that the move part can be done with only one write to a temporary variable per cycle. I don't think that any sorting algorithm can perform less moves than mountain sort. Its basic implementation relies on `std::sort` to sort the iterators, more or less leading to the following complexity:
+
+    Best        Average     Worst       Memory      Stable
+    n log n     n log n     n log n     n           No
+
+However, **cpp-sort** implements it [as a sorter adapter][6] so you can actually choose the sorting algorithm that will be used to sort the iterators, making it possible to use a stable sorting algorithm instead. Note that the memory footprint of the algorithm is negligible when the size of the elements to sort is big since only iterators and booleans are stored. It makes mountain sort the ideal sort when the objects to sort are huge and the comparisons are cheap (remember: you may want to sort fridges by price, or mountains by heihgt). You can find a standalone implementation of mountain sort in [the dedicated repository][7].
+
+
+  [1]: https://github.com/orlp/pdqsort
+  [2]: https://github.com/Morwenn/vergesort
+  [3]: https://etd.ohiolink.edu/!etd.send_file?accession=kent1239814529
+  [4]: https://en.wikipedia.org/wiki/Cycle_sort
+  [5]: http://www.geocities.ws/p356spt/
+  [6]: https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#mountain_adapter
+  [7]: https://github.com/Morwenn/mountain-sort
