@@ -52,6 +52,21 @@ This adapter uses `cppsort::iterator_category` to check the iterator category of
 
 The *resulting sorter* is stable if and only if every *adapted sorter* is stable. The iterator category of the *resulting sorter* is the most permissive iterator category among the the *adapted sorters*.
 
+### `mountain_adapter`
+
+```cpp
+#include <cpp-sort/adapters/mountain_adapter.h>
+```
+
+This adapter implements a [mountain sort](https://github.com/Morwenn/mountain-sort), which goal is to sort a collection while performing a minimal number of *move operations* on the elements of the collection. The mountain sorter copies the iterators and sorts them with the given sorter before performing cycles in a way close to a [cycle sort](https://en.wikipedia.org/wiki/Cycle_sort) to actually move the elements. There are a few differences though: while the cycle sort always has a O(n²) complexity, the *resulting sorter* of `mountain_adapter` has the complexity of the *adapted sorter*. However, it stores n additional iterators as well as n additional booleans and performs up to (3/2)n move operations once the iterators have been sorted; these operations are not significant enough to change the complexity of the *adapted sorter*, but they do represent a rather big additional constant factor.
+
+```cpp
+template<typename Sorter>
+class mountain_adapter;
+```
+
+The *resulting sorter* has the stability of the *adapted sorter*. The *resulting sorter* only works accepts random-access iterators, but the iterator category of the *adapted sorter* does not matter.
+
 ### `self_sort_adapter`
 
 ```cpp
