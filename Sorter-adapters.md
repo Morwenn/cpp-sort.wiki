@@ -65,7 +65,7 @@ template<typename Sorter>
 class mountain_adapter;
 ```
 
-The *resulting sorter* has the stability of the *adapted sorter*. The *resulting sorter* only works accepts random-access iterators, but the iterator category of the *adapted sorter* does not matter.
+The *resulting sorter* has the stability of the *adapted sorter*. The *resulting sorter* only works accepts random-access iterators, but the iterator category of the *adapted sorter* does not matter. Note that this algorithm moves the elements even less than [`low_moves_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters#low_moves_sorter), but at the cost of a big constant factor that may not always be worth it.
 
 ### `self_sort_adapter`
 
