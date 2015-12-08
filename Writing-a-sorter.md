@@ -11,6 +11,7 @@ Without talking about C++ concepts, **cpp-sort** sorters imply the knowledge of 
 * If it is a comparison sorter, does it handle *projections* too?
 * Is it a *type-specific sorter*? If so, which types does it work with?
 * Is it *stable*?
+* Is it a *buffered sorter*? Can it take advantage of a buffer of any size to improve performance?
 
 This tutorial describes what should be taken into account when writing a sorter, depending on the answers given to the previous questions. Some things are obvious, some are not, some may be a bit too clever in the end. If something ever seems too clever, not obvious enough or outright broken - or simply if you think that it could use a bit more detail -, don't hesitate to submit an issue.
 
@@ -176,7 +177,7 @@ struct selection_sorter_impl
 };
 ```
 
-As you can see, extending the sorter to handle projections is similar to extending it to support comparisons. Note that this sorter is both a *comparison sorter* and a *projection sorter*, but a sorter could also handle projections without handling comparisons. While default comparison function object is `std::less`, the equivalent default function object for projections is [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#identity) (and probably `std::identity` in a future revision of the C++ standard): it simply returns the passed value as is.
+As you can see, extending the sorter to handle projections is similar to extending it to support comparisons. Note that this sorter is both a *comparison sorter* and a *projection sorter*, but a sorter could also handle projections without handling comparisons. While default comparison function object is `std::less`, the equivalent default function object for projections is [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) (and probably `std::identity` in a future revision of the C++ standard): it simply returns the passed value as is.
 
 The only subtle trick in the example above is the use of [`is_projection_iterator`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_projection-and-is_projection_iterator): this trait is used disambiguate comparison functions from projection functions when a sorter can be called with both at once and is not needed when the sorter is only a *projection sorter*. It is actually some kind of concept check and should go away when concepts make their way to the standard.
 
@@ -316,6 +317,33 @@ The stability of a sorter is always either [`std::true_type`](http://en.cpprefer
 
 **Rule 6.2:** it only makes sense to provide an unstable *sorter* when it offers performance benefits over a stable version of the same sorter.
 
+## Buffered sorters
+
+Some sorting algorithms can take advantage of buffers of any size to improve their performance, generally to perform merge operations. However, depending on many parameters not known to a sorter's implementer, the best method used to get a buffer of reasonable size might not always be the same. To avoid this problem (and to avoid the duplication of similar algorithms), **cpp-sort** provides some tools to specify the way a buffer is allocated. Let's take a simple example: [SqrtSort](https://github.com/Mrrl/SqrtSort) is apparently a [GrailSort](https://github.com/Mrrl/GrailSort) whose exchange buffer has a size equal to the square root of the size of the collection to sort. While these algorithms are presented as separate algorithms, one could instead add a *buffer provider* template parameter to a `grail_sorter` and simply use it to define define `sqrt_sorter`:
+
+```cpp
+using sqrt_sorter = grail_sorter<dynamic_buffer<sqrt>>;
+```
+
+In this example, `dynamic_buffer` is one of the [*buffer providers*](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#buffer-providers) that come with the library. A *buffer provider* is class that describes how the buffer should be allocated; it has a nested class template `buffer<T>` that actually contains the allocated memory. While `sqrt_sorter` is a regular sorter, `grail_sorter` is a *buffered sorter*.
+
+The library's `dynamic_buffer` takes what we call a *size policy*: this is a class with an overloaded `operator()` taking an instance of `std::size_t` and returning an instance of a type convertible to `std::size_t`. You can find [some function objects](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) in the library, which can be used as size policies. The library also provides  a `fixed_buffer` which takes an `std::size_t` template parameter corresponding to the number of elements to allocate on the stack for the buffer. For example, [`block_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#block_sorter) uses a fixed-size buffer of 512 elements unless told otherwise:
+
+```cpp
+template<
+    typename BufferProvider = utility::fixed_buffer<512>
+>
+struct block_sorter;
+```
+
+**Rule 7.1:** a *buffer provider* is a class that has a nested class template named `buffer`. The nested class template shall be explicitly constructible from an instance of `std::size_t` and shall at least implement the methods `begin`, `end`, `data` and `size`, with semantics similar to those of the random-access containers in the standard library.
+
+**Rule 7.2:** a *buffered sorter* is a class template which takes a *buffer provider* as a template parameter.
+
+**Rule 7.3:** a valid specialization of a *buffered sorter* a *sorter*, and shall therefore obey all the rules defined for sorters. It can also be a *comparison sorter* and/or a *projection sorter*, in which case it shall obey the specific rules for these kinds of sorters too.
+
+**Rule 7.4:** a *buffered sorter* should work even if the buffer provider fails to allocate the buffer, even if it degrades the performance. It shouldn't rely on a specific size of buffer to perform the sort.
+
 ## Fixed-size sorters
 
 Sorters are generally designed to sort collections of arbitrary size. However, **cpp-sort** also includes [*fixed-size sorters*](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters), especially designed to sort a fixed size of values. Among other things, those algorithms include [sorting networks](https://en.wikipedia.org/wiki/Sorting_network) or sorting algorithms designed to perform a minimal number of moves or comparisons. They mainly exist to sort small fixed-size arrays, when the sorting operation appears in a critical section of the code and needs to be as fast as possible.
@@ -395,6 +423,6 @@ using sorter = cppsort::hybrid_adapter<
 
 In the example above, the resulting sorter will use our `low_projections_sorter` when given an `std::array` or a fixed-size C array of size less than 5, and fall back to [`verge_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#verge_sorter) when given any other collection or a pair of iterators.
 
-**Rule 7.1:** a *fixed-size sorter* is able but not required to work with fixed arrays of any size.
+**Rule 8.1:** a *fixed-size sorter* is able but not required to work with fixed arrays of any size.
 
-**Rule 7.2:** a valid specialization of a *fixed-size sorter* for a given size is a *sorter*, and shall therefore obey all the rules defined for sorters provided the collection to sort has the correct size. It can also be a *comparison sorter* and/or a *projection sorter*, in which case it shall obey the specific rules for these kinds of orters too.
+**Rule 8.2:** a valid specialization of a *fixed-size sorter* for a given size is a *sorter*, and shall therefore obey all the rules defined for sorters provided the collection to sort has the correct size. It can also be a *comparison sorter* and/or a *projection sorter*, in which case it shall obey the specific rules for these kinds of sorters too.
