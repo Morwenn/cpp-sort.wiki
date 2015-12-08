@@ -41,7 +41,6 @@ struct wrapper { int foo; };
 auto&& func = utility::as_function(&wrapper::foo);
 ```
 
-
 ### Bit operations
 
 ```cpp
@@ -66,6 +65,28 @@ Unsigned hyperfloor(Unsigned n);
 ```
 
 These functions compute the [hyperfloor](http://math.stackexchange.com/a/1311232/36352) and the hyperceiling of a given integer, basically *2^floor(log2(n))* and *2^ceil(log2(n))*.
+
+### Buffer providers
+
+```cpp
+#include <cpp-sort/utility/buffer.h>
+```
+
+Buffer providers are classes designed to be passed to dedicated sorters; they describe how a the sorter should allocate a temporary buffer. Every buffer provider shall have a `buffer` inner class constructible with a size and providing the methods `begin`, `end`, `data` and `size`.
+
+```cpp
+template<std::size_t N>
+struct fixed_buffer;
+```
+
+This buffer provider allocates `N` elements on the stack. It uses [`std::array`](http://en.cppreference.com/w/cpp/container/array) behind the scenes, so it also allows buffers of size 0.
+
+```cpp
+template<typename SizePolicy>
+struct dynamic_buffer;
+```
+
+This buffer provider allocates on the heap a number of elements depending on a given *size policy* (a class whose `operator()` takes the size of the collection and returns another size). You can use the function objects from `utility/functional.h` as basic size policies. The buffer construction may throw an instance of `std::bad_alloc` if it fails to allocate the required memory.
 
 ### Miscellaneous function objects
 
