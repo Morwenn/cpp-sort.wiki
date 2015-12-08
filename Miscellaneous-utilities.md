@@ -67,23 +67,10 @@ Unsigned hyperfloor(Unsigned n);
 
 These functions compute the [hyperfloor](http://math.stackexchange.com/a/1311232/36352) and the hyperceiling of a given integer, basically *2^floor(log2(n))* and *2^ceil(log2(n))*.
 
-### `has_sort_method`
+### Miscellaneous function objects
 
 ```cpp
-#include <cpp-sort/utility/has_sort_method.h>
-```
-
-The variable template `has_sort_method` equals `true` if the type `Iterable` has a method named `sort` which can be called with the parameters `Args...` and equals `false` otherwise.
-
-```cpp
-template<typename Iterable, typename... Args>
-constexpr bool has_sort_method = /* implementation-defined */;
-```
-
-### `identity`
-
-```cpp
-#include <cpp-sort/utility/identity.h>
+#include <cpp-sort/utility/functional.h>
 ```
 
 The struct `identity` is a function object that can type any value of any movable type and return it as is. It is used as a default for every projection parameter in the library so that sorters view the values as they are by default, without a modification.
@@ -98,6 +85,24 @@ struct identity
 ```
 
 It is equivalent to the proposed `std::identity` from the [Ranges TS](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/n4560.pdf) and will probably be replaced by the standard function object the day it makes its way into the standard.
+
+This header also provides additional function objects implementing basic unary operations. These functions objects are designed to be used as *size policies* with `dynamic_buffer` and similar classes. The following function objects are available:
+* `half`: returns the passed value divided by 2.
+* `log`: returns the base 10 logarithm of the passed value.
+* `sqrt`: returns the square root of the passed value.
+
+### `has_sort_method`
+
+```cpp
+#include <cpp-sort/utility/has_sort_method.h>
+```
+
+The variable template `has_sort_method` equals `true` if the type `Iterable` has a method named `sort` which can be called with the parameters `Args...` and equals `false` otherwise.
+
+```cpp
+template<typename Iterable, typename... Args>
+constexpr bool has_sort_method = /* implementation-defined */;
+```
 
 ### `inplace_merge`
 
