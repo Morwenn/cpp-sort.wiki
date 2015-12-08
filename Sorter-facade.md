@@ -23,7 +23,7 @@ template<typename Iterator, typename... Args>
 operator Ret(*)(Iterator, Iterator, Args...)() const;
 ```
 
-Note that the function pointer conversion syntax above is made up, but it allows to clearly highlight what it does while hiding the ugly `typedef`s needed for the syntax to be valid. In these signatures, `Ret` is an `std::result_of_t` of the parameters (well, it is what you would expect it to be). The actual implementation is more verbose and redundant, but it allows to transform a sorter into a function pointer corresponding to any valid overload of `operator()`.
+Note that the function pointer conversion syntax above is made up, but it allows to clearly highlight what it does while hiding the ugly `typedef`s needed for the syntax to be valid. In these signatures, `Ret` is an [`std::result_of_t`](http://en.cppreference.com/w/cpp/types/result_of) of the parameters (well, it is what you would expect it to be). The actual implementation is more verbose and redundant, but it allows to transform a sorter into a function pointer corresponding to any valid overload of `operator()`.
 
 ### `operator()` for pairs of iterators
 
@@ -48,7 +48,7 @@ auto operator()(Iterator first, Iterator last,
     -> /* implementation-defined */;
 ```
 
-These overloads will generally forward the parameters to the corresponding `operator()` in the wrapped sorter. It does some additional magic to forward `compare` and `projection` to the most suitable `operator()` overload in sorter and to complete the call with instances of `std::less<>` and/or `utility::identity` if it needs additional parameters. Basically, it ensures that everything can be done if `Sorter` has a single `operator()` taking a pair of iterators, a comparison function and a projection function.
+These overloads will generally forward the parameters to the corresponding `operator()` in the wrapped sorter. It does some additional magic to forward `compare` and `projection` to the most suitable `operator()` overload in sorter and to complete the call with instances of [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and/or [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) if it needs additional parameters. Basically, it ensures that everything can be done if `Sorter` has a single `operator()` taking a pair of iterators, a comparison function and a projection function.
 
 Provided you have a sorting function with a standard iterator interface, creating the corresponding sorter becomes trivial thanks to `sorter_facade`. For instance, here is a simple sorter wrapping a [`selection_sort`](https://en.wikipedia.org/wiki/Selection_sort):
 
@@ -95,7 +95,7 @@ auto operator()(Iterable& iterable, Compare compare, Projection projection) cons
     -> /* implementation-defined */;
 ```
 
-These overloads will generally forward the parameters to the corresponding `operator()` in the wrapped sorter if they exist, or try to call an equivalent `operator()` taking a pair of iterators in the wrapped sorter by using `std::begin` and `std::end` on the iterable to sort. It also does some additional magic to forward `compare` and `projection` to the most suitable `operator()` overload in sorter and to complete the call with instances of `std::less<>` and/or `utility::identity` if it needs additional parameters. Basically, it ensures that everything can be done if `Sorter` has a single `operator()` taking a pair of iterators, a comparison function and a projection function.
+These overloads will generally forward the parameters to the corresponding `operator()` in the wrapped sorter if they exist, or try to call an equivalent `operator()` taking a pair of iterators in the wrapped sorter by using `std::begin` and `std::end` on the iterable to sort. It also does some additional magic to forward `compare` and `projection` to the most suitable `operator()` overload in sorter and to complete the call with instances of [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and/or [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) if it needs additional parameters. Basically, it ensures that everything can be done if `Sorter` has a single `operator()` taking a pair of iterators, a comparison function and a projection function.
 
 It will always call the most suitable iterable `operator()` overload in the wrapped sorter if there is one, and dispatch to an overload taking a pair of iterators when it cannot do otherwise.
 
