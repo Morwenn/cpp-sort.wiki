@@ -36,7 +36,7 @@ auto sort(Iterator first, Iterator last, Compare compare, Projection projection)
     -> void;
 ```
 
-These overloads take an `Iterable` or a pair of `Iterator` and sort the corresponding collection in-place in ascending order using `cppsort::default_sorter` to perform the sort. If provided, the comparison function `compare` and the projection function `projection` are used instead of the default [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and `utility::identity`.
+These overloads take an `Iterable` or a pair of `Iterator` and sort the corresponding collection in-place in ascending order using `cppsort::default_sorter` to perform the sort. If provided, the comparison function `compare` and the projection function `projection` are used instead of the default [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects).
 
 ### Overload calling a user-provided sorter
 
@@ -78,6 +78,6 @@ auto sort(Iterator first, Iterator last, const Sorter& sorter,
     -> decltype(auto);
 ```
 
-These overloads take an `Iterable` or a pair of `Iterator` and sort the corresponding collection in-place in ascending order using the given sorter. If provided, the comparison function `compare` and the projection function `projection` are used instead of the default [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and `utility::identity`. The returned value corresponds to the value returned by the sorter when given the other parameters.
+These overloads take an `Iterable` or a pair of `Iterator` and sort the corresponding collection in-place in ascending order using the given sorter. If provided, the comparison function `compare` and the projection function `projection` are used instead of the default [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects). The returned value corresponds to the value returned by the sorter when given the other parameters.
 
 Note that there is some heavy SFINAE wizardry happening to ensure that none of the `sort` overloads are ambiguous. This magic has been stripped from the documentation for clarity but may contribute to unreadable error messages.
