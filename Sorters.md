@@ -12,7 +12,7 @@ If you want to read more about sorters and/or write your own one, then you shoul
 
 The following sorters are available and will work with any type for which `std::less` works and should accept any well-formed comparison function:
 
-### `block_sorter`
+### `block_sorter<>`
 
 ```cpp
 #include <cpp-sort/sorters/block_sorter.h>
@@ -24,7 +24,16 @@ Implements a [block sort](https://en.wikipedia.org/wiki/Block_sort).
 | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n           | n log n     | n log n     | 1           | Yes         | Yes         | Random-access |
 
-**Note:** the O(1) auxiliary memory is achieved by allocating a fixed buffer of 512 elements. This algorithm does not work with move-only types nor with types that are not default-constructible.
+**Note:** `block_sorter` is a *buffered sorter* whose default specialization allocates a fixed buffer of 512 elements to achieve O(1) auxiliary memory. This memory complexity may change depending of the *buffer provider* passed to it.
+
+```cpp
+template<
+    typename BufferProvider = utility::fixed_buffer<512>
+>
+struct block_sorter;
+```
+
+This sorter does not work with move-only types nor with types that are not default-constructible.
 
 ### `default_sorter`
 
