@@ -33,7 +33,7 @@ template<
 struct block_sorter;
 ```
 
-This sorter does not work with move-only types nor with types that are not default-constructible.
+This sorter does not work with move-only types. Whether it works with types that are not default-constructible depends on the memory allocation strategy of the buffer provider.
 
 ### `default_sorter`
 
