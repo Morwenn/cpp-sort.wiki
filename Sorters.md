@@ -60,6 +60,29 @@ using default_sorter = self_sort_adapter<
 >;
 ```
 
+### `grail_sorter<>`
+
+```cpp
+#include <cpp-sort/sorters/grail_sorter.h>
+```
+
+Implements a [Grail sort](https://github.com/Mrrl/GrailSort).
+
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| ?           | n log n     | n log n     | 1           | Yes         | Yes         | Random-access |
+
+**Note:** `grail_sorter` is a *buffered sorter* whose default specialization achieves O(1) auxiliary memory by not actualy allocating any additional memomry. The memory complexity may change depending of the *buffer provider* passed to it.
+
+```cpp
+template<
+    typename BufferProvider = utility::fixed_buffer<0>
+>
+struct grail_sorter;
+```
+
+Unlike `block_sorter<>`, this sorter does not work with move-only types, no matter the buffer provider. Whether it works with types that are not default-constructible depends on the memory allocation strategy of the buffer provider.
+
 ### `heap_sorter`
 
 ```cpp
