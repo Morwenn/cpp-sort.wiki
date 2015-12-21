@@ -28,14 +28,14 @@ Size | Comparison weight
 3 | 16
 4 | 112
 5 | 840
-6 | 6960
-7 | 63840
-8 | 631680
-9 | 6854400
-10 | 80881920
-11 | 1031224320
-12 | 15292247040
-13 | 225057208320
+6 | 6912
+7 | 63504
+8 | 628992
+9 | 6830208
+10 | 80640000
+11 | 1028563200
+12 | 15260313600
+13 | 224642073600
 
 This sorter uses a variety of specialized sorting algorithms depending on the size of the array to sort. Many of them correspond to unrolled versions of more general sorts. The following table describes the algorithms used:
 
@@ -47,7 +47,7 @@ Size | Algorithm
 3 | Insertion sort
 4 | Insertion sort
 5 | Merge insertion sort
-6 | Insertion sort
+6 | Merge insertion sort
 7 | Insertion sort
 8 | Insertion sort
 9 | Insertion sort
