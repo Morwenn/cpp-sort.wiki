@@ -1,0 +1,23 @@
+Benchmarking is hard and I might not be doing it right. Moreover, benchmarking sorting algorithms highlights that the time needed to sort a collection of elements depends on several things: the type to sort, the size of collection, the cost of comparing two values, the cost of moving two values, the distribution of the values in the collection to sort, the collection itself, etc... The aim of this page is to help you choose a sorting algorithm depending on your needs. There is no clear structure to this page: we will mostly see different benchmarks and try to analyze them a bit.
+
+All of the graphs on this page have been generated with slightly modified versions of the scripts found in the project's benchmarks folder.
+
+## Random-access iterables
+
+Most sorting algorithms are designed to work with random-access iterators, so this section is deemed to be bigger than the other ones. Note that many of the algorithms work better with contiguous iterators; the resuts for `std::vector` and `std::deque` are probably different.
+
+### Unstable sort for `std::vector` with 10⁶ `int`
+
+![](https://i.imgur.com/f2QtijU.png)
+
+As we can see, even though its algorithmic complexity is excellent, `smooth_sorter` is simply too slow on average, as is `heap_sorter` has the same problems. `std_sorter` actually performs worse than expected (the libstdc++ one). The best sorting algorithms for this configuration are `pdq_sorter`, `quick_sorter`, `spread_sorter` and `verge_sorter`.
+
+`spread_sorter` is by far the best sorter when it comes to sorting truly random collections and is excellent when the number of values in the collection is low (16 values in the examples). When there are pipe-organ patterns, `verge_sorter` seems to be the best match. That said, both of them use additional memory; `pqd_sorter` is the best sorter if a small memory footprint is needed.
+
+## Bidirectional iterables
+
+*TODO*
+
+## Forward iterables
+
+*TODO*
