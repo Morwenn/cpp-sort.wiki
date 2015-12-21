@@ -14,6 +14,14 @@ As we can see, even though its algorithmic complexity is excellent, `smooth_sort
 
 `spread_sorter` is by far the best sorter when it comes to sorting truly random collections and is excellent when the number of values in the collection is low (16 values in the examples). When there are pipe-organ patterns, `verge_sorter` seems to be the best match. That said, both of them use additional memory; `pqd_sorter` is the best sorter if a small memory footprint is needed.
 
+### Unstable sort for `std::vector` with 10⁷ `int`
+
+![](https://i.imgur.com/ITeAD2g.png)
+
+I removed `smooth_sorter` and `heap_sorter` from this benchmark since their performance wasn't better than in the previous and made the graph harder to read. Compared to the previous graph, a few things have changed: for example, while it's still better than anything else for random distrubutions, `spread_sorter` has bad performance for the *Alternating* distribution. My guess is that it has to do with the fact that it's a radix-sort kind of algorithm and the fact that the *Alternating* case has both negative values and the widest range of values among the distributions doesn't help.
+
+Both `quick_sorter` and `std_sorter` seem to reach some kind of worst behaviour for some distributions, making them less usable than the other unstable sorters in this test case.
+
 ## Bidirectional iterables
 
 *TODO*
