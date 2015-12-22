@@ -52,7 +52,7 @@ This adapter uses `cppsort::iterator_category` to check the iterator category of
 
 The *resulting sorter* is stable if and only if every *adapted sorter* is stable. The iterator category of the *resulting sorter* is the most permissive iterator category among the the *adapted sorters*.
 
-### `mountain_adapter`
+### `indirect_adapter`
 
 ```cpp
 #include <cpp-sort/adapters/indirect_adapter.h>
