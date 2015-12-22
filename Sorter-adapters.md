@@ -55,17 +55,17 @@ The *resulting sorter* is stable if and only if every *adapted sorter* is stable
 ### `mountain_adapter`
 
 ```cpp
-#include <cpp-sort/adapters/mountain_adapter.h>
+#include <cpp-sort/adapters/indirect_adapter.h>
 ```
 
-This adapter implements a [mountain sort](https://github.com/Morwenn/mountain-sort), which goal is to sort a collection while performing a minimal number of *move operations* on the elements of the collection. The mountain sorter copies the iterators and sorts them with the given sorter before performing cycles in a way close to a [cycle sort](https://en.wikipedia.org/wiki/Cycle_sort) to actually move the elements. There are a few differences though: while the cycle sort always has a O(n²) complexity, the *resulting sorter* of `mountain_adapter` has the complexity of the *adapted sorter*. However, it stores n additional iterators as well as n additional booleans and performs up to (3/2)n move operations once the iterators have been sorted; these operations are not significant enough to change the complexity of the *adapted sorter*, but they do represent a rather big additional constant factor.
+This adapter implements an indirect sort: a sorting algorithm that actually sorts the iterators rather than the values themselves, then uses the sorted iterators to move the actual values to their final position in the original collection. The actual algorithm used is a [mountain sort](https://github.com/Morwenn/mountain-sort), which goal is to sort a collection while performing a minimal number of *move operations* on the elements of the collection. This indirect adapter copies the iterators and sorts them with the given sorter before performing cycles in a way close to a [cycle sort](https://en.wikipedia.org/wiki/Cycle_sort) to actually move the elements. There are a few differences though: while the cycle sort always has a O(n²) complexity, the *resulting sorter* of `indirect_adapter` has the complexity of the *adapted sorter*. However, it stores n additional iterators as well as n additional booleans and performs up to (3/2)n move operations once the iterators have been sorted; these operations are not significant enough to change the complexity of the *adapted sorter*, but they do represent a rather big additional constant factor.
 
 ```cpp
 template<typename Sorter>
-class mountain_adapter;
+class indirect_adapter;
 ```
 
-The *resulting sorter* has the stability of the *adapted sorter*. The *resulting sorter* only works accepts random-access iterators, but the iterator category of the *adapted sorter* does not matter. Note that this algorithm moves the elements even less than [`low_moves_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters#low_moves_sorter), but at the cost of a big constant factor that may not always be worth it.
+The *resulting sorter* has the stability of the *adapted sorter*. The *resulting sorter* only accepts random-access iterators, but the iterator category of the *adapted sorter* does not matter. Note that this algorithm performs even less move operations than [`low_moves_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters#low_moves_sorter), but at the cost of a big constant factor that may not always be worth it for small collections.
 
 ### `self_sort_adapter`
 
