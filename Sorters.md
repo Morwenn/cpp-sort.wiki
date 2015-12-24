@@ -140,13 +140,11 @@ Implements a [pattern-defeating quicksort](https://github.com/orlp/pdqsort).
 #include <cpp-sort/sorters/quick_sorter.h>
 ```
 
-Implements a [quicksort](https://en.wikipedia.org/wiki/Quicksort).
+Implements a simple median-of-9 [quicksort](https://en.wikipedia.org/wiki/Quicksort).
 
 | Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n log n     | n log n     | n²          | n           | No          | Yes         | Forward       |
-
-**Note:** this algorithm does not work with move-only types.
 
 ### `selection_sorter`
 
