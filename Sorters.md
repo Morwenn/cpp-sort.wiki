@@ -33,7 +33,7 @@ template<
 struct block_sorter;
 ```
 
-This sorter does not work with move-only types. Whether it works with types that are not default-constructible depends on the memory allocation strategy of the buffer provider.
+Whether this sorter works with types that are not default-constructible depends on the memory allocation strategy of the buffer provider. The default specialization does not work with such types.
 
 ### `default_sorter`
 
@@ -81,7 +81,7 @@ template<
 struct grail_sorter;
 ```
 
-Unlike `block_sorter<>`, this sorter does not work with move-only types, no matter the buffer provider. Whether it works with types that are not default-constructible depends on the memory allocation strategy of the buffer provider.
+Whether this sorter works with types that are not default-constructible depends on the memory allocation strategy of the buffer provider. The default specialization works with such types.
 
 ### `heap_sorter`
 
