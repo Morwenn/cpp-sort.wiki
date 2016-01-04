@@ -8,7 +8,7 @@ Most sorting algorithms are designed to work with random-access iterators, so th
 
 ### Unstable sort for `std::vector` with 10⁶ `int`
 
-![](https://i.imgur.com/f2QtijU.png)
+![](https://i.imgur.com/8WqqqaY.png)
 
 As we can see, even though its algorithmic complexity is excellent, `smooth_sorter` is simply too slow on average, as is `heap_sorter` has the same problems. `std_sorter` actually performs worse than expected (the libstdc++ one). The best sorting algorithms for this configuration are `pdq_sorter`, `quick_sorter`, `spread_sorter` and `verge_sorter`.
 
@@ -16,11 +16,11 @@ As we can see, even though its algorithmic complexity is excellent, `smooth_sort
 
 ### Unstable sort for `std::vector` with 10⁷ `int`
 
-![](https://i.imgur.com/ITeAD2g.png)
+![](https://i.imgur.com/Jjicm8e.png)
 
-I removed `smooth_sorter` and `heap_sorter` from this benchmark since their performance wasn't better than in the previous and made the graph harder to read. Compared to the previous graph, a few things have changed: for example, while it's still better than anything else for random distrubutions, `spread_sorter` has bad performance for the *Alternating* distribution. My guess is that it has to do with the fact that it's a radix-sort kind of algorithm and the fact that the *Alternating* case has both negative values and the widest range of values among the distributions doesn't help.
+I removed `smooth_sorter` and `heap_sorter` from this benchmark since their performance wasn't better than in the previous and made the graph harder to read. Compared to the previous graph, a few things have changed: for example, while it's still better than anything else for random distributions, `spread_sorter` has bad performance for the *Alternating* distribution. My guess is that it has to do with the fact that it's a radix-sort kind of algorithm and the fact that the *Alternating* case has both negative values and the widest range of values among the distributions doesn't help.
 
-Both `quick_sorter` and `std_sorter` seem to reach some kind of worst behaviour for some distributions, making them less usable than the other unstable sorters in this test case.
+Both `std_sorter` seems to reach some kind of worst case behaviour for some distributions, making it less usable than the other unstable sorters in this test case. To be honest, `quick_sorter` should also have some worst cases, but the median-of-9 pivot selection makes it harder to find such worst cases.
 
 ### Unstable sort for `std::deque` with 10⁶ `int`
 
