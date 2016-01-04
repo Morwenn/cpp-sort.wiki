@@ -144,7 +144,7 @@ Implements a simple median-of-9 [quicksort](https://en.wikipedia.org/wiki/Quicks
 
 | Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n log n     | n log n     | n²          | log n       | No          | Yes         | Forward       |
+| n           | n log n     | n²          | log n       | No          | Yes         | Forward       |
 
 ### `selection_sorter`
 
