@@ -11,6 +11,8 @@ struct frob_sorter:
 {};
 ```
 
+`sorter_facade` inherits from its template parameter, therefore it has all of the properties of the *sorter implementation* it wraps, including the nested type aliases. The only things may be overridden are described below, but most of them eventually end up calling functions from the *sorter implementation* anyway.
+
 ### Conversions to function pointers
 
 `sorter_facade` provides the following member functions so that a sorter can be turned into a function pointer:
