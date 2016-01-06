@@ -64,18 +64,20 @@ Now, let's define a set of rules to apply when writing sorters. These rules don'
 
 ## Category of iterators
 
-When writing a sorter, one of the most importants things to consider is the [category of iterators](http://en.cppreference.com/w/cpp/iterator) it is meant to work with. It directly influences the kinds of collections that the sorter will be able to sort. Sorters implement in-place sorting algorithms, therefore they can only sort forward iterators or more specific types. **cpp-sort** does more than documentation the sorter category a sorter is supposed to work with: it actually embeds the information into spiecialized [sorter traits](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#sorter_traits). If we take the `selection_sorter` from the previous section, we can document its properties as follows:
+When writing a sorter, one of the most importants things to consider is the [category of iterators](http://en.cppreference.com/w/cpp/iterator) it is meant to work with. It directly influences the kinds of collections that the sorter will be able to sort. Sorters implement in-place sorting algorithms, therefore they can only sort forward iterators or more specific types. **cpp-sort** does more than document the sorter category a sorter is supposed to work with: it actually embeds the information directly into the *sorter implementation* itself. If we take the `selection_sorter` from the previous section, we can document its properties as follows:
 
 ```cpp
-namespace cppsort
+struct selection_sorter_impl
 {
-    typename<>
-    struct sorter_traits<::selection_sorter>
-    {
-        using iterator_category = std::forward_iterator_tag;
-        using is_stable = std::false_type;
-    };
-}
+    template<typename ForwardIterator>
+    auto operator()(ForwardIterator first, ForwardIterator last) const
+        -> void
+    { /* see above */ }
+
+    // Sorter traits
+    using iterator_category = std::forward_iterator_tag;
+    using is_stable = std::false_type;
+};
 ```
 
 The standard library's [iterator tags](http://en.cppreference.com/w/cpp/iterator/iterator_tags) are used to document the iterator category supported by the sorter (stability is also documented but we'll come back to that later). It is a bit useful for error messages, but some other tools from the library rely of this information. For example [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter) can take several sorters with different iterator categories and generate a new sorter that will call the appropriate sorter depending on the iterator category of the passed collection:
@@ -104,9 +106,15 @@ using sorter = cppsort::hybrid_adapter<
 >;
 ```
 
-The iterator category supported by a given sorter is not only there for documentation. You have tools to play with it and tools that actually need the information, so make sure to get it right when designing your sorters.
+If you ever need to access the iterator category of a sorter, don't directly ask for it, use  [sorter traits](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#sorter_traits) instead. It shouldn't make a difference when using the regular sorters provided by **cpp-sort**, but the library's *fixed-size sorters* are an example of sorters for which the traits are not embedded in the sorter but provided as a specialization of `sorter_traits` (mainly for maintainability reasons).
 
-**Rule 2.1:** the *iterator category* of a *sorter* shall correspond to the least specific iterator category that the sorter can handle.
+As you can see, the iterator category supported by a given sorter is not only there for documentation. You have tools to play with it and tools that actually need the information, so make sure to get it right when designing your sorters.
+
+**Rule 2.1:** to document the *iterator category* of a *sorter*, it shall be given an `iterator_category` type aliasing one of the standard iterators tags. If the sorter can't be altered, `sorter_traits` shall be specialized instead.
+
+**Rule 2.2:** the *iterator category* of a *sorter* shall always be accessed via the library's `sorter_traits` or the corresponding `iterator_category` trait.
+
+**Rule 2.3:** the *iterator category* of a *sorter* shall correspond to the least specific iterator category that the sorter can handle.
 
 ## Comparison sorters
 
@@ -125,6 +133,10 @@ struct std_sorter_impl
     {
         std::sort(first, last, compare);
     }
+
+    // Sorter traits
+    using iterator_category = std::random_access_iterator_tag;
+    using is_stable = std::false_type;
 };
 
 struct std_sorter:
@@ -155,7 +167,7 @@ The rules for *comparison sorters* are but an extension to the rules defined for
 
 ## Handling projections
 
-The [Ranges TS](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/n4560.pdf) introduces the notion of callable *projections*, borrowed from the [Adobe Source Libraries](http://stlab.adobe.com/). A projection is a callable function that can be passed to an algorithm so that it "views" the value to be compared differently. Algorithms generally apply the projection on-the-fly to the values when they are compared. For example, [`std::negate<>`](http://en.cppreference.com/w/cpp/utility/functional/negate_void) could be used to sort a collection of integers in descending order. Let's assume that our `selection_sort` algorithm from a while has been given a fourth parameter to handle projections; here is the corresponding *sorter implementation*: 
+The [Ranges TS](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/n4560.pdf) introduces the notion of callable *projections*, borrowed from the [Adobe Source Libraries](http://stlab.adobe.com/). A projection is a callable object that can be passed to an algorithm so that it "views" the value to be compared differently. Algorithms generally apply the projection on-the-fly to the values when they are compared. For example, [`std::negate<>`](http://en.cppreference.com/w/cpp/utility/functional/negate_void) could be used to sort a collection of integers in descending order. Let's assume that our `selection_sort` algorithm from a while has been given a fourth parameter to handle projections; here is the corresponding *sorter implementation*: 
 
 ```cpp
 struct selection_sorter_impl
@@ -174,6 +186,10 @@ struct selection_sorter_impl
     {
         selection_sort(first, last, compare, projection);
     }
+
+    // Sorter traits
+    using iterator_category = std::forward_iterator_tag;
+    using is_stable = std::false_type;
 };
 ```
 
@@ -195,7 +211,7 @@ Thanks to that small trick, the `selection_sorter` will sort `vec`, using the me
 
 **Rule 4.2:** a sorter can be both a *comparison sorter* and a *projection sorter* at once. Such a sorter shall also obey all the rules defined for *sorters*, for *comparison sorters* and for *projection sorters*.
 
-**Rule 4.3:** for any *projection sorter* called with a specific projection function, [`std::is_sorted`](http://en.cppreference.com/w/cpp/algorithm/is_sorted) called with `std::less<>` and the same projection function on the resulting collection shall return `true`. If the *projection sorter* is also a *comparison sorter*, for any such sorter called with a specific pair of comparison and projection function, `std::is_sorter` called with the same pair of functions on the resulting collection shall return `true`.
+**Rule 4.3:** for any *projection sorter* called with a specific projection function, [`std::is_sorted`](http://en.cppreference.com/w/cpp/algorithm/is_sorted) called with `std::less<>` and the same projection function on the resulting collection shall return `true`. If the *projection sorter* is also a *comparison sorter*, for any such sorter called with a specific pair of comparison and projection function, `std::is_sorted` called with the same pair of functions on the resulting collection shall return `true`.
 
 **Rule 4.4:** calling a *projection sorter* with [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) or without a projection function shall be strictly equivalent: calling `std::is_sorted` without a comparison function and without a projection function on the resulting collection shall return `true`. If the *projection sorter* is also a *comparison sorter*, calling such a sorter with any valid combination of `std::less<>` and `utility::identity`, and calling it without any additional function should be strictly equivalent.
 
@@ -205,7 +221,7 @@ Thanks to that small trick, the `selection_sorter` will sort `vec`, using the me
 
 ## Non-comparison sorters
 
-While most of the algorithms handle user-provided comparison functions, some do not. It might be for several reasons: the sorter might simply wrap an algorithm that does not support such custom comparisons, or the algorithm may simply not be based on comparison. I have yet to see a sorting algorithm that is not comparison sort but that is not type-specific, but a sorter implementing such an algorithm woud also fall in the category of non-comparison sorters (if you know such an algorithm, please let me know!).
+While most of the algorithms handle user-provided comparison functions, some do not. It might be for several reasons: the sorter might wrap an algorithm that does not support such custom comparisons, or the algorithm may simply not be based on comparison. I have yet to see a sorting algorithm that is not comparison sort but that is not type-specific, but a sorter implementing such an algorithm woud also fall in the category of non-comparison sorters (if you know such an algorithm, please let me know!).
 
 Anyway, let's put aside the type-specific part for now and talk about non-comparison sorts in general. Let's assume that we have got our hands on a `counting_sort` function, implementing a [counting sort](https://en.wikipedia.org/wiki/Counting_sort) algorithm. We can trivially write a *sorter implementation* to wrap it:
 
@@ -219,10 +235,14 @@ struct counting_sorter_impl
     {
         counting_sort(first, last);
     }
+
+    // Sorter traits
+    using iterator_category = std::random_access_iterator_tag;
+    using is_stable = std::false_type;
 };
 ```
 
-Until there, everything is fine. However, the package where we found the `counting_sort` function also provides its evil twin, to which we will give the name of `reverse_counting_sort`, meant to sort a collection in descending order. We would like to take advantage of this function too, but all the rules defined in the previous sections make it pretty clear that we can't write a `reverse_counting_sorter` since such a sorter wouldn't satisfy the `std::is_sorted` guarantee that every sorter should satisfy. Note however that, after having reverse-sorted a collection of integers, the following assertion should hold:
+Until there, everything is fine. However, imagine that the library where we found the `counting_sort` function also provides its evil twin, to which we will give the inventive name of `reverse_counting_sort`, meant to sort a collection in descending order. We would like to take advantage of this function too, but all the rules defined in the previous sections make it pretty clear that we can't write a `reverse_counting_sorter` since such a sorter wouldn't satisfy the `std::is_sorted` guarantee that every sorter should satisfy. Note however that, after having reverse-sorted a collection of integers, the following assertion should hold:
 
 ```cpp
 assert( std::is_sorted(std::begin(collection), std::end(collection), std::greater<>{}) );
@@ -247,16 +267,20 @@ struct counting_sorter_impl
     {
         reverse_counting_sort(first, last);
     }
+
+    // Sorter traits
+    using iterator_category = std::random_access_iterator_tag;
+    using is_stable = std::false_type;
 };
 ```
 
-With such an implementation, this sorter satisfies the *comparison sorter* concept when given an instance of `std::greater<>` without breaking any of the rules defined in the previous sections. Now it may seem a bit unfair for `std::less<>`... but actually [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade) automagically generates many specific `operator()` overloads taking `std::less<>` when the provided *sorter implementation* doesn't handle it natively. Note that even though this section is about non-comparison sorters, the same applies to non-projection sorters (you could provide a specific overload for [`std::negate<>`](http://en.cppreference.com/w/cpp/utility/functional/negate_void) for a descending sort too), and `sorter_facade` provides equivalents `operator()` overloads taking [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) for *sorter implementation* that cannot handle it natively.
+With such an implementation, this sorter satisfies the *comparison sorter* concept when given an instance of `std::greater<>` without breaking any of the rules defined in the previous sections. Now it may seem a bit unfair for `std::less<>`... but actually [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade) automagically generates many specific `operator()` overloads taking `std::less<>` when the provided *sorter implementation* doesn't handle it natively. Note that even though this section is about non-comparison sorters, the same applies to non-projection sorters (you could provide a specific overload for [`std::negate<>`](http://en.cppreference.com/w/cpp/utility/functional/negate_void) for a descending sort too), and `sorter_facade` provides equivalent `operator()` overloads taking [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) for *sorter implementations* that cannot handle it natively.
 
-The most beautiful thing in my opinion is that no new rule is needed to support that model. All the rules previously defined guarantee that these specific overloads using standard function object as tags work. The only advice I can give is to try to used the most standard function objects as tags, or at least the ones that are the most likely to be used for the specific task.
+The most beautiful thing in my opinion is that no new rule is needed to support that model. All the rules previously defined guarantee that these specific overloads using standard function object as tags work. The only advice I can give is to try to use the most standard function objects as tags, or at least the ones that are the most likely to be used for the specific task. Since **cpp-sort** is heavily based on modern C++ features, it is designed to only work with the `void` specializations of the standard function objects from `<functional>`.
 
 ## Type-specific sorters
 
-Now is time to remember that the counting sort is also a type-specific sorter: it is only designed to handled integers, so giving it a collection of any other type will eventually end up not compiling. As of now, this information is implicit and does not appear anywhere in the interface. We could use a static assertion to make it clear that using anything else than an integer is not allowed, but using SFINAE to trigger a soft error instead is actually more interesting:
+Now is time to remember that the counting sort is also a type-specific sorter: it is only designed to handle integers, so giving it a collection of any other type will eventually end up not compiling. As of now, this information is implicit and does not appear anywhere in the interface. We could use a static assertion to make it clear that using anything else than an integer is not allowed, but using SFINAE to trigger a soft error instead is actually more interesting:
 
 ```cpp
 struct counting_sorter_impl
@@ -283,10 +307,14 @@ struct counting_sorter_impl
     {
         reverse_counting_sort(first, last);
     }
+
+    // Sorter traits
+    using iterator_category = std::random_access_iterator_tag;
+    using is_stable = std::false_type;
 };
 ```
 
-Using such a soft error mechanism instead of a hard one will make it possible to use this sorter together with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter) (provided `sorter_traits` is specialized accordingly) so that it can fallback to a generic sorting algorithm when a collection not handled by `counting_sorter` is given to the resulting sorter:
+Using such a soft error mechanism instead of a hard one will make it possible to use this sorter together with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter) (as long as the sorter provides a valid `iterator_category`) so that it can fall back to a generic sorting algorithm when a collection not handled by `counting_sorter` is given to the resulting sorter:
 
 ```cpp
 // This sorter will use couting_sorter if a random-access collection of
@@ -305,7 +333,7 @@ Note that the aggregate above plays well: `counting_sorter` sorter will be calle
 
 ## Stability
 
-A sorting algorithm is said to be [stable](https://en.wikipedia.org/wiki/Sorting_algorithm#Stability) if it preserves the relative order of equivalent elements. **cpp-sort** documents the stability of every sorter in [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#sorter_traits) and allows to query the stability of a given sorter with [`is_stable`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_stable).
+A sorting algorithm is said to be [stable](https://en.wikipedia.org/wiki/Sorting_algorithm#Stability) if it preserves the relative order of equivalent elements. **cpp-sort** documents the stability of every sorter by giving them an `is_stable` type aliasing a boolean constant. This information should be accessed via [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#sorter_traits) ot the more specific [`is_stable`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_stable) type alias.
 
 ```cpp
 using stability = cppsort::is_stable<cppsort::tim_sorter>;
@@ -313,21 +341,25 @@ using stability = cppsort::is_stable<cppsort::tim_sorter>;
 
 The stability of a sorter is always either [`std::true_type`](http://en.cppreference.com/w/cpp/types/integral_constant) or `std::false_type`. The library doesn't make use of this information as of now, but there are plans to add some tools to take advantage of stable algorithms in the future.
 
-**Rule 6.1:** a *sorter*'s shall be stable if and only if every algorithm provided by the sorter is stable.
+**Rule 6.1:** to document the *stability* of a *sorter*, it shall be given an `is_stable` type aliasing either `std::true_type` or `std::false_type`. If the sorter can't be altered, `sorter_traits` shall be specialized instead.
 
-**Rule 6.2:** it only makes sense to provide an unstable *sorter* when it offers performance benefits over a stable version of the same sorter.
+**Rule 6.2:** the *stability* of a *sorter* shall always be accessed via the library's `sorter_traits` or the corresponding `is_stable` trait.
+
+**Rule 6.3:** a *sorter* shall be stable if and only if every algorithm provided by the sorter is stable.
+
+**Rule 6.4:** it only makes sense to provide an unstable *sorter* when it offers performance benefits over a stable version of the same sorter.
 
 ## Buffered sorters
 
-Some sorting algorithms can take advantage of buffers of any size to improve their performance, generally to perform merge operations. However, depending on many parameters not known to a sorter's implementer, the best method used to get a buffer of reasonable size might not always be the same. To avoid this problem (and to avoid the duplication of similar algorithms), **cpp-sort** provides some tools to specify the way a buffer is allocated. Let's take a simple example: [SqrtSort](https://github.com/Mrrl/SqrtSort) is apparently a [GrailSort](https://github.com/Mrrl/GrailSort) whose exchange buffer has a size equal to the square root of the size of the collection to sort. While these algorithms are presented as separate algorithms, one could instead add a *buffer provider* template parameter to a `grail_sorter` and simply use it to define define `sqrt_sorter`:
+Some sorting algorithms can take advantage of buffers of any size to improve their performance, generally to perform merge operations. However, depending on many parameters not known to a sorter's implementer, the best method used to get a buffer of reasonable size might not always be the same. To avoid this problem (and to avoid the duplication of similar algorithms), **cpp-sort** provides some tools to specify the way a buffer is allocated. Let's take a simple example: [SqrtSort](https://github.com/Mrrl/SqrtSort) is apparently a [GrailSort](https://github.com/Mrrl/GrailSort) whose exchange buffer has a size roughly equal to the square root of the size of the collection to sort. While these algorithms are presented as separate algorithms, one can simply pass a *buffer provider* template parameter to a `grail_sorter` and use it to define define `sqrt_sorter`:
 
 ```cpp
 using sqrt_sorter = grail_sorter<dynamic_buffer<sqrt>>;
 ```
 
-In this example, `dynamic_buffer` is one of the [*buffer providers*](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#buffer-providers) that come with the library. A *buffer provider* is class that describes how the buffer should be allocated; it has a nested class template `buffer<T>` that actually contains the allocated memory. While `sqrt_sorter` is a regular sorter, `grail_sorter` is a *buffered sorter*.
+In this example, `dynamic_buffer` is one of the [*buffer providers*](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#buffer-providers) that come with the library. A *buffer provider* is a class that describes how the buffer should be allocated; it has a nested class template `buffer<T>` that actually contains the allocated memory. While `sqrt_sorter` is a regular sorter, `grail_sorter` is a *buffered sorter*.
 
-The library's `dynamic_buffer` takes what we call a *size policy*: this is a class with an overloaded `operator()` taking an instance of `std::size_t` and returning an instance of a type convertible to `std::size_t`. You can find [some function objects](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) in the library, which can be used as size policies. The library also provides  a `fixed_buffer` which takes an `std::size_t` template parameter corresponding to the number of elements to allocate on the stack for the buffer. For example, [`block_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#block_sorter) uses a fixed-size buffer of 512 elements unless told otherwise:
+The library's `dynamic_buffer` takes what is called a *size policy*: this is a class with an overloaded `operator()` taking an instance of `std::size_t` and returning an instance of a type convertible to `std::size_t`. The library provides [some function objects](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) that can be used as size policies. It also provides  a `fixed_buffer` which takes an `std::size_t` template parameter corresponding to the number of elements to allocate on the stack for the buffer. For example, [`block_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#block_sorter) uses a fixed-size buffer of 512 elements unless told otherwise:
 
 ```cpp
 template<
@@ -340,15 +372,15 @@ struct block_sorter;
 
 **Rule 7.2:** a *buffered sorter* is a class template which takes a *buffer provider* as a template parameter.
 
-**Rule 7.3:** a valid specialization of a *buffered sorter* a *sorter*, and shall therefore obey all the rules defined for sorters. It can also be a *comparison sorter* and/or a *projection sorter*, in which case it shall obey the specific rules for these kinds of sorters too.
+**Rule 7.3:** a valid specialization of a *buffered sorter* is a *sorter* and shall therefore obey all the rules defined for sorters. It can also be a *comparison sorter* and/or a *projection sorter*, in which case it shall obey the specific rules for these kinds of sorters too.
 
 **Rule 7.4:** a *buffered sorter* should work even if the buffer provider fails to allocate the buffer, even if it degrades the performance. It shouldn't rely on a specific size of buffer to perform the sort.
 
 ## Fixed-size sorters
 
-Sorters are generally designed to sort collections of arbitrary size. However, **cpp-sort** also includes [*fixed-size sorters*](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters), especially designed to sort a fixed size of values. Among other things, those algorithms include [sorting networks](https://en.wikipedia.org/wiki/Sorting_network) or sorting algorithms designed to perform a minimal number of moves or comparisons. They mainly exist to sort small fixed-size arrays, when the sorting operation appears in a critical section of the code and needs to be as fast as possible.
+Sorters are generally designed to sort collections of arbitrary size. However, **cpp-sort** also includes [*fixed-size sorters*](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters), especially designed to sort a fixed number of values. Among other things, those algorithms include [sorting networks](https://en.wikipedia.org/wiki/Sorting_network) and sorting algorithms designed to perform a minimal number of moves or comparisons. They mainly exist to sort small fixed-size arrays, when the sorting operation appears in a critical section of the code and needs to be as fast as possible.
 
-A *fixed-size sorter* is not a sorter per se: it's a class template taking an `std::size_t` template parameter corresponding to the number of values to sort. Every specialization of such a template is an actual sorter, which obeys to all the rules defined in the previous sections as long as the collection to sort has the right size. Let's have a look at what a `low_projections_sorter` - a fixed-size sorter designed to perform a minimal number of projections - may look like:
+A *fixed-size sorter* is not a sorter per se: it's a class template taking an `std::size_t` template parameter corresponding to the number of values to sort. Every specialization of such a template is an actual sorter, which obeys all the rules defined in the previous sections as long as the collection to sort has the right size. Let's have a look at what a `low_projections_sorter` - a fixed-size sorter designed to perform a minimal number of projections - may look like:
 
 ```cpp
 template<std::size_t N>
@@ -366,7 +398,7 @@ struct low_projections_sorter:
 {};
 ```
 
-As you can see, the main body is empty. A *fixed-size sorter* is not a single sorting algorithm (even though a generic algorithm can be used in the main body), but a collection of algorithms designed to sort a fixed number of value. Our `low_projections_sorter` would probably nothing for the sizes 0 and 1 and perform a simple compare-and-exchange operations for the size 2:
+As you can see, the main body is empty. A *fixed-size sorter* is not a single sorting algorithm (even though a generic algorithm can be used in the main body), but a collection of algorithms designed to sort a fixed number of values. Our `low_projections_sorter` would probably do nothing for the sizes 0 and 1 and perform a simple compare-and-exchange operation for the size 2:
 
 ```cpp
 template<>
@@ -391,7 +423,10 @@ struct low_projections_sorter_impl<2u>
     template<
         typename RandomAccessIterator,
         typename Compare = std::less<>,
-        typename Projection = utility::identity
+        typename Projection = utility::identity,
+        typename = std::enable_if_t<cppsort::is_projection_iterator<
+            Projection, RandomAccessIterator, Compare
+        >>
     >
     auto operator()(RandomAccessIterator first, RandomAccessIterator,
                     Compare compare={}, Projection projection={}) const
@@ -407,9 +442,9 @@ struct low_projections_sorter_impl<2u>
 };
 ```
 
-We won't show other specializations because it is rather tedious and takes some place in the tutorial, but the idea is clear: any valid specialization can be a full-fledge sorter when used properly and can also be both a *comparison sorter* and a *projection sorter* if needed.
+We won't show other specializations here because it is rather tedious and takes some place in the tutorial, but the idea is clear: any valid specialization can be a full-fledged sorter when used properly and can also be both a *comparison sorter* and a *projection sorter* if needed.
 
-Using the specializations by hand is not the sweetest thing either; that is why the library provides the fixed-size sorter adapter [`small_array_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#small_array_adapter) which takes a whole *fixed-size sorter* and almost transforms it into a sorter (the resulting class doesn't handle pair of iterators). The resulting object, when given an instance of [`std::array`](http://en.cppreference.com/w/cpp/container/array) or a fixed-size C array, will sort it in-place with the specialization corresponding to the sie of the passed array. To transform that into a full sorter able to handle anything, one needs to aggregate it with another sorter into a `hybrid_adapter`:
+Using the specializations by hand is not the sweetest thing either; that is why the library provides the fixed-size sorter adapter [`small_array_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#small_array_adapter) which takes a whole *fixed-size sorter* and almost transforms it into a sorter (the resulting class doesn't handle pairs of iterators). The resulting object, when given an instance of [`std::array`](http://en.cppreference.com/w/cpp/container/array) or a fixed-size C array, will sort it in-place with the specialization corresponding to the size of the passed array. To transform that into a full sorter able to handle anything, one needs to aggregate it with another sorter into a `hybrid_adapter`:
 
 ```cpp
 using sorter = cppsort::hybrid_adapter<
@@ -423,6 +458,6 @@ using sorter = cppsort::hybrid_adapter<
 
 In the example above, the resulting sorter will use our `low_projections_sorter` when given an `std::array` or a fixed-size C array of size less than 5, and fall back to [`verge_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#verge_sorter) when given any other collection or a pair of iterators.
 
-**Rule 8.1:** a *fixed-size sorter* is able but not required to work with fixed arrays of any size.
+**Rule 8.1:** a *fixed-size sorter* is allowed but not required to work with fixed arrays of any size.
 
-**Rule 8.2:** a valid specialization of a *fixed-size sorter* for a given size is a *sorter*, and shall therefore obey all the rules defined for sorters provided the collection to sort has the correct size. It can also be a *comparison sorter* and/or a *projection sorter*, in which case it shall obey the specific rules for these kinds of sorters too.
+**Rule 8.2:** any valid specialization of a *fixed-size sorter* for a given size is a *sorter*, and shall therefore obey all the rules defined for sorters provided the collection to sort has the correct size. It can also be a *comparison sorter* and/or a *projection sorter*, in which case it shall obey the specific rules for these kinds of sorters too.
