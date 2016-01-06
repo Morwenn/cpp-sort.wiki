@@ -95,7 +95,7 @@ struct bubble_sorter_impl
 };
 ```
 
-Even though it is currently unused, it is good practice to document the stability of sorters as some library features might use it in the future. Even though it doesn't always matter, accessing these properties should be done via the class [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits) for our `bubble_sorter`; some sorters don't embed these properties and specialize `sorter_traits` instead to provide them.
+Even though it is currently unused, it is good practice to document the stability of sorters as some library features might use it in the future. Even though it doesn't always matter, accessing these properties should be done via the class [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits); some sorters don't embed these properties and specialize `sorter_traits` instead to provide them.
 
 ## Handling custom comparison functions
 
