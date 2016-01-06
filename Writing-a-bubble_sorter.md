@@ -1,8 +1,8 @@
-If you have read the general tutorial about [[writing sorters|Writing a sorter]], you might be interested in a full concrete example. In this tutorial, we will see step by step how to implement a simple [bubble sort](https://en.wikipedia.org/wiki/Bubble_sort) and how to write a `bubble_sorter` to wrap it. Step by step.
+If you have read the general tutorial about [[writing sorters|Writing a sorter]], you might be interested in a full concrete example. In this tutorial, we will see how to implement a simple [bubble sort](https://en.wikipedia.org/wiki/Bubble_sort) and how to write a `bubble_sorter` to wrap it. Step by step.
 
 ## The bubble sort algorithm
 
-The bubble sort is a simple sorting algorithm that goes through a collection, comparing adjacent elements and switching them if they are not in order. It does so repeatedly until the collection is sorted. There are some very specific cases where it might be the ideal algorithm, but it is useless most of the time. Anyway, here a basic implementation, taking a pair of iterators like many standard library algorithms:
+The bubble sort is one of the simplest sorting algorithms to implement: it repeatedly goes through a collection, comparing adjacent elements and switching them if they are not in order, until the collection is sorted. There are some very specific cases where it might be the ideal algorithm, but it is useless most of the time. Anyway, here is a basic implementation taking a pair of iterators like many standard library algorithms:
 
 ```cpp
 template<typename RandomAccessIterator>
@@ -74,22 +74,28 @@ struct bubble_sorter_impl
     }
 };
 
-usinng bubble_sorter = cppsort::sorter_facade<bubble_sorter_impl>;
+using bubble_sorter = cppsort::sorter_facade<bubble_sorter_impl>;
 ```
 
-Now our `bubble_sorter` satisfies the library's requirements and implements all the additional features without too much additional work. However, we might also want it to play nice with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter), the main building block which allows to aggregate different sorters together. In order to do so, we need to specialize the class [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits) for our `bubble_sorter`, where we explicitly document the sorter's stability and the category of iterators it works with:
+Now our `bubble_sorter` satisfies the library's requirements and implements all the additional features without too much additional work. However, we might also want it to play nice with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter), the main building block which allows to aggregate different sorters together. In order to do so, we need to explicitly document the iterator category the sorter is designed to work with. We can do so by giving it an `iterator_category` type aliasing one of the standard iterator tags:
 
 ```cpp
-namespace cppsort
+struct bubble_sorter_impl
 {
-    template<>
-    struct sorter_traits<::bubble_sorter>
+    template<typename BidirectionalIterator>
+    auto operator()(BidirectionalIterator first, BidirectionalIterator last) const
+        -> void
     {
-        using iterator_category = std::bidirectional_iterator_tag;
-        using is_stable = std::true_type;
-    };
-}
+        bubble_sort(first, last);
+    }
+
+    // Sorter traits
+    using iterator_category = std::bidirectional_iterator_tag;
+    using is_stable = std::true_type;
+};
 ```
+
+Even though it is currently unused, it is good practice to document the stability of sorters as some library features might use it in the future. Even though it doesn't always matter, accessing these properties should be done via the class [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits) for our `bubble_sorter`; some sorters don't embed these properties and specialize `sorter_traits` instead to provide them.
 
 ## Handling custom comparison functions
 
@@ -133,10 +139,14 @@ struct bubble_sorter_impl
     {
         bubble_sort(first, last, compare);
     }
+
+    // Sorter traits
+    using iterator_category = std::bidirectional_iterator_tag;
+    using is_stable = std::true_type;
 };
 ```
 
-With this addition, a `bubble_sorter` instance can be called with a custom comparison function or without one, defaulting to `std::less<>`. Note that `sorter_facade` generates the appropriate overloads so that the sorter can still be called with either a pair of iterators, a pair of iterators and a comparison function, a collection, or a collection and a comparison function. It also ensures that an instance of `bubble_sorter` can be converted to a function pointer corresponding to any of the overloads of `operator()`.
+With this addition, a `bubble_sorter` instance can be called with a custom comparison function or without one, defaulting to `std::less<>` when none is provided. Note that `sorter_facade` generates the appropriate `operator()` overloads so that the sorter can still be called with either a pair of iterators, a pair of iterators and a comparison function, a collection, or a collection and a comparison function. It also ensures that an instance of `bubble_sorter` can be converted to a function pointer corresponding to any of these overloads.
 
 ## Using `bubble_sorter` with forward iterators
 
@@ -171,19 +181,7 @@ auto bubble_sort(ForwardIterator first, ForwardIterator last,
 }
 ```
 
-The only change to make at the sorter level is to change its declared iterator category in `sorter_traits` (and possibly the names of the template parameters in the sorter so that they don't lie about the iterator category):
-
-```cpp
-namespace cppsort
-{
-    template<>
-    struct sorter_traits<::bubble_sorter>
-    {
-        using iterator_category = std::forward_iterator_tag;
-        using is_stable = std::true_type;
-    };
-}
-```
+The only change to make at the sorter level is to change its declared iterator category, and possibly the names of the template parameters too so that they don't lie about the iterator category.
 
 ## Handling projection parameters
 
@@ -221,7 +219,7 @@ auto bubble_sort(ForwardIterator first, ForwardIterator last,
 }
 ```
 
-Note the use of [`utility::as_function`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#as_function) used to transform the projection parameter. While using the raw projection would have been enough in most scenarios, this line makes it possible to pass pointers to member data instead of functions so that the algorithm can sort the collection on a specific field; this is a rather powerful mechanism. Now, to the sorter:
+Note the use of [`utility::as_function`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#as_function) to transform the projection parameter. While using the raw projection would have been enough in most scenarios, this line makes it possible to pass pointers to member data instead of functions so that the algorithm can sort the collection on a specific field; this is a rather powerful mechanism. Now, to the sorter:
 
 ```cpp
 struct bubble_sorter_impl
@@ -240,16 +238,20 @@ struct bubble_sorter_impl
     {
         bubble_sort(first, last, compare, projection);
     }
+
+    // Sorter traits
+    using iterator_category = std::forward_iterator_tag;
+    using is_stable = std::true_type;
 };
 ```
 
 We can see several improvements compared to the previous version: first of all, we added an optional projection parameter which defauts to [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects). This is a function object that returns a value as is so that the default behaviour of the algorithm is to run *as if* projections didn't exist. It is very likely to be optimized aways by the compiler anyway.
 
-The second modification is one I wish we code do without (yet another thing that concepts would make more expressive): [`is_projection_iterator`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_projection-and-is_projection_iterator) is a trait checks whether a projection function can be used on a dereferenced iterator. It also optionally checks that a given comparison function can be called with the result of two such projections. This trait exists to ensure that `cppsort::sort` won't call the functor when these conditions are not satisfied, which may be crucial when aggregating sorters with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter).
+The second modification is one I wish we could do without (yet another thing that concepts would make more expressive): [`is_projection_iterator`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_projection-and-is_projection_iterator) is a trait that checks whether a projection function can be used on a dereferenced iterator. It also optionally checks that a given comparison function can be called with the result of two such projections. This trait exists to ensure that `cppsort::sort` won't call the functor when these conditions are not satisfied, which may be crucial when aggregating sorters with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter).
 
 ## Final optimizations
 
-Our current version of `bubble_sort` has to compute the size of the collection to sort prior to the actual sort. This is not optimal since some of the containers in the standard library know their size and can provide it in O(1). **cpp-sort** makes it possible to easily use this information: the function [`utility::size`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#size) takes a container and returns the result of the member function `size` if the container has one, and `std::distance(std::begin(container), std::end(container))` instead if it doesn't have such a member function. This small tool allows us to rewrite `bubble_sort` and `bubble_sorter` so that they can take advantage of this information when available:
+Our current version of `bubble_sort` has to compute the size of the collection to sort prior to the actual sort. This is not optimal since some of the containers in the standard library know their size and can provide it in O(1) time. **cpp-sort** makes it possible to easily use this information: the function [`utility::size`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#size) takes a container and returns the result of the member function `size` if the container has one, or `std::distance(std::begin(container), std::end(container))` instead if it doesn't have such a member function. This small tool allows us to rewrite `bubble_sort` and `bubble_sorter` so that they can take advantage of this information when available:
 
 ```cpp
 template<
@@ -320,6 +322,10 @@ struct bubble_sorter_impl
                     projection,
                     cppsort::utility::size(iterable));
     }
+
+    // Sorter traits
+    using iterator_category = std::forward_iterator_tag;
+    using is_stable = std::true_type;
 };
 ```
 
@@ -327,9 +333,9 @@ Note that `sorter_facade` will make sure to call the new `operator()` overload f
 
 ## Better error messages
 
-We now have a versatile `bubble_sorter`, able to handle many scenarios, and also optimized as much as a bubble sort can be. It works really well... until it doesn't. **cpp-sort** has one major drawback (some would say more than one, but...): when not used correctly, the error messages are close to unreadable; forget one `const` and embrace the hundreds of lines of cryptic error messages, and I really mean it! It sometimes took me far longer than it should have to find bugs. The sorter works properly, but we can still improve the way it fails...
+We now have a versatile `bubble_sorter`, able to handle many scenarios, and optimized as much as a bubble sort can be. It works really well... until it doesn't. **cpp-sort** has one major drawback (some would say more than one, but...): when not used correctly, the error messages are close to unreadable; forget one `const` and embrace the hundreds of lines of cryptic SFINAE error messages, and I really mean it! It sometimes took me far longer than it should have to find bugs. The sorter works properly, but we can still improve the way it fails...
 
-Starting easy: we can use strong `typedef`s to hide some irrelevant template parameters and shorten some error messages a bit. In our case, we can make `bubble_sorter` *inherit* from `cppsort::sorter_facade<bubble_sorter_impl>` instead of defining it as a type alias. It doesn't improve error messages that much, but at least the error messages use the name `bubble_sorter` until they have to display the full name.
+Starting easy: we can use strong `typedef`s to hide some irrelevant template parameters and shorten some error messages a bit. In our case, we can make `bubble_sorter` *inherit* from `cppsort::sorter_facade<bubble_sorter_impl>` instead of defining it as a type alias. It doesn't improve error messages that much, but at least they will use the name `bubble_sorter` until they have to display the full name.
 
 ```cpp
 struct bubble_sorter:
@@ -337,7 +343,7 @@ struct bubble_sorter:
 {};
 ```
 
-One small change that can greatly improve error messages is the addition of a static assertion in the `operator()` to assert that the iterator category of the passed collection is compatible with that of the sorter. It doesn't have that much of an impact with `bubble_sorter` since we designed it to work with forward iterators and I hardly see why would anyone pass simple input iterators to it. But it's good practice anyway if you design sorters that only work with more restricted iterator categories. For example, passing an `std::list` to [`heap_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#heap_sorter) used to spawn more than 70 lines of cryptic error messages with g++ 5.2 (basically, it failed when it encoutered an operation in the heapsort implementation not supported by bidirectional iterators); with such a static assertion, it came down to 4 lines: the 4th line was the static assertion message, and the one above the faulty call site, which is quite a big improvement.
+One small change that can greatly improve error messages is the addition of a static assertion in `operator()` to assert that the iterator category of the passed collection is compatible with that of the sorter. It doesn't have that much of an impact with `bubble_sorter` since we designed it to work with forward iterators (I hardly see why would anyone pass simple input iterators to it), but it's good practice anyway if you design sorters that only work with more restricted iterator categories. For example, passing an `std::list` to [`heap_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#heap_sorter) used to spawn more than 70 lines of cryptic error messages with g++ 5.2 (basically, it failed when it encoutered an operation in the heapsort implementation not compatible with bidirectional iterators); with such a static assertion, it came down to 4 lines: the 4th line was the static assertion message, and the one above referenced the faulty call site, which is quite a big improvement.
 
 ```cpp
 static_assert(
