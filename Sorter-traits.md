@@ -62,15 +62,15 @@ The class template `sorter_traits<Sorter>` contains information about *sorters* 
 
 ```cpp
 template<typename Sorter>
-struct sorter_traits {};
+struct sorter_traits;
 ```
 
-This class template can be specialized for every sorter object and contains the following fields:
+This class template peeks into `Sorter` to extract the following types:
 
-* `using iterator_category = /* depends on the sorter */;`
-* `using is_stable = /* depends on the sorter */;`
+* `using iterator_category = typename Sorter::iterator_category;`
+* `using is_stable = typename Sorter::is_stable;`
 
-The non-specialized version of `sorter_traits` is defined but empty for SFINAE-friendliness.
+This class is a bit different than the trait classes in the standard library: if one of the types above doesn't exist in the passed sorter, it won't exist in `sorter_traits` either. That means that the traits are not tightly coupled: if a sorter doesn't define `is_stable` but defines `iterator_category`, it can still be used in [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter); instantiating the corresponding `sorter_traits` won't cause a compile-time error because of the missing `is_stable`.
 
 ### `iterator_category`
 
@@ -81,7 +81,7 @@ using iterator_category = typename sorter_traits<Sorter>::iterator_category;
 
 Some tools need to know which category of iterators a sorting algorithm can work with. Therefore, a well-defined sorter shall provide one of the standard library [iterator tags](http://en.cppreference.com/w/cpp/iterator/iterator_tags) in order to document that.
 
-When a sorter is adapted so that it may be used with several categories of iterators, the resulting sorter's iterator category will correspond to the most permissive among the original sorters. For example, if an `hybrid_sorter` merges sorting algorithms with `std::forward_iterator_tag` and `std::random_access_iterator_tag`, the resulting sorter's category will be `std::forward_iterator_tag` since it is guaranteed to work with any iterable type which has *at least* forward iterators.
+When a sorter is adapted so that it may be used with several categories of iterators, the resulting sorter's iterator category will correspond to the most permissive among the original sorters. For example, if an [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter) merges sorting algorithms with `std::forward_iterator_tag` and `std::random_access_iterator_tag`, the resulting sorter's category will be `std::forward_iterator_tag` since it is guaranteed to work with any iterable type which has *at least* forward iterators.
 
 ### `is_stable`
 
@@ -90,9 +90,9 @@ template<typename Sorter>
 using is_stable = typename sorter_traits<Sorter>::is_stable;
 ```
 
-This type traits is always either [`std::true_type`](http://en.cppreference.com/w/cpp/types/integral_constant) or `std::false_type` and tells whether a sorting algorithm is [stable](https://en.wikipedia.org/wiki/Sorting_algorithm#Stability) or not. This information may be useful in some contexts, even though it is currently unused by the library.
+This type trait is always either [`std::true_type`](http://en.cppreference.com/w/cpp/types/integral_constant) or `std::false_type` and tells whether a sorting algorithm is [stable](https://en.wikipedia.org/wiki/Sorting_algorithm#Stability) or not. This information may be useful in some contexts, even though it is currently unused by the library.
 
-When a sorter adapter is used, the *resulting sorter* is stable if and only if its stability can be guaranteed and unstable otherwise, even when the *adapted sorter* may be stable (for example, [`self_sort_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#self_sort_adapter) is always considered unstable since you can't guarantee the stability of any `sort` method).
+When a sorter adapter is used, the *resulting sorter* is stable if and only if its stability can be guaranteed and unstable otherwise, even when the *adapted sorter* may be stable (for example, [`self_sort_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#self_sort_adapter) is always considered unstable since it is impossible to guarantee the stability of any `sort` method).
 
 ### `rebind_iterator_category`
 
@@ -101,7 +101,7 @@ template<typename Sorter, typename Category>
 struct rebind_iterator_category;
 ```
 
-This class allows to get a sorter similar to the one passed but with a stricter iterator category. For example, it can generate a sorter whose iterator category is `std::bidirectional_iterator_tag` from another sorter whose iterator category is `std::forward_iterator_tag`. It is mostly ueful to make several sorters with the same iterator category work for different iterator categories in an [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter). Let's say we have two sorters, `foo_sorter` and `bar_sorter`; both have the iterator category `std::forward_iterator_tag`, but `foo_sorter` is the best to sort forward iterators while `bar_sorter` benefits from some optimizations for bidirectional and random-access iterators. It is possible to use the best of both with the following sorter:
+This class allows to get a sorter similar to the one passed but with a stricter iterator category. For example, it can generate a sorter whose iterator category is `std::bidirectional_iterator_tag` from another sorter whose iterator category is `std::forward_iterator_tag`. It is mostly useful to make several sorters with the same iterator category work for different iterator categories in an [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter). Let's say we have two sorters, `foo_sorter` and `bar_sorter`; both have the iterator category `std::forward_iterator_tag`, but `foo_sorter` is the best to sort forward iterators while `bar_sorter` benefits from some optimizations for bidirectional and random-access iterators. It is possible to use the best of both with the following sorter:
 
 ```cpp
 using sorter = cppsort::hybrid_adapter<
@@ -113,4 +113,4 @@ using sorter = cppsort::hybrid_adapter<
 >;
 ```
 
-The sorter above will pick `foo_sorter` for forward iterators, but it will pick `bar_sorter` for bidirectional and random-access iterators. A compile-time error will occur if one tries to rebind to an iterator category that is not derived from the sorter's original iterator category.
+The sorter above will pick `foo_sorter` for forward iterators, but will pick `bar_sorter` for bidirectional and random-access iterators. A compile-time error will occur if one tries to rebind to an iterator category that is not derived from the sorter's original iterator category.
