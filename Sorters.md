@@ -105,7 +105,19 @@ Implements an [insertion sort](https://en.wikipedia.org/wiki/Insertion_sort).
 
 | Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n           | n²          | n²          | 1           | Yes         | Yes         | Forward
+| n           | n²          | n²          | 1           | Yes         | Yes         | Forward       |
+
+### `merge_insertion_sorter`
+
+```cpp
+#include <cpp-sort/sorters/merge_insertion_sorter.h>
+```
+
+Implements the Ford-Johnson merge-insertion sort. I am no researcher and I couldn't find the algorithm's complexity on the internet, so you will have nice interrogation marks instead. This algorithm isn't meant to actually be used and is mostly interesting from a computer science point of view: for really small collections, it has an optimal worst case for the number of comparisons performed; it has been proven that for some sizes, no algorithm can perform less comparisons. That said, the algorithm has a rather big memory overhead and performs many move operations; it is really too slow for any real world use.
+
+| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| ?           | ?           | ?           | ?           | No          | Yes         | Random-access |
 
 ### `merge_sorter`
 
