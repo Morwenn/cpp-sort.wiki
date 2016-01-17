@@ -1,6 +1,6 @@
 Fixed-size sorters, sometimes called *fixed sorters* for simplicity are a special kind of sorters designed to sort a fixed number of values. Their `operator()` also takes a pair of iterators and an optional comparison function. Most of the time, the end iterator is unused, but future versions of the library may start to use it to optionaly perform bounds-checking. As of now, every available fixed-sized sorter also supports projection parameters.
 
-Fixed-sized sorters are not actual sorters per se but class templates that takes an `std::size_t` template parameter. Every specialization of a class template for some size gives a "valid" sorter. Many of them have specializations for some sizes only and will produce a compile-time error otherwise. **cpp-sort** provides some tools to enhance the usability of fixed-sized sorters. You can read more about such tools in the page about *[[sorter adapters|Sorter adapters]]*.
+Fixed-sized sorters are not actual sorters per se but class templates that take an `std::size_t` template parameter. Every valid specialization of a fixed-size sorter for a given size yields a "valid" sorter. Several fixed-size sorters have specializations for some sizes only and will trigger a compile-time error when one tries to instantiate a specialization which is not part of the fixed-size sorter's domain (the domain corresponds to the set of valid specializations). Information about fixed-size sorters can be obtained via [`fixed_sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#fixed_sorter_traits). One can also make sure that a given fixed-size sorter is automatically used to sort small fixed-size arrays thanks to [`small_array_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#small_array_adapter).
 
 It is possible to include all the fixed-sized sorters at once with the following line:
 
@@ -16,7 +16,7 @@ The following fixed-size sorters are available and should work with any type for
 #include <cpp-sort/fixed/low_comparisons_sorter.h>
 ```
 
-This fixed-size sorter implements specific sorting agolrithms whose goal is to keep the number of comparisons performed low, which may be desirable when the comparisons are expensive but the moves are cheap (for example strings with large common prefixes). To know which sorting algorithm has the lowest overall number of comparisons for an array of a given size, the following method is used: count the total number of comparisons needed to sort every permutation of the array, we call this the *comparison weight* of the array.
+This fixed-size sorter implements specific sorting algorithms whose goal is to keep the number of comparisons performed low, which may be desirable when the comparisons are expensive but the moves are cheap (for example strings with large common prefixes). To know which sorting algorithm has the lowest overall number of comparisons for an array of a given size, the following method is used: count the total number of comparisons needed to sort every permutation of the array, we call this the *comparison weight* of the array.
 
 The following table illustrates the *comparison weight* of the algorithms used by the different specializations of `low_comparisons_sorter`, as well as the algorithm used by the specialization
 
