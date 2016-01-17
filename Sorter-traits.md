@@ -114,3 +114,22 @@ using sorter = cppsort::hybrid_adapter<
 ```
 
 The sorter above will pick `foo_sorter` for forward iterators, but will pick `bar_sorter` for bidirectional and random-access iterators. A compile-time error will occur if one tries to rebind to an iterator category that is not derived from the sorter's original iterator category.
+
+### `fixed_sorter_traits`
+
+
+The class template `fixed_sorter_traits<FixedSizeSorter>` contains information about *fixed-size sorters* such as their stability or the sizes for which a valid specialization of the fixed-size sorter exists.
+
+```cpp
+template<
+    template<std::size_t N> class FixedSizeSorter,
+    typename Indices
+>
+struct fixed_sorter_traits;
+```
+
+This class template can be specialized for any fixed-size sorter and exposes the following properties:
+
+* `domain`: a specialization of [`std::index_sequence`](http://en.cppreference.com/w/cpp/utility/integer_sequence) containing all the sizes for which a specialization of the fixed-size sorter exists. If this trait isn't specified, it is assumed that the fixed-size sorter can be specialized for any value of `N`.
+* `iterator_category`: the category of iterators every specialization of the fixed-size sorter is guaranteed to work with. Individual specializations may work with less strict iterator categories.
+* `is_stable`: an alias for [`std::true_type`](http://en.cppreference.com/w/cpp/types/integral_constant) if every specialization of the fixed-size sorter is guaranteed to be stable, and `std::false_type` otherwise.
