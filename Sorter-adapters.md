@@ -90,19 +90,19 @@ Since it is impossible to guarantee the stability of the `sort` method of a give
 #include <cpp-sort/adapters/small_array_adapter.h>
 ```
 
-This adapter is not a regular sorter adapter, but a *fixed-size sorter adapter*. It wraps a fixed-size sorter and calls it whenever it is passed a fixed-size C array or an `std::array`.
+This adapter is not a regular sorter adapter, but a *fixed-size sorter adapter*. It wraps a [fixed-size sorter](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters) and calls it whenever it is passed a fixed-size C array or an `std::array`.
 
 ```cpp
 template<
-    template<std::size_t> class FixedSorter,
-    typename Indices = void
+    template<std::size_t> class FixedSizeSorter,
+    typename Indices = /* implementation-defined */
 >
 struct small_array_adapter;
 ```
 
-The `Indices` parameter may be either `void` or a specialization of the standard class template `std::index_sequence`. If it is `void`, `small_array_adapter` will try to call the underlying fixed-size sorter for C arrays or `std::array` instances of any size. If an `std::index_sequence` specialization is given instead, the adapter will try to call the underlying fixed-size sorter only if the size of the array to be sorted appears in the index sequence. The `operator()` overloads are SFINAEd out if these conditions are not fulfilled.
+The `Indices` parameter may be either `void` or a specialization of the standard class template [`std::index_sequence`](http://en.cppreference.com/w/cpp/utility/integer_sequence). If it is `void`, `small_array_adapter` will try to call the underlying fixed-size sorter for C arrays or `std::array` instances of any size. If an `std::index_sequence` specialization is given instead, the adapter will try to call the underlying fixed-size sorter only if the size of the array to be sorted appears in the index sequence. If the template parameter `Indices` is omitted, this class will check whether the [`fixed_sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#fixed_sorter_traits) specialization for the given fixed-size sorter contains a type named `domain` and use it as indices; if such a type does not exist, `void` will be used as `Indices`.
 
-These soft errors allow `small_array_adapter` to play nice with `hybrid_adapter`. For example, if one wants to call `low_moves_sorter` when a sorter is given an array of size 0 to 8 and a `pdq_sorter` otherwise, they could easily create an appropriate sorter the following way:
+The `operator()` overloads are SFINAEd out if a collection not handled by the fixed-size sorter is not handled (*e.g.* wrong type or array too big). These soft errors allow `small_array_adapter` to play nice with `hybrid_adapter`. For example, if one wants to call `low_moves_sorter` when a sorter is given an array of size 0 to 8 and a `pdq_sorter` otherwise, they could easily create an appropriate sorter the following way:
 
 ```cpp
 using sorter = cppsort::hybrid_adapter<
