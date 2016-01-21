@@ -112,19 +112,6 @@ This header also provides additional function objects implementing basic unary o
 * `log`: returns the base 10 logarithm of the passed value.
 * `sqrt`: returns the square root of the passed value.
 
-### `has_sort_method`
-
-```cpp
-#include <cpp-sort/utility/has_sort_method.h>
-```
-
-The variable template `has_sort_method` equals `true` if the type `Iterable` has a method named `sort` which can be called with the parameters `Args...` and equals `false` otherwise.
-
-```cpp
-template<typename Iterable, typename... Args>
-constexpr bool has_sort_method = /* implementation-defined */;
-```
-
 ### `inplace_merge`
 
 ```cpp
