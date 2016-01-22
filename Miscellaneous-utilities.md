@@ -102,6 +102,8 @@ struct identity
     template<typename T>
     constexpr auto operator()(T&& t) const noexcept
         -> T&&;
+
+    using is_transparent = /* implementation-defined */;
 };
 ```
 
