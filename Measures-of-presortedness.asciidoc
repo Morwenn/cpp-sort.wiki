@@ -11,3 +11,77 @@ auto d = probe::runs(integers, std::negate<>{});
 ```
 
 Note however that these can be expensive algorithms. Using them before a sorting algorithm has no interest at all; these are meant to be profiling tools: when sorting is a critical part of your application, you can use these measures on typical data and check whether it is mostly sorted according to one measure or another, then you may be able to find a sorting algorithm known to be optimal with regard to this specific measure.
+
+Every measure of presortedness lives in the subnamespace `cppsort::probe`. Even though all of them are available in their own header, it is possible to include all of them at once with the following include:
+
+```cpp
+#include <cpp-sort/probes.h>
+```
+
+Measures of presortedness are pretty formalized, so the names of the functions are short and correspond to the ones used in the litterature. Moreover, as per this litterature, we will use the symbols *X* to represent the analyzed iterable, and *n* to represent the size of the iterable.
+
+### *Dis*
+
+```cpp
+#include <cpp-sort/probes/dis.h>
+```
+
+Computes the maximum distance determined by an inversion. Its works case returns *n* - 1 when *X* is sorted in reverse order.
+
+| Complexity  | Memory      | Iterators     |
+| ----------- | ----------- | ------------- |
+| n²          | 1           | Random-access |
+
+### *Exc*
+
+```cpp
+#include <cpp-sort/probes/exc.h>
+```
+
+Computes the minimum number of exchanges required to sort *X*, which corresponds to *n* minus the number of cycles in the collection. A cycle corresponds to a number of elements in a collection that need to be rotated to be in their sorted position; for example, let {2, 4, 0, 6, 3, 1, 5} be a collection, the cycles are {0, 2} and {1, 3, 4, 5, 6} so *Exc*(*X*) = *n* - 2 = 5. There is always at least one cycle in any collection, so *Exc* has a worst case of *n* - 1 when every element in the collection is shifted by one position.
+
+| Complexity  | Memory      | Iterators     |
+| ----------- | ----------- | ------------- |
+| n log n     | n           | Random-access |
+
+### *Ham*
+
+```cpp
+#include <cpp-sort/probes/ham.h>
+```
+
+Computes the number of elements in *X* that are not in their sorted position, which corresponds to the [Hamming distance](https://en.wikipedia.org/wiki/Hamming_distance) between *X* and its sorted permutation. Its works case returns *n* when *X* is sorted in reverse order.
+
+| Complexity  | Memory      | Iterators     |
+| ----------- | ----------- | ------------- |
+| n log n     | n           | Random-access |
+
+### *Inv*
+
+```cpp
+#include <cpp-sort/probes/inv.h>
+```
+
+### *Max*
+
+```cpp
+#include <cpp-sort/probes/max.h>
+```
+
+### *Osc*
+
+```cpp
+#include <cpp-sort/probes/osc.h>
+```
+
+### *Rem*
+
+```cpp
+#include <cpp-sort/probes/rem.h>
+```
+
+### *Runs*
+
+```cpp
+#include <cpp-sort/probes/runs.h>
+```
