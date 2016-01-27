@@ -26,7 +26,7 @@ Measures of presortedness are pretty formalized, so the names of the functions a
 #include <cpp-sort/probes/dis.h>
 ```
 
-Computes the maximum distance determined by an inversion. Its works case returns *n* - 1 when *X* is sorted in reverse order.
+Computes the maximum distance determined by an inversion. Its worst case returns *n* - 1 when *X* is sorted in reverse order.
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
@@ -38,7 +38,7 @@ Computes the maximum distance determined by an inversion. Its works case returns
 #include <cpp-sort/probes/exc.h>
 ```
 
-Computes the minimum number of exchanges required to sort *X*, which corresponds to *n* minus the number of cycles in the collection. A cycle corresponds to a number of elements in a collection that need to be rotated to be in their sorted position; for example, let {2, 4, 0, 6, 3, 1, 5} be a collection, the cycles are {0, 2} and {1, 3, 4, 5, 6} so *Exc*(*X*) = *n* - 2 = 5. There is always at least one cycle in any collection, so *Exc* has a worst case of *n* - 1 when every element in the collection is shifted by one position.
+Computes the minimum number of exchanges required to sort *X*, which corresponds to *n* minus the number of cycles in the collection. A cycle corresponds to a number of elements in a collection that need to be rotated to be in their sorted position; for example, let {2, 4, 0, 6, 3, 1, 5} be a collection, the cycles are {0, 2} and {1, 3, 4, 5, 6} so *Exc*(*X*) = *n* - 2 = 5. There is always at least one cycle in any collection, so *Exc* has a worst case of *n* - 1 when every element in *X* is one element away from its sorted position.
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
@@ -50,7 +50,7 @@ Computes the minimum number of exchanges required to sort *X*, which corresponds
 #include <cpp-sort/probes/ham.h>
 ```
 
-Computes the number of elements in *X* that are not in their sorted position, which corresponds to the [Hamming distance](https://en.wikipedia.org/wiki/Hamming_distance) between *X* and its sorted permutation. Its works case returns *n* when *X* is sorted in reverse order.
+Computes the number of elements in *X* that are not in their sorted position, which corresponds to the [Hamming distance](https://en.wikipedia.org/wiki/Hamming_distance) between *X* and its sorted permutation. Its worst case returns *n* when every element in *X* is one element away from its sorted position.
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
@@ -62,11 +62,23 @@ Computes the number of elements in *X* that are not in their sorted position, wh
 #include <cpp-sort/probes/inv.h>
 ```
 
+Computes the number of inversions in *X*, where an inversion corresponds to a pair (a, b) of elements not in order. For example, the collection {2, 1, 3, 0} has 4 inversions: (2, 1), (2, 0), (1, 0) and (3, 0). Its worst case returns *n* * (*n* - 1) / 2 when *X* is sorted in reverse order.
+
+| Complexity  | Memory      | Iterators     |
+| ----------- | ----------- | ------------- |
+| n²          | 1           | Random-access |
+
 ### *Max*
 
 ```cpp
 #include <cpp-sort/probes/max.h>
 ```
+
+Computes the maximum distance an element in *X* must travel to find its sorted position. Its worst case returns *n* - 1 when *X* is sorted in reverse order.
+
+| Complexity  | Memory      | Iterators     |
+| ----------- | ----------- | ------------- |
+| n log n     | n           | Random-access |
 
 ### *Osc*
 
@@ -74,14 +86,32 @@ Computes the number of elements in *X* that are not in their sorted position, wh
 #include <cpp-sort/probes/osc.h>
 ```
 
+Computes the *Oscillation* measure described by Levcopoulos and Petersson in *Adaptative Heapsort*. Its worst case returns  (*n* * (*n* - 2) - 1) / 2 when the values in *X* are strongly oscillating.
+
+| Complexity  | Memory      | Iterators     |
+| ----------- | ----------- | ------------- |
+| n²          | 1           | Random-access |
+
 ### *Rem*
 
 ```cpp
 #include <cpp-sort/probes/rem.h>
 ```
 
+Computes the minimum number of elements that must be removed from *X* to obtain a sorted subsequence, which corresponds to *n* minus the size of the longest ascending run in *X*. Its worst case returns *n - 1* when *X* is sorted in reverse order.
+
+| Complexity  | Memory      | Iterators     |
+| ----------- | ----------- | ------------- |
+| n           | 1           | Random-access |
+
 ### *Runs*
 
 ```cpp
 #include <cpp-sort/probes/runs.h>
 ```
+
+Computes the number of ascending runs in *X* minus one. Its worst case returns *n - 1* when *X* is sorted in reverse order.
+
+| Complexity  | Memory      | Iterators     |
+| ----------- | ----------- | ------------- |
+| n           | 1           | Random-access |
