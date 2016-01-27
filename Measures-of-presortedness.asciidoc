@@ -1,4 +1,4 @@
-Also known as *measures of disorder*, the *measures of presortedness* are algorithms used to tell how a collection is already sorted, or how much disorder there is in a collection. Some adaptative sorting algorithms are known to take advantage of the order already present in a collection, and happen to be "optimal" with regard to some measures of presortedness.
+Also known as __measures of disorder__, the __measures of presortedness__ are algorithms used to tell how a collection is already sorted, or how much disorder there is in a collection. Some adaptative sorting algorithms are known to take advantage of the order already present in a collection, and happen to be "optimal" with regard to some measures of presortedness.
 
 In **cpp-sort**, measures of presortedness are implemented as instances of some specific function objects; they take a collection or a pair of iterators and return how much disorder there is in the collection according to the measure. Just like sorters, measures of presortedness can handle custom comparison and projection functions, and with the same degree of freedom when it comes to how they can be called:
 
@@ -18,69 +18,69 @@ Every measure of presortedness lives in the subnamespace `cppsort::probe`. Even 
 #include <cpp-sort/probes.h>
 ```
 
-Measures of presortedness are pretty formalized, so the names of the functions are short and correspond to the ones used in the litterature. Moreover, as per this litterature, we will use the symbols *X* to represent the analyzed iterable, and *n* to represent the size of the iterable.
+Measures of presortedness are pretty formalized, so the names of the functions are short and correspond to the ones used in the litterature. Moreover, as per this litterature, we will use the symbols __X__ to represent the analyzed iterable, and __n__ to represent the size of the iterable.
 
-### *Dis*
+### __Dis__
 
 ```cpp
 #include <cpp-sort/probes/dis.h>
 ```
 
-Computes the maximum distance determined by an inversion. Its works case returns *n* - 1 when *X* is sorted in reverse order.
+Computes the maximum distance determined by an inversion. Its works case returns __n__ - 1 when __X__ is sorted in reverse order.
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
 | n²          | 1           | Random-access |
 
-### *Exc*
+### __Exc__
 
 ```cpp
 #include <cpp-sort/probes/exc.h>
 ```
 
-Computes the minimum number of exchanges required to sort *X*, which corresponds to *n* minus the number of cycles in the collection. A cycle corresponds to a number of elements in a collection that need to be rotated to be in their sorted position; for example, let {2, 4, 0, 6, 3, 1, 5} be a collection, the cycles are {0, 2} and {1, 3, 4, 5, 6} so *Exc*(*X*) = *n* - 2 = 5. There is always at least one cycle in any collection, so *Exc* has a worst case of *n* - 1 when every element in the collection is shifted by one position.
+Computes the minimum number of exchanges required to sort __X__, which corresponds to __n__ minus the number of cycles in the collection. A cycle corresponds to a number of elements in a collection that need to be rotated to be in their sorted position; for example, let {2, 4, 0, 6, 3, 1, 5} be a collection, the cycles are {0, 2} and {1, 3, 4, 5, 6} so __Exc__(__X__) = __n__ - 2 = 5. There is always at least one cycle in any collection, so __Exc__ has a worst case of __n__ - 1 when every element in the collection is shifted by one position.
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
 | n log n     | n           | Random-access |
 
-### *Ham*
+### __Ham__
 
 ```cpp
 #include <cpp-sort/probes/ham.h>
 ```
 
-Computes the number of elements in *X* that are not in their sorted position, which corresponds to the [Hamming distance](https://en.wikipedia.org/wiki/Hamming_distance) between *X* and its sorted permutation. Its works case returns *n* when *X* is sorted in reverse order.
+Computes the number of elements in __X__ that are not in their sorted position, which corresponds to the [Hamming distance](https://en.wikipedia.org/wiki/Hamming_distance) between __X__ and its sorted permutation. Its works case returns __n__ when __X__ is sorted in reverse order.
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
 | n log n     | n           | Random-access |
 
-### *Inv*
+### __Inv__
 
 ```cpp
 #include <cpp-sort/probes/inv.h>
 ```
 
-### *Max*
+### __Max__
 
 ```cpp
 #include <cpp-sort/probes/max.h>
 ```
 
-### *Osc*
+### __Osc__
 
 ```cpp
 #include <cpp-sort/probes/osc.h>
 ```
 
-### *Rem*
+### __Rem__
 
 ```cpp
 #include <cpp-sort/probes/rem.h>
 ```
 
-### *Runs*
+### __Runs__
 
 ```cpp
 #include <cpp-sort/probes/runs.h>
