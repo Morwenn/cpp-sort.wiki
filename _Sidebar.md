@@ -7,6 +7,7 @@
     * [[Sorter adapters]]
     * [[Sorter facade]]
     * [[Sorter traits]]
+    * [[Measures of presortedness]]
 * [[Miscellaneous utilities]]
 * Tutorials
     * [[Writing a sorter]]
