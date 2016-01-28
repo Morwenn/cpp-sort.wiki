@@ -30,7 +30,9 @@ Computes the maximum distance determined by an inversion. Its worst case returns
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
-| n²          | 1           | Random-access |
+| n²          | 1           | Forward       |
+
+*Warning: this algorithm might be noticeably slower when the passed iterable is not random-access.*
 
 ### *Exc*
 
@@ -42,7 +44,9 @@ Computes the minimum number of exchanges required to sort *X*, which corresponds
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
-| n log n     | n           | Random-access |
+| n log n     | n           | Forward       |
+
+*Warning: this algorithm might be noticeably slower when the passed iterable is not random-access.*
 
 ### *Ham*
 
@@ -54,7 +58,7 @@ Computes the number of elements in *X* that are not in their sorted position, wh
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
-| n log n     | n           | Random-access |
+| n log n     | n           | Forward       |
 
 ### *Inv*
 
@@ -66,7 +70,7 @@ Computes the number of inversions in *X*, where an inversion corresponds to a pa
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
-| n²          | 1           | Random-access |
+| n²          | 1           | Forward       |
 
 ### *Max*
 
@@ -78,7 +82,9 @@ Computes the maximum distance an element in *X* must travel to find its sorted p
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
-| n log n     | n           | Random-access |
+| n log n     | n           | Forward       |
+
+*Warning: this algorithm might be noticeably slower when the passed iterable is not random-access.*
 
 ### *Osc*
 
@@ -90,7 +96,7 @@ Computes the *Oscillation* measure described by Levcopoulos and Petersson in *Ad
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
-| n²          | 1           | Random-access |
+| n²          | 1           | Forward       |
 
 ### *Rem*
 
@@ -102,7 +108,9 @@ Computes the minimum number of elements that must be removed from *X* to obtain 
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
-| n           | 1           | Random-access |
+| n           | 1           | Forward       |
+
+*Warning: this algorithm might be noticeably slower when the passed iterable is not random-access.*
 
 ### *Runs*
 
@@ -114,4 +122,4 @@ Computes the number of ascending runs in *X* minus one. Its worst case returns *
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
-| n           | 1           | Random-access |
+| n           | 1           | Forward       |
