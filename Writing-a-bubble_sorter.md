@@ -321,8 +321,7 @@ struct bubble_sorter_impl
                     StrictWeakOrdering compare={}) const
         -> void
     {
-        bubble_sort(first,
-                    compare,
+        bubble_sort(first, compare,
                     std::distance(first, last));
     }
 
