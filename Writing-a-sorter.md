@@ -207,6 +207,31 @@ cppsort::sort(vec, selection_sorter{}, &wrapper::value);
 
 Thanks to that small trick, the `selection_sorter` will sort `vec`, using the member data `wrapper::value` instead of a full `wrapper` instance (which cannot be compared) to perform the comparisons on. The rules for *projection sorters* are really close to the ones for *comparison sorters* and there are additiona rules when a sorter is both at once. In the following section, assume a projection-enhanced `std::is_sorted`, even if such a function is not standard yet.
 
+Now that you know everything about implementing projections... it's time tell you that you don't actually need to implement them most of the time: if you create a *sorter implementation* with an `operator()` taking only two iterators and a comparison function, `sorter_facade` will create additional overloads that accept projection parameters, bake the projection into the comparison function and pass that hybrid to the prropriate overload of `operator()` in the *sorter implementation*. You only need to add a small SFINAE guard to disambiguate between comparison and  projection functions:
+
+```cpp
+struct selection_sorter_impl
+{
+    template<
+        typename ForwardIterator,
+        typename Compare = std::less<>,
+        typename = std::enable_if_t<not cppsort::is_projection_iterator<
+            Compare, ForwardIterator
+        >>
+    >
+    auto operator()(ForwardIterator first, ForwardIterator last,
+                    Compare compare={}) const
+        -> void
+    {
+        selection_sort(first, last, compare /* yes, we also have to change that */);
+    }
+
+    // Sorter traits
+    using iterator_category = std::forward_iterator_tag;
+    using is_stable = std::false_type;
+};
+```
+
 **Rule 4.1:** a *projection sorter* is also a *sorter*, which means that it shall be called without a projection function and shall obey all the rules defined for regular *sorters*.
 
 **Rule 4.2:** a sorter can be both a *comparison sorter* and a *projection sorter* at once. Such a sorter shall also obey all the rules defined for *sorters*, for *comparison sorters* and for *projection sorters*.
@@ -218,6 +243,8 @@ Thanks to that small trick, the `selection_sorter` will sort `vec`, using the me
 **Rule 4.5:** a *projection sorter* which can be called with a collection and a projection function shall also be callable with two corresponding iterators and the same projection function. If the *projection sorter* is also a *comparison sorter*, it shall also be callable with an iterable, a comparison function and a projection function.
 
 **Rule 4.6:** the projection parameter always comes after the parameters corresponding to the collection to sort. If the *projection sorter* is also a *comparison sorter*, the projection parameter always comes after the comparison parameter.
+
+**Rule 4.7 (warning):** there is no preferred style between providing a projection overload or relying on the comparison parameter alone to handle comparisons and projections at once. Some algorithms may reduce the number of calls to the projection function, but otherwise there is no reason to hard-code the projection support.
 
 ## Non-comparison sorters
 
