@@ -249,6 +249,32 @@ We can see several improvements compared to the previous version: first of all, 
 
 The second modification is one I wish we could do without (yet another thing that concepts would make more expressive): [`is_projection_iterator`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_projection-and-is_projection_iterator) is a trait that checks whether a projection function can be used on a dereferenced iterator. It also optionally checks that a given comparison function can be called with the result of two such projections. This trait exists to ensure that `cppsort::sort` won't call the functor when these conditions are not satisfied, which may be crucial when aggregating sorters with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter).
 
+Now that you know how to handle projections in your algorithm, here is the interesting part: you don't need to implement projections. The class template `sorter_facade` generates overloads of `operator()` taking projection functions that bake the projection into the comparison and forward that mix to the sorter implementation. In our implementation of `bubble_sort`, we always use the projection inside the comparison, so handling the projections by hand isn't giving us any optimization opportunity; we might as well implement just the comparison and add the small required SFINAE check:
+
+```cpp
+struct bubble_sorter_impl
+{
+    template<
+        typename ForwardIterator,
+        typename StrictWeakOrdering = std::less<>,
+        typename = std::enable_if_t<not cppsort::is_projection_iterator<
+            StrictWeakOrdering, ForwardIterator
+        >>
+    >
+    auto operator()(ForwardIterator first, ForwardIterator last,
+                    StrictWeakOrdering compare={}) const
+        -> void
+    {
+        // don't forget to roll back bubble_sort too
+        bubble_sort(first, last, compare);
+    }
+
+    // Sorter traits
+    using iterator_category = std::forward_iterator_tag;
+    using is_stable = std::true_type;
+};
+```
+
 ## Final optimizations
 
 Our current version of `bubble_sort` has to compute the size of the collection to sort prior to the actual sort. This is not optimal since some of the containers in the standard library know their size and can provide it in O(1) time. **cpp-sort** makes it possible to easily use this information: the function [`utility::size`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#size) takes a container and returns the result of the member function `size` if the container has one, or `std::distance(std::begin(container), std::end(container))` instead if it doesn't have such a member function. This small tool allows us to rewrite `bubble_sort` and `bubble_sorter` so that they can take advantage of this information when available:
@@ -260,12 +286,10 @@ template<
     typename Projection
 >
 auto bubble_sort(ForwardIterator first, StrictWeakOrdering compare,
-                 Projection projection, std::size_t size)
+                 std::size_t size)
     -> void
 {
     if (size < 2) return;
-
-    auto&& proj = cppsort::utility::as_function(projection);
 
     while (--size)
     {
@@ -273,7 +297,7 @@ auto bubble_sort(ForwardIterator first, StrictWeakOrdering compare,
         ForwardIterator next = std::next(current);
         for (std::size_t i = 0 ; i < size ; ++i)
         {
-            if (compare(proj(*next), proj(*current)))
+            if (compare(*next, *current))
             {
                 std::iter_swap(current, next);
             }
@@ -289,18 +313,16 @@ struct bubble_sorter_impl
     template<
         typename ForwardIterator,
         typename StrictWeakOrdering = std::less<>,
-        typename Projection = cppsort::utility::identity,
-        typename = std::enable_if_t<cppsort::is_projection_iterator<
-            Projection, ForwardIterator, StrictWeakOrdering
+        typename = std::enable_if_t<not cppsort::is_projection_iterator<
+            StrictWeakOrdering, ForwardIterator
         >>
     >
     auto operator()(ForwardIterator first, ForwardIterator last,
-                    StrictWeakOrdering compare={}, Projection projection={}) const
+                    StrictWeakOrdering compare={}) const
         -> void
     {
         bubble_sort(first,
                     compare,
-                    projection,
                     std::distance(first, last));
     }
 
@@ -308,18 +330,14 @@ struct bubble_sorter_impl
     template<
         typename ForwardIterable,
         typename StrictWeakOrdering = std::less<>,
-        typename Projection = cppsort::utility::identity,
-        typename = std::enable_if_t<cppsort::is_projection<
-            Projection, ForwardIterable, StrictWeakOrdering
+        typename = std::enable_if_t<not cppsort::is_projection<
+            StrictWeakOrdering, ForwardIterable
         >>
     >
-    auto operator()(ForwardIterable& iterable, StrictWeakOrdering compare={},
-                    Projection projection={}) const
+    auto operator()(ForwardIterable& iterable, StrictWeakOrdering compare={}) const
         -> void
     {
-        bubble_sort(std::begin(iterable),
-                    compare,
-                    projection,
+        bubble_sort(std::begin(iterable), compare,
                     cppsort::utility::size(iterable));
     }
 
