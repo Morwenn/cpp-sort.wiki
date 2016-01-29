@@ -1,4 +1,4 @@
-**cpp-sort** uses function objects called *sorters* instead of regular function templates in order to implement sorting algorithms. The library provides two categories of sorters: generic sorters that will sort a collection with any given comparison function, and type-specific sorters which will be optimized to sort collections of a given type, and generally don't allow to use custom comparison functions due to the way they work. Generic sorters may also take an additional projection parameter, allowing the algorithm to "view" the data to sort through an on-the-fly transformation.
+**cpp-sort** uses function objects called *sorters* instead of regular function templates in order to implement sorting algorithms. The library provides two categories of sorters: generic sorters that will sort a collection with any given comparison function, and type-specific sorters which will be optimized to sort collections of a given type, and generally don't allow to use custom comparison functions due to the way they work. Generic sorters may also take an additional projection parameter, allowing the algorithm to "view" the data to sort through an on-the-fly transformation. Any sorter that works with any comparison function can also take a projection function.
 
 While these function objects offer little more than regular sorting functions by themselves, you can use them together with *[[sorter adapters|Sorter adapters]]* to craft more elaborate sorters effortlessly. Every sorter is available in its own file. However, you can also include all the available sorters at once with the following line:
 
@@ -20,9 +20,9 @@ The following sorters are available and will work with any type for which `std::
 
 Implements a [block sort](https://en.wikipedia.org/wiki/Block_sort).
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n           | n log n     | n log n     | 1           | Yes         | Yes         | Random-access |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | 1           | Yes         | Random-access |
 
 **Note:** `block_sorter` is a *buffered sorter* whose default specialization allocates a fixed buffer of 512 elements to achieve O(1) auxiliary memory. This memory complexity may change depending of the *buffer provider* passed to it.
 
@@ -68,9 +68,9 @@ using default_sorter = self_sort_adapter<
 
 Implements a [Grail sort](https://github.com/Mrrl/GrailSort).
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| ?           | n log n     | n log n     | 1           | Yes         | Yes         | Random-access |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| ?           | n log n     | n log n     | 1           | Yes         | Random-access |
 
 **Note:** `grail_sorter` is a *buffered sorter* whose default specialization achieves O(1) auxiliary memory by not actualy allocating any additional memomry. The memory complexity may change depending of the *buffer provider* passed to it.
 
@@ -91,9 +91,9 @@ Whether this sorter works with types that are not default-constructible depends 
 
 Implements a [heapsort](https://en.wikipedia.org/wiki/Heapsort).
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n log n     | n log n     | n log n     | 1           | No          | Yes         | Random-access |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n log n     | n log n     | n log n     | 1           | No          | Random-access |
 
 ### `insertion_sorter`
 
@@ -103,9 +103,9 @@ Implements a [heapsort](https://en.wikipedia.org/wiki/Heapsort).
 
 Implements an [insertion sort](https://en.wikipedia.org/wiki/Insertion_sort).
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n           | n²          | n²          | 1           | Yes         | Yes         | Forward       |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n²          | n²          | 1           | Yes         | Forward       |
 
 ### `merge_insertion_sorter`
 
@@ -115,9 +115,9 @@ Implements an [insertion sort](https://en.wikipedia.org/wiki/Insertion_sort).
 
 Implements the Ford-Johnson merge-insertion sort. I am no researcher and I couldn't find the algorithm's complexity on the internet, so you will have nice interrogation marks instead. This algorithm isn't meant to actually be used and is mostly interesting from a computer science point of view: for really small collections, it has an optimal worst case for the number of comparisons performed; it has been proven that for some sizes, no algorithm can perform less comparisons. That said, the algorithm has a rather big memory overhead and performs many move operations; it is really too slow for any real world use.
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| ?           | ?           | ?           | ?           | No          | Yes         | Random-access |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| ?           | ?           | ?           | ?           | No          | Random-access |
 
 ### `merge_sorter`
 
@@ -127,10 +127,10 @@ Implements the Ford-Johnson merge-insertion sort. I am no researcher and I could
 
 Implements a [merge sort](https://en.wikipedia.org/wiki/Merge_sort).
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n log n     | n log n     | n log n     | n           | Yes         | Yes         | Bidirectional |
-| n log n     | n log n     | n²          | n           | Yes         | Yes         | Forward       |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n log n     | n log n     | n log n     | n           | Yes         | Bidirectional |
+| n log n     | n log n     | n²          | n           | Yes         | Forward       |
 
 **Note:** the worst-case complexity of n² for forward iterators may only be reached when no additional memory can be allocated. That means that the sort won't ever have the worst-case memory *and* the worst-case complexity at the same time.
 
@@ -142,9 +142,9 @@ Implements a [merge sort](https://en.wikipedia.org/wiki/Merge_sort).
 
 Implements a [pattern-defeating quicksort](https://github.com/orlp/pdqsort).
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n           | n log n     | n log n     | log n       | No          | Yes         | Random-access |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | log n       | No          | Random-access |
 
 
 ### `poplar_sorter`
@@ -155,9 +155,9 @@ Implements a [pattern-defeating quicksort](https://github.com/orlp/pdqsort).
 
 Implements a *poplar sort*, which is a heapsort derivate described by Coenraad Bron and Wim H. Hesselink in *Smoothsort revisited*. It builds a forest of perfect max heaps whose roots are stored on the right, then unheaps the elements to sort the collection.
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n long n    | n log n     | n log n     | log n       | No          | Yes         | Random-access |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n long n    | n log n     | n log n     | log n       | No          | Random-access |
 
 **Note:** this sorter is a bit faster or a bit slower than `smooth_sorter` depending on the patterns in the data to sort. I don't think it has any real advantage over `heap_sorter` in production code.
 
@@ -169,9 +169,9 @@ Implements a *poplar sort*, which is a heapsort derivate described by Coenraad B
 
 Implements a simple median-of-9 [quicksort](https://en.wikipedia.org/wiki/Quicksort).
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n           | n log n     | n²          | log n       | No          | Yes         | Forward       |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n²          | log n       | No          | Forward       |
 
 ### `selection_sorter`
 
@@ -181,9 +181,9 @@ Implements a simple median-of-9 [quicksort](https://en.wikipedia.org/wiki/Quicks
 
 Implements a [selection sort](https://en.wikipedia.org/wiki/Selection_sort).
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n²          | n²          | n²          | 1           | No          | Yes         | Forward       |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n²          | n²          | n²          | 1           | No          | Forward       |
 
 ### `smooth_sorter`
 
@@ -193,9 +193,9 @@ Implements a [selection sort](https://en.wikipedia.org/wiki/Selection_sort).
 
 Implements a [smoothsort](https://en.wikipedia.org/wiki/Smoothsort).
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n           | n log n     | n log n     | 1           | No          | Yes         | Random-Access |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | 1           | No          | Random-Access |
 
 **Note:** while the complexity guarantees of this algorithm are optimal, this smoothsort isn't actually *performant* in practice. Except for some specific patterns (where `tim_sorter`, `pdq_sorter` or `verge_sorter` are far better anyway), it is always almost twice as slow as `heap_sorter`. Huge collections and/or huge objects may make a difference, but I have yet to see a case where this is the ideal sorting algorithm.
 
@@ -207,9 +207,9 @@ Implements a [smoothsort](https://en.wikipedia.org/wiki/Smoothsort).
 
 Uses the standard library [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort) to sort a collection. While the complexity guarantees are only partial in the standard, here is what's expected:
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n           | n log n     | n log n     | 1           | No          | No          | Random-access |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | log n       | No          | Random-access |
 
 ### `std_stable_sorter`
 
@@ -219,10 +219,10 @@ Uses the standard library [`std::sort`](http://en.cppreference.com/w/cpp/algorit
 
 Uses the standard library [`std::stable_sort`](http://en.cppreference.com/w/cpp/algorithm/stable_sort) to sort a collection. Its complexity depends on whether it can allocate additional memory or not. While the complexity guarantees are only partial in the standard, here is what's expected:
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n log n     | n log n     | n log n     | n           | Yes         | No          | Random-access |
-| n log² n    | n log² n    | n log² n    | 1           | Yes         | No          | Random-access |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n log n     | n log n     | n log n     | n           | Yes         | Random-access |
+| n log² n    | n log² n    | n log² n    | 1           | Yes         | Random-access |
 
 ### `tim_sorter`
 
@@ -232,9 +232,9 @@ Uses the standard library [`std::stable_sort`](http://en.cppreference.com/w/cpp/
 
 Implements a [timsort](https://en.wikipedia.org/wiki/Timsort).
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n           | n log n     | n log n     | n           | Yes         | Yes         | Random-access |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | n           | Yes         | Random-access |
 
 **Note:** while the sort is stable and the complexity guarantees are good enough, this sorter is rather slow compared to the some other ones when the data distribution is random.
 
@@ -246,16 +246,16 @@ Implements a [timsort](https://en.wikipedia.org/wiki/Timsort).
 
 Implements a [vergesort](https://github.com/Morwenn/vergesort).
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n           | n log n     | n log n     | n           | No          | Yes         | Random-access |
-| n           | n log n     | n²          | n           | No          | Yes         | Bidirectional |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | n           | No          | Random-access |
+| n           | n log n     | n²          | n           | No          | Bidirectional |
 
 **Note:** while the worst-case complexity is n², I don't even know how to reach such a case: the fallback quicksort tends to have its worst-case complexity for patterns that the vergesort layer typically defeats. Therefore, it *may* be impossible for this sort to have a quadratic behavior. If you ever find a way to trigger a quadratic behavior or to prove that it doesn't have one, don't hesitate to report it.
 
 ## Type-specific sorters
 
-The following sorters are available but will only work for some specific types:
+The following sorters are available but will only work for some specific types. Note however that none of them supports arbitrary comparison or projection function.
 
 ### `spread_sorter`
 
@@ -265,9 +265,9 @@ The following sorters are available but will only work for some specific types:
 
 `spread_sorter` implements a [spreadsort](https://en.wikipedia.org/wiki/Spreadsort).
 
-| Best        | Average     | Worst       | Memory      | Stable      | Projections | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| ?           | n*(k/d)     | n*(k/s+d)   | n*(k/d)     | No          | No          | Random-access |
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| ?           | n*(k/d)     | n*(k/s+d)   | n*(k/d)     | No          | Random-access |
 
 It comes into three main flavours (available individually if needed):
 
