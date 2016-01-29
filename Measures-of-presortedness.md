@@ -1,4 +1,4 @@
-Also known as *measures of disorder*, the *measures of presortedness* are algorithms used to tell how a collection is already sorted, or how much disorder there is in a collection. Some adaptative sorting algorithms are known to take advantage of the order already present in a collection, and happen to be "optimal" with regard to some measures of presortedness.
+Also known as *measures of disorder*, the *measures of presortedness* are algorithms used to tell how much a collection is already sorted, or how much disorder there is in it. Some adaptative sorting algorithms are known to take advantage of the order already present in a collection, and happen to be "optimal" with regard to some measures of presortedness.
 
 In **cpp-sort**, measures of presortedness are implemented as instances of some specific function objects; they take a collection or a pair of iterators and return how much disorder there is in the collection according to the measure. Just like sorters, measures of presortedness can handle custom comparison and projection functions, and with the same degree of freedom when it comes to how they can be called:
 
@@ -10,7 +10,7 @@ auto c = probe::ham(li, std::greater<>{});
 auto d = probe::runs(integers, std::negate<>{});
 ```
 
-Note however that these can be expensive algorithms. Using them before a sorting algorithm has no interest at all; these are meant to be profiling tools: when sorting is a critical part of your application, you can use these measures on typical data and check whether it is mostly sorted according to one measure or another, then you may be able to find a sorting algorithm known to be optimal with regard to this specific measure.
+Note however that these algorithms can be expensive. Using them before an actual sorting algorithm has no interest at all; they are meant to be profiling tools: when sorting is a critical part of your application, you can use these measures on typical data and check whether it is mostly sorted according to one measure or another, then you may be able to find a sorting algorithm known to be optimal with regard to this specific measure.
 
 Every measure of presortedness lives in the subnamespace `cppsort::probe`. Even though all of them are available in their own header, it is possible to include all of them at once with the following include:
 
@@ -18,7 +18,7 @@ Every measure of presortedness lives in the subnamespace `cppsort::probe`. Even 
 #include <cpp-sort/probes.h>
 ```
 
-Measures of presortedness are pretty formalized, so the names of the functions are short and correspond to the ones used in the litterature. Moreover, as per this litterature, we will use the symbols *X* to represent the analyzed iterable, and *n* to represent the size of the iterable.
+Measures of presortedness are pretty formalized, so the names of the functions in the library are short and correspond to the ones used in the litterature. As per this litterature, we will use the symbols *X* to represent the analyzed iterable, and *n* to represent the size of the iterable.
 
 ### *Dis*
 
