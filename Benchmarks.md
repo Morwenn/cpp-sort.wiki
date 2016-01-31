@@ -46,4 +46,16 @@ The results are pretty much the same than with integers. The most important diff
 
 ## Forward iterables
 
-*TODO*
+Even fewer sorters can handle forward iterators; just like with bidirectional iterators, we only care about the sorters that are not almost always quadratic, which means the same than before, except `verge_sorter` since it sometimes needs to call `std::reverse` which requires bidirectional iterators.
+
+### Sort `std::forward_list` with 10⁶ `int`
+
+![](http://i.imgur.com/FoEj90K.png)
+
+As expected, `default_sorter` actually calls `std::forward_list::sort`, which is a bit better than with bidirectional iterators compared to the other sorting algorithms, probably because it has fewer nodes to relink. `quick_sorter` is still excellent when there are not many different values in the collection to sort but is less efficient than `std::forward_list::sort` for almost every specific pattern. `merge_sorter` is never the best sorter there is and is almost always slower than `quick_sorter`; it beats `std::forward_list::sort` when the latter reaches its worst cases.
+
+### Sort `std::foward_list` with 10⁶ `long double`
+
+![](http://i.imgur.com/KykVeEz.png)
+
+There is almost no difference compared to the previous graph. Just like with bidirectional iterators, I would expect `std::forward_list::sort` to perform gradually better when the objects to sort are more expensive to move around.
