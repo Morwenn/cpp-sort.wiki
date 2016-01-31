@@ -30,7 +30,17 @@ The results for `std::deque` are close to those for `std::vector`. The most nota
 
 ## Bidirectional iterables
 
-*TODO*
+### Sort `std::list` with 10⁶ `int`
+
+![](http://i.imgur.com/muCRZzm.png)
+
+First of all, note that `default_sorter` uses [`self_sort_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#self_sort_adapter), which means that in this benchmark, the sorting algorithm used by `default_sorter` is actually `std::list::sort`. Apparently, `std::list::sort` is efficient for many patterns, but it doesn't handle random distributions that much and also has some problems with *Alternating (16 values)*. On the other hand, `quick_sorter` works really well when there are few values, but doesn't really handle descending patterns. `verge_sorter` is rather good when there are not many runs in the collection to sort, and falls back on `quick_sorter` when the runs aren't big enough, which means that it's good for some patterns, but always slower than `quick_sorter` otherwise (it's still decent when there aren't many values). Finally, `merge_sorter` is pretty much always the same, no matter which pattern it has to sort.
+
+### Sort `std::list` with 10⁶ `long double`
+
+![](http://i.imgur.com/s4Vrmem.png)
+
+The results are pretty much the same than with integers. The most important difference is that `std::list::sort` isn't much slower since it does not move/swap values but relinks nodes instead, so no matter the size of the types to sort, relinking always has the same cost. Therefore, it's a bit better than with integers compared to the other sorting algorithms; I expect it to be the better and better when the types to sort are more expensive to move around.
 
 ## Forward iterables
 
