@@ -30,6 +30,8 @@ The results for `std::deque` are close to those for `std::vector`. The most nota
 
 ## Bidirectional iterables
 
+Sorting algorithms that handle non-random-access iterators are generally second class citizens, but **cpp-sort** still has a few ones. Obviously quadratic algorithms such as insertion sort or selection sort are ignored for these benchmarks. The most interesting part is that we can see how generic sorting algorithms perform compared to algorithms such as [`std::list::sort`](http://en.cppreference.com/w/cpp/container/list/sort) which are aware of the data structure they are sorting.
+
 ### Sort `std::list` with 10⁶ `int`
 
 ![](http://i.imgur.com/muCRZzm.png)
