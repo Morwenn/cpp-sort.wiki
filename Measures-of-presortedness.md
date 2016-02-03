@@ -70,7 +70,9 @@ Computes the number of inversions in *X*, where an inversion corresponds to a pa
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
-| n²          | 1           | Forward       |
+| n log n     | n           | Forward       |
+
+*Warning: this algorithm might be noticeably slower when the passed iterable is not random-access.*
 
 ### *Max*
 
