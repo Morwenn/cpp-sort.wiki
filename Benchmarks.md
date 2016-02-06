@@ -50,12 +50,12 @@ Even fewer sorters can handle forward iterators; just like with bidirectional it
 
 ### Sort `std::forward_list` with 10⁶ `int`
 
-![](http://i.imgur.com/FoEj90K.png)
+![](https://i.imgur.com/0ZBX8ou.png)
 
-As expected, `default_sorter` actually calls `std::forward_list::sort`, which is a bit better than with bidirectional iterators compared to the other sorting algorithms, probably because it has fewer nodes to relink. `quick_sorter` is still excellent when there are not many different values in the collection to sort but is less efficient than `std::forward_list::sort` for almost every specific pattern. `merge_sorter` is never the best sorter there is and is almost always slower than `quick_sorter`; it beats `std::forward_list::sort` when the latter reaches its worst cases.
+As expected, `default_sorter` actually calls `std::forward_list::sort`, which is a bit better than with bidirectional iterators compared to the other sorting algorithms, probably because it has fewer nodes to relink. `quick_sorter` is still excellent when there are not many different values in the collection to sort but is less efficient than `std::forward_list::sort` for almost every specific pattern. `merge_sorter` is pretty good when the collection to sort is mostly ascending since it adapts to ascending runs; its worst case is better than `std::forward_list::sort`'s one.
 
 ### Sort `std::foward_list` with 10⁶ `long double`
 
-![](http://i.imgur.com/KykVeEz.png)
+![](http://i.imgur.com/DLEwPDd.png)
 
-There is almost no difference compared to the previous graph. Just like with bidirectional iterators, I would expect `std::forward_list::sort` to perform gradually better when the objects to sort are more expensive to move around.
+There is almost no difference compared to the previous graph except the overall time. Just like with bidirectional iterators, I would expect `std::forward_list::sort` to perform gradually better when the objects to sort are more expensive to move around.
