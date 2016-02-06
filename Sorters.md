@@ -129,10 +129,10 @@ Implements a [merge sort](https://en.wikipedia.org/wiki/Merge_sort).
 
 | Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n log n     | n log n     | n log n     | n           | Yes         | Bidirectional |
-| n log n     | n log n     | n²          | n           | Yes         | Forward       |
+| n log n     | n log n     | n log n     | n           | Yes         | Forward       |
+| n log n     | n log n     | n log² n    | 1           | Yes         | Forward       |
 
-**Note:** the worst-case complexity of n² for forward iterators may only be reached when no additional memory can be allocated. That means that the sort won't ever have the worst-case memory *and* the worst-case complexity at the same time.
+**Note:** when additional memory is available, `merge_sorter` runs in O(n log n), however if there is no additional memory available, it uses a O(n log² n) algorithm instead. The merging algorithm is memory adaptative, so even if it can only allocate a bit of memory instead of all the memory it needs, it will still take advantage of this additional memory.
 
 ### `pdq_sorter`
 
