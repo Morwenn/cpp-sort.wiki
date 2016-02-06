@@ -131,7 +131,7 @@ This header also provides additional function objects implementing basic unary o
 #include <cpp-sort/utility/inplace_merge.h>
 ```
 
-This function is similar to [`std::inplace_merge`](http://en.cppreference.com/w/cpp/algorithm/inplace_merge) except that it is aso allowed to work with forward iterators while the standard version only works with bidirectional iterators. Moreover, it has also been enhanced to accept a projection parameter. This function will try to use additional memory to merge the ranges, and use a slower algorithm if it cannot allocate extra memory.
+This function is similar to [`std::inplace_merge`](http://en.cppreference.com/w/cpp/algorithm/inplace_merge) except that it is aso allowed to work with forward iterators while the standard version only works with bidirectional iterators. Moreover, it has also been enhanced to accept a projection parameter. This function will try to allocate additional memory to merge the ranges, and will perform between n and n log n comparisons depending on the amount of memory it managed to allocate.
 
 ```cpp
 template<
