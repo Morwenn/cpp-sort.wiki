@@ -1,14 +1,14 @@
 The following utilities are available in the directory `cpp-sort/utility` and live in the namespace `cppsort::utility`. While not directly related to sorting, they might be useful.
 
-### The detection framework
+### The detection toolkit
 
 ```cpp
 #include <cpp-sort/utility/detection.h>
 ```
 
-**cpp-sort** implements the [detection framework](http://en.cppreference.com/w/cpp/experimental/is_detected) proposed by [N4502](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/n4502.pdf) which should be available in the Library Fundamentals TS v2.
+**cpp-sort** implements the [detection toolkit](http://en.cppreference.com/w/cpp/experimental/is_detected) proposed by [N4502](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/n4502.pdf) which should be available in the Library Fundamentals TS v2.
 
-Since the documentation is already available online, it won't be repeated here. Note that this header also provides the types `void_t` and `nonesuch` which are used to implement the detection framework.
+Since the documentation is already available online, it won't be repeated here. Note that this header also provides the types `void_t` and `nonesuch` which are used to implement the detection toolkit.
 
 ### `any` and `all`
 
