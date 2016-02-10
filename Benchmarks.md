@@ -28,6 +28,14 @@ Compared to the previous graph, a few things have changed: while it's still bett
 
 The results for `std::deque` are close to those for `std::vector`. The most notable difference is that `heap_sorter` is even slower than for `std::vector` compared to the other sorters; apparently, random-access has a noticeable cost when the iterators are not contiguous. Otherwise, the conclusions are pretty much the same than with `std::vector`: when the distribution is truly random, `spread_sorter` is still the obvious winner, while `verge_sorter` beats distributions where big chunks of data are already sorted. `pdq_sorter` is still the best match when a small memory footprint is required. `std_sorter` still has some kind of worst case behaviour for the *Pipe organ*, *Push front* and *Push middle* patterns.
 
+### Heap sorts for `std::vector` with 10⁶ `int`
+
+![](https://i.imgur.com/TXgjwFo.png)
+
+As we have seen in the previous section, `heap_sorter` tends to be really slow. Its main use is as a fallback for introsort-like sorters that perform log n quicksort steps before switching to a heapsort if the collection is not sorted (it ensures the O(n log n) complexity of introsort-like algorithms). **cpp-sort** actually provides several heapsorters with different properties, all of them build a heap then remove elements one by one to sort the collection, but the actual heaps are different (implementation-defined heap for `heap_sorter` since it uses `std::make_heap`, but likely a regular maxheap, forest of Leonardo heaps for `smooth_sorter`, and forest of perfect balanced binary heaps for `poplar_sorter`).
+
+The regular `heap_sorter` has by far the best worst case and average performance. `smooth_sorter` and `poplar_sorter` are adaptative as can be seen when the collection so sort is already almost sorted, but their average running time is just too slow to be usable.
+
 ## Bidirectional iterables
 
 Sorting algorithms that handle non-random-access iterators are generally second class citizens, but **cpp-sort** still has a few ones. Obviously quadratic algorithms such as insertion sort or selection sort are ignored for these benchmarks. The most interesting part is that we can see how generic sorting algorithms perform compared to algorithms such as [`std::list::sort`](http://en.cppreference.com/w/cpp/container/list/sort) which are aware of the data structure they are sorting.
