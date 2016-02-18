@@ -36,7 +36,7 @@ Anyway, the nice property of this half-cleaning is that it can be performed on n
 
 ### Sorting networks 23 and 24
 
-While trying to reimplement size-optimal sorting networks as described by [*Finding Better Sorting Networks*][3], I ended up implementing a sorting network of size 24 whose size was equivalent to that of the one described in the paper (123 compare-exchange units). However, it seems that this sorting network does not use an odd-even merge network but another merge network, obtained by the method described in the previous section. From this network, it was also trivial to generate the corresponding network of size 23, whose size also corresponds to the best-known one (118). Here are the two networks and the corresponding sequences of indices:
+While trying to reimplement size-optimal sorting networks as described by [*Finding Better Sorting Networks*][3], I ended up implementing a sorting network of size 24 whose size was equivalent to that of the one described in the paper (123 compare-exchange units). However, it seems that this sorting network does not use an odd-even merge network but another merge network, obtained by the method described in the previous section. From this network, it was also trivial to generate the corresponding network of size 23, whose size also corresponds to the best-known one (118). The depth of both networks is 18, which is probably one more than the one using the odd-even merge (if I'm not mistaken, the depth of the odd-even merge is one less). Here are the two networks and the corresponding sequences of indices:
 
 ![Sorting network 23](https://github.com/Morwenn/cpp-sort/wiki/images/sorting-network-23.png)
 
