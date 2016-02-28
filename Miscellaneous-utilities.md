@@ -145,6 +145,26 @@ template<std::size_t Value, std::size_t... Values>
 constexpr bool is_in_pack = /* implementation-defined */;
 ```
 
+### `iter_move` and `iter_swap`
+
+```cpp
+#include <cpp-sort/utility/iter_move.h>
+```
+
+The functions `iter_move` and `iter_swap` are equivalent to the same functions as proposed by [P0022](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/p0022r1.html): utility functions intended to be used with ADL to handle proxy iterators among other things. An algorithm can use them instead of `std::move` and possibly ADL-found `swap` to handle tricky classes such as `std::vector<bool>`.
+
+The default implementation of `iter_move` simply move-returns the dereferenced iterator. `iter_swap` is a bit more tricky: if the iterators to be swapped have a custom `iter_move`, then `iter_swap` will use it, otherwise it will call an ADL-found `swap` or `std::swap` on the dereferenced iterators.
+
+```cpp
+template<typename Iterator>
+auto iter_move(Iterator it)
+    -> decltype(std::move(*it));
+
+template<typename Iterator>
+auto iter_swap(Iterator lhs, Iterator rhs)
+    -> void;
+```
+
 ### `make_integer_range`
 
 ```cpp
