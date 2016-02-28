@@ -109,17 +109,6 @@ struct identity
 
 It is equivalent to the proposed `std::identity` from the [Ranges TS](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/n4560.pdf) and will probably be replaced by the standard function object the day it makes its way into the standard.
 
-The struct `temporary_buffer_deleter` is meant to be given to a `std::unique_ptr` so that it can automatically call `std::return_temporary_buffer` when the smart pointer destructor is called to deallocate memory allocated with `std::get_temporary_buffer`.
-
-```cpp
-struct temporary_buffer_deleter
-{
-    template<typename T>
-    auto operator()(T* pointer) const
-        -> void;
-};
-```
-
 This header also provides additional function objects implementing basic unary operations. These functions objects are designed to be used as *size policies* with `dynamic_buffer` and similar classes. The following function objects are available:
 * `half`: returns the passed value divided by 2.
 * `log`: returns the base 10 logarithm of the passed value.
