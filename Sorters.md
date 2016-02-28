@@ -211,6 +211,8 @@ Uses the standard library [`std::sort`](http://en.cppreference.com/w/cpp/algorit
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n           | n log n     | n log n     | log n       | No          | Random-access |
 
+**Note:** `std::sort` is likely not able to handle proxy iterators, therefore trying to use `std_sorter` with code that relies on proxy iterators (*e.g.* `schwartz_adapter`) is deemed to cause errors.
+
 ### `std_stable_sorter`
 
 ```cpp
@@ -223,6 +225,8 @@ Uses the standard library [`std::stable_sort`](http://en.cppreference.com/w/cpp/
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n log n     | n log n     | n log n     | n           | Yes         | Random-access |
 | n log² n    | n log² n    | n log² n    | 1           | Yes         | Random-access |
+
+**Note:** `std::stable_sort` is likely not able to handle proxy iterators, therefore trying to use `std_stable_sorter` with code that relies on proxy iterators (*e.g.* `schwartz_adapter`) is deemed to cause errors.
 
 ### `tim_sorter`
 
