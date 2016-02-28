@@ -67,6 +67,21 @@ class indirect_adapter;
 
 The *resulting sorter* has the stability of the *adapted sorter*. The *resulting sorter* only accepts random-access iterators, but the iterator category of the *adapted sorter* does not matter. Note that this algorithm performs even less move operations than [`low_moves_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters#low_moves_sorter), but at the cost of a big constant factor that may not always be worth it for small collections.
 
+### `schwartz_adapter`
+
+```cpp
+#include <cpp-sort/adapters/schwartz_adapter.h>
+```
+
+This adapter implements a [Schwartzian transform](https://en.wikipedia.org/wiki/Schwartzian_transform) that helps to reduce the runtime cost when projections are expensive. A regular sorting algorithm generaly computes projections on-the-fly during a comparison, that is, every time a sorting algorithm performs a comparison, it projects both operands before comparing the results, which is ok when the projection operation is cheap, but which might become a problem when the projection becomes more expensive. A sorter wrapped into `schwartz_adapter` will instead precompute the projection for every element in the collection to sort, then sort the original collection according to the projected values. Compared to a raw sorter, it requires O(n) additional space to store the projected elements.
+
+```cpp
+template<typename Sorter>
+struct schwartz_adapter;
+```
+
+That said, the mechanism used to synchronize the collection of projected objects with the original collection during the sort might be a bit expensive when the projection is cheap. When in doubt, time things before drawing conclusions.
+
 ### `self_sort_adapter`
 
 ```cpp
