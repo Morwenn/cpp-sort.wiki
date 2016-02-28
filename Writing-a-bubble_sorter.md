@@ -249,7 +249,7 @@ We can see several improvements compared to the previous version: first of all, 
 
 The second modification is one I wish we could do without (yet another thing that concepts would make more expressive): [`is_projection_iterator`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_projection-and-is_projection_iterator) is a trait that checks whether a projection function can be used on a dereferenced iterator. It also optionally checks that a given comparison function can be called with the result of two such projections. This trait exists to ensure that `cppsort::sort` won't call the functor when these conditions are not satisfied, which may be crucial when aggregating sorters with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter).
 
-Now that you know how to handle projections in your algorithm, here is the interesting part: you don't need to implement projections. The class template `sorter_facade` generates overloads of `operator()` taking projection functions that bake the projection into the comparison and forward that mix to the sorter implementation. In our implementation of `bubble_sort`, we always use the projection inside the comparison, so handling the projections by hand isn't giving us any optimization opportunity; we might as well implement just the comparison and add the small required SFINAE check:
+Now that you know how to handle projections in your algorithm, here is the interesting part: you generally don't need to manually handle projections. The class template `sorter_facade` generates overloads of `operator()` taking projection functions that bake the projection into the comparison and forward that mix to the sorter implementation. In our implementation of `bubble_sort`, we always use the projection inside the comparison, so handling the projections by hand isn't giving us any optimization opportunity; we might as well implement just the comparison and add the small required SFINAE check:
 
 ```cpp
 struct bubble_sorter_impl
@@ -275,18 +275,53 @@ struct bubble_sorter_impl
 };
 ```
 
-## Final optimizations
+## Taking proxy iterators into account
 
-Our current version of `bubble_sort` has to compute the size of the collection to sort prior to the actual sort. This is not optimal since some of the containers in the standard library know their size and can provide it in O(1) time. **cpp-sort** makes it possible to easily use this information: the function [`utility::size`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#size) takes a container and returns the result of the member function `size` if the container has one, or `std::distance(std::begin(container), std::end(container))` instead if it doesn't have such a member function. This small tool allows us to rewrite `bubble_sort` and `bubble_sorter` so that they can take advantage of this information when available:
+Generic agorithms are good, more generic algorithms are better. The current `bubble_sort` can already be used to sort well-formed every sequence container from the standard library, but it still might not be able to sort everything. Some kinds of iterators obey special rules when it comes to moving or swapping the referenced elements, or at least that's what they should do [in the future](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/p0022r1.html). Such iterators are currently known as "proxy iterators" and provide custom `iter_swap` and `iter_move` functions meant to be found by argument-dependent lookup. The functions needed to mak the whole thing work are not available in any standard library yet, so **cpp-sort** provides [`utility::iter_move` and `utility::iter_swap`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#iter_move-and-iter_swap) to replace them. Sorting algorithms should import them in the current scope and perform an unqualified call whenever they need to move or swap dereferenced iterators.
 
 ```cpp
 template<
     typename ForwardIterator,
-    typename StrictWeakOrdering,
-    typename Projection
+    typename StrictWeakOrdering
 >
-auto bubble_sort(ForwardIterator first, StrictWeakOrdering compare,
-                 std::size_t size)
+auto bubble_sort(ForwardIterator first, ForwardIterator last,
+                 StrictWeakOrdering compare)
+    -> void
+{
+    auto size = std::distance(first, last);
+    if (size < 2) return;
+
+    while (--size)
+    {
+        ForwardIterator current = first;
+        ForwardIterator next = std::next(current);
+        for (std::size_t i = 0 ; i < size ; ++i)
+        {
+            if (compare(*next, *current))
+            {
+                using cppsort::utility::iter_swap;
+                iter_swap(current, next);
+            }
+            ++next;
+            ++current;
+        }
+    }
+}
+```
+
+While this improvement shouldn't make a difference most of the time, implementing it is pretty straightforward, incurs no performance cost, and ensures that the algorithm is future-proof and ready for the next standards.
+
+## Final optimizations
+
+Our current version of `bubble_sort` has to compute the size of the collection to sort prior to the actual sort. This is not optimal since some of the containers in the standard library know their size and can provide it in O(1) time, while computing the distance between two iterators might be O(n) depending on their iterator category. **cpp-sort** makes it possible to easily use this information: the function [`utility::size`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#size) takes a container and returns the result of the member function `size` if the container has one, or `std::distance(std::begin(container), std::end(container))` instead if it doesn't have such a member function. This small tool allows us to rewrite `bubble_sort` and `bubble_sorter` so that they can take advantage of this information when available:
+
+```cpp
+template<
+    typename ForwardIterator,
+    typename StrictWeakOrdering
+>
+auto bubble_sort(ForwardIterator first, std::size_t size,
+                 StrictWeakOrdering compare)
     -> void
 {
     if (size < 2) return;
@@ -299,7 +334,8 @@ auto bubble_sort(ForwardIterator first, StrictWeakOrdering compare,
         {
             if (compare(*next, *current))
             {
-                std::iter_swap(current, next);
+                using cppsort::utility::iter_swap;
+                iter_swap(current, next);
             }
             ++next;
             ++current;
@@ -321,8 +357,8 @@ struct bubble_sorter_impl
                     StrictWeakOrdering compare={}) const
         -> void
     {
-        bubble_sort(first, compare,
-                    std::distance(first, last));
+        bubble_sort(first, std::distance(first, last),
+                    compare);
     }
 
     // Iterable overload
@@ -336,8 +372,9 @@ struct bubble_sorter_impl
     auto operator()(ForwardIterable& iterable, StrictWeakOrdering compare={}) const
         -> void
     {
-        bubble_sort(std::begin(iterable), compare,
-                    cppsort::utility::size(iterable));
+        bubble_sort(std::begin(iterable),
+                    cppsort::utility::size(iterable),
+                    compare);
     }
 
     // Sorter traits
