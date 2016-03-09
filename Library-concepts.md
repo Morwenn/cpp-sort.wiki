@@ -43,4 +43,6 @@
 
         using stability = cppsort::is_stable<cppsort::tim_sorter>;
 
+    The library also provides the adapter [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/sorting-function) to obtain a stable sorter corresponding to the passed sorter. If the passed adapter is unstable, then the utility adapter `make_stable` might be used to transform it into a stable sorter, providing the underlying algorithm handles proxy iterators.
+
 * *Type-specific sorter*: some non-comparison sorters such as the [`spread_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#spread_sorter) implement specific sorting algorithms which only work with some specific types (for example integers or strings).
