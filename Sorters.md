@@ -41,7 +41,7 @@ Whether this sorter works with types that are not default-constructible depends 
 #include <cpp-sort/sorters/default_sorter.h>
 ```
 
-Sorter striving to use a sorting algorithm as optimized as possible. The current implementation defines it as follows:
+Sorter striving to use a sorting algorithm as optimized as possible. It is the fallback sorter used by [`cppsort::sort`] when no sorter is given. The current implementation defines it as follows:
 
 ```cpp
 struct default_sorter:
@@ -51,14 +51,19 @@ struct default_sorter:
                 low_comparisons_sorter,
                 std::make_index_sequence<14u>
             >,
-            merge_sorter,
-            rebind_iterator_category<
-                quick_sorter,
-                std::bidirectional_iterator_tag
-            >,
+            quick_sorter,
             pdq_sorter
         >
     >
+{};
+```
+
+The adapter [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#stable_adapter) has an explicit specialization for `default_sorter` defined as follows:
+
+```cpp
+template<>
+struct stable_adapter<default_sorter>:
+    merge_sorter
 {};
 ```
 
