@@ -44,20 +44,22 @@ Whether this sorter works with types that are not default-constructible depends 
 Sorter striving to use a sorting algorithm as optimized as possible. The current implementation defines it as follows:
 
 ```cpp
-using default_sorter = self_sort_adapter<
-    hybrid_adapter<
-        small_array_adapter<
-            low_comparisons_sorter,
-            std::make_index_sequence<14u>
-        >,
-        merge_sorter,
-        rebind_iterator_category<
-            quick_sorter,
-            std::bidirectional_iterator_tag
-        >,
-        pdq_sorter
+struct default_sorter:
+    self_sort_adapter<
+        hybrid_adapter<
+            small_array_adapter<
+                low_comparisons_sorter,
+                std::make_index_sequence<14u>
+            >,
+            merge_sorter,
+            rebind_iterator_category<
+                quick_sorter,
+                std::bidirectional_iterator_tag
+            >,
+            pdq_sorter
+        >
     >
->;
+{};
 ```
 
 ### `grail_sorter<>`
@@ -274,9 +276,11 @@ It comes into three main flavours (available individually if needed):
 These three sorters are aggregated into one main sorter the following way:
 
 ```cpp
-using spread_sorter = hybrid_adapter<
-    integer_spread_sorter,
-    float_spread_sorter,
-    string_spread_sorter
->;
+struct spread_sorter:
+    hybrid_adapter<
+        integer_spread_sorter,
+        float_spread_sorter,
+        string_spread_sorter
+    >
+{};
 ```
