@@ -211,22 +211,14 @@ Uses the standard library [`std::sort`](http://en.cppreference.com/w/cpp/algorit
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n           | n log n     | n log n     | log n       | No          | Random-access |
 
-**Note:** `std::sort` is likely not able to handle proxy iterators, therefore trying to use `std_sorter` with code that relies on proxy iterators (*e.g.* `schwartz_adapter`) is deemed to cause errors.
-
-### `std_stable_sorter`
-
-```cpp
-#include <cpp-sort/sorters/std_stable_sorter.h>
-```
-
-Uses the standard library [`std::stable_sort`](http://en.cppreference.com/w/cpp/algorithm/stable_sort) to sort a collection. Its complexity depends on whether it can allocate additional memory or not. While the complexity guarantees are only partial in the standard, here is what's expected:
+The adapter [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#stable_adapter) has an explicit specialization for `std_sorter` which calls [`std::stable_sort`](http://en.cppreference.com/w/cpp/algorithm/stable_sort) instead. Its complexity depends on whether it can allocate additional memory or not. While the complexity guarantees are only partial in the standard, here is what's expected:
 
 | Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n log n     | n log n     | n log n     | n           | Yes         | Random-access |
 | n log² n    | n log² n    | n log² n    | 1           | Yes         | Random-access |
 
-**Note:** `std::stable_sort` is likely not able to handle proxy iterators, therefore trying to use `std_stable_sorter` with code that relies on proxy iterators (*e.g.* `schwartz_adapter`) is deemed to cause errors.
+**Note:** `std::sort` and `std::stable_sort` are likely not able to handle proxy iterators, therefore trying to use `std_sorter` with code that relies on proxy iterators (*e.g.* [`schwartz_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#schwartz_adapter)) is deemed to cause errors.
 
 ### `tim_sorter`
 
