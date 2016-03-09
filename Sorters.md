@@ -41,7 +41,7 @@ Whether this sorter works with types that are not default-constructible depends 
 #include <cpp-sort/sorters/default_sorter.h>
 ```
 
-Sorter striving to use a sorting algorithm as optimized as possible. It is the fallback sorter used by [`cppsort::sort`] when no sorter is given. The current implementation defines it as follows:
+Sorter striving to use a sorting algorithm as optimized as possible. It is the fallback sorter used by [`cppsort::sort`](https://github.com/Morwenn/cpp-sort/wiki/sorting-function) when no sorter is given. The current implementation defines it as follows:
 
 ```cpp
 struct default_sorter:
