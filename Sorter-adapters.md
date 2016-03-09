@@ -130,3 +130,27 @@ using sorter = cppsort::hybrid_adapter<
     cppsort::pdq_sorter
 >;
 ```
+
+### `stable_adapter`
+
+```cpp
+#include <cpp-sort/adapters/stable_adapter.h>
+```
+
+This adapter takes a sorter and alters its behavior (if needed) to produce a stable sorter. It does so by associating every element of the collection to sort to its starting position and, whenever two elements compare equivalent, the algorithm will use the starting position to make sure that their relative starting position is preserved. Compared to a raw sorter, it requires O(n) additional space to store the starting positions.
+
+```cpp
+template<typename Sorter>
+struct stable_adapter;
+```
+
+However, if the *adapted sorter* implements a stable sorting algorithm (if `sorter_traits<Sorter>::is_stable` is `std::true_type`), then the *resulting sorter* will be equivalent to the *adapted sorter*. The *resulting sorter* is always stable. The iterator category of the *resulting sorter* should be that that of the *adapted sorter*.
+
+One can provide a dedicated stable algorithm by explicitly specializing `stable_adapter` to bypass the automatic transformation and allow optimizations (this isn't clean per se, but currently the only solution), which be useful when a pair of stable and unstable algorithms are close. For example, while [`std_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#std_sorter) calls [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort), the explicit specialization `stable_adapter<std_sorter>` actually calls [`std::stable_sort`](http://en.cppreference.com/w/cpp/algorithm/stable_sort) instead. While `stable_adapter` is the "high-level" adapter whenever one wants a stable sorting algorithm, the header also provides `make_stable`, which directly exposes the raw mechanism used to transform an unstable sorter into a stable one without applying any of the short-circuits described above:
+
+```cpp
+template<typename Sorter>
+struct make_stable;
+```
+
+Note that contrary to `stable_adapter`, `make_stable` isn't meant to be specialized by end users.
