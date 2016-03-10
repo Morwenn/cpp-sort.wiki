@@ -10,7 +10,7 @@ Without talking about C++ concepts, **cpp-sort** sorters imply the knowledge of 
 * Does it implement a *comparison sort*? Does it handle arbitrary comparison functions?
 * If it is a comparison sorter, does it handle *projections* too?
 * Is it a *type-specific sorter*? If so, which types does it work with?
-* Is it *stable*?
+* Is it *stable*? If not, does it have an obvious stable variant?
 * Is it a *buffered sorter*? Can it take advantage of a buffer of any size to improve performance?
 
 This tutorial describes what should be taken into account when writing a sorter, depending on the answers given to the previous questions. Some things are obvious, some are not, some may be a bit too clever in the end. If something ever seems too clever, not obvious enough or outright broken - or simply if you think that it could use a bit more detail -, don't hesitate to submit an issue.
@@ -360,13 +360,25 @@ Note that the aggregate above plays well: `counting_sorter` sorter will be calle
 
 ## Stability
 
-A sorting algorithm is said to be [stable](https://en.wikipedia.org/wiki/Sorting_algorithm#Stability) if it preserves the relative order of equivalent elements. **cpp-sort** documents the stability of every sorter by giving them an `is_stable` type aliasing a boolean constant. This information should be accessed via [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#sorter_traits) ot the more specific [`is_stable`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_stable) type alias.
+A sorting algorithm is said to be [stable](https://en.wikipedia.org/wiki/Sorting_algorithm#Stability) if it preserves the relative order of equivalent elements. **cpp-sort** documents the stability of every sorter by giving them an `is_stable` type aliasing a boolean constant. This information should be accessed via [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#sorter_traits) or via the more specific [`is_stable`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_stable) type alias. The stability of a sorter is always either [`std::true_type`](http://en.cppreference.com/w/cpp/types/integral_constant) or `std::false_type`.
 
 ```cpp
 using stability = cppsort::is_stable<cppsort::tim_sorter>;
 ```
 
-The stability of a sorter is always either [`std::true_type`](http://en.cppreference.com/w/cpp/types/integral_constant) or `std::false_type`. The library doesn't make use of this information as of now, but there are plans to add some tools to take advantage of stable algorithms in the future.
+The library contains a *sorter adapter* named [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#stable_adapter) that can be used to obtain a stable sorter, no matter which sorter it was given. If the *adapted sorter* `Sorter` is stable (if it defines `is_stable` as `std::true_type`), then `stable_sorter<Sorter>` will correspond to `Sorter`, otherwise it will correspond to `make_stable<Sorter>`, where `make_stable` is a sorter adapter that uses the starting position of the elements in the collection to sort to make the *adapted sorter* stable. This mechanism only works if the *adapted sorter* is able to handle *proxy iterators*.
+
+Users are allowed to explicitly specialize `stable_adapter` to provide a stable sorter related to the original sorter. For example, if we have a `stable_selection_sorter` wrapping a stable selection sort algorithm, we can specialize `selection_sorter` as follows:
+
+```cpp
+namespace cppsort
+{
+    template<>
+    struct stable_adapter<selection_sorter>:
+        stable_selection_sorter
+    {};
+}
+```
 
 **Rule 6.1:** to document the *stability* of a *sorter*, it shall be given an `is_stable` type aliasing either `std::true_type` or `std::false_type`. If the sorter can't be altered, `sorter_traits` shall be specialized instead.
 
@@ -374,7 +386,15 @@ The stability of a sorter is always either [`std::true_type`](http://en.cpprefer
 
 **Rule 6.3:** a *sorter* shall be stable if and only if every algorithm provided by the sorter is stable.
 
-**Rule 6.4:** it only makes sense to provide an unstable *sorter* when it offers performance benefits over a stable version of the same sorter.
+**Rule 6.4:** users are allowed to specialize the class template `stable_adapter` for any *sorter* in order to provide a stable version of the *adapted sorter*. *Note: `stable_adapter` should only be specialized when it makes sense, but there is no sane way to enforce this rule, so the decision to specialize or not is left to the end user*.
+
+**Rule 6.5:** any specialization of `stable_adapter` shall alias `is_stable` to `std::true_type`.
+
+**Rule 6.6:** the interface of any specialization of `stabl_adapter` shall match that of the *adapted sorter*.
+
+**Rule 6.7:** the class template `make_stable` shall not be specialized.
+
+**Rule 6.8:** it only makes sense to provide an unstable *sorter* when it offers performance benefits over a stable version of the same sorter.
 
 ## Buffered sorters
 
