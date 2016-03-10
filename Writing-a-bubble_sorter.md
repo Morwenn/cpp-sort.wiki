@@ -95,7 +95,7 @@ struct bubble_sorter_impl
 };
 ```
 
-Even though it is currently unused, it is good practice to document the stability of sorters as some library features might use it in the future. Even though it doesn't always matter, accessing these properties should be done via the class [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits); some sorters don't embed these properties and specialize `sorter_traits` instead to provide them.
+Documenting the stability of a sorter through `is_stable` is required if we want it to work with [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#stable_adapter); this adapter transforms a sorter to make a stable sorter, but explicitly specifying that our `bubble_sorter` is stable will allow `stable_adapter` to skip the transformation and use the sorter as is. Even though it doesn't always matter, accessing these properties should be done via the class [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits); some sorters don't embed these properties and specialize `sorter_traits` instead to provide them.
 
 ## Handling custom comparison functions
 
