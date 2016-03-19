@@ -201,3 +201,21 @@ using make_index_range = make_integer_range<std::size_t, Begin, End, Step>;
 ```
 
 `size` is a function that can be used to get the size of an iterable. It is equivalent to the C++17 function [`std::size`](http://en.cppreference.com/w/cpp/iterator/size) but has an additional tweak so that, if the iterable is not a fixed-size C array and doesn't have a `size` method, it calls `std::distance(std::begin(iter), std::end(iter))` on the iterable. Therefore, this function can also be used for `std::forward_list` as well as some implementations of ranges.
+
+### `static_const`
+
+```cpp
+#include <cpp-sort/utility/static_const.h>
+```
+
+`static_const` is a tiny utility used to instantiate function objects (for example sorters) and expose a single global instance to users of the library while avoiding ODR problems. It is taken straight from [Ranges v3](https://github.com/ericniebler/range-v3). The general pattern to instantiate function objects is as follows:
+
+```cpp
+namespace
+{
+    constexpr auto&& awesome_sort
+        = cppsort::utility::static_const<awesome_sorter>::value;
+}
+```
+
+You can read more about this instantiation pattern in [an article](http://ericniebler.com/2014/10/21/customization-point-design-in-c11-and-beyond/) by Eric Niebler.
