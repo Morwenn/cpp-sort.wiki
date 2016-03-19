@@ -60,7 +60,7 @@ Now, let's define a set of rules to apply when writing sorters. These rules don'
 
 **Rule 1.3:** a *sorter implementation* shall provide at least an overload of `operator()` that takes a pair of iterators. Overloads of `operator()` taking an iterable can be provided as well when they add value to the *sorter* (optimization, correctness, better error messages...) but should never totally replace the overload taking a pair of iterators.
 
-**Rule 1.4:** *sorters* should be immutable and the overloads of `operator()` should explicitly be marked as `const` (make sure to check twice: forgetting to `const`-qualify them can cause hundreds of cryptic error messages).
+**Rule 1.4:** *sorters* should be immutable and the overloads of `operator()` should explicitly be marked as `const` (make sure to check twice: forgetting to `const`-qualify them can cause hundreds of lines of cryptic error messages). Some parts of the library *may* accept mutable sorters, but that's never guaranteed unless specified otherwise.
 
 ## Category of iterators
 
