@@ -385,15 +385,29 @@ struct bubble_sorter_impl
 
 Note that `sorter_facade` will make sure to call the new `operator()` overload for ranges instead of dispatching the call to the overload that takes a pair of iterators when given a full collection, so everything should work smoothly enough.
 
+## Instantiating the sorter
+
+The sorter abstraction is useful, but most of the time we only need a sorting algorithms. Therefore, it might be a good idea to instantiate the `bubble_sorter` and to have a global `bubble_sort` instance, more versatile than the original `bubble_sort` algorithm. Declaring global function objects while avoiding ODR problems is a bit tricky; after having put the original `bubble_sort` and `bubble_sorter_impl` in a `detail` namespace to avoid name problems, we will create a global instance of `bubble_sorter` with the following pattern:
+
+```cpp
+namespace
+{
+    constexpr auto&& bubble_sort
+        = cppsort::utility::static_const<bubble_sorter>::value;
+}
+```
+
+The utility [`static_const`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#static_const) is a variable template used to avoid ODR problem. Understanding the details is a bit tricky; you can read [Eric Niebler's original article](http://ericniebler.com/2014/10/21/customization-point-design-in-c11-and-beyond/) about this pattern if you want to learn more about it. Basically it is a poor subsitute to compensate the lack of `inline` variables in the language.
+
 ## Better error messages
 
 We now have a versatile `bubble_sorter`, able to handle many scenarios, and optimized as much as a bubble sort can be. It works really well... until it doesn't. **cpp-sort** has one major drawback (some would say more than one, but...): when not used correctly, the error messages are close to unreadable; forget one `const` and embrace the hundreds of lines of cryptic SFINAE error messages, and I really mean it! It sometimes took me far longer than it should have to find bugs. The sorter works properly, but we can still improve the way it fails...
 
-Starting easy: we can use strong `typedef`s to hide some irrelevant template parameters and shorten some error messages a bit. In our case, we can make `bubble_sorter` *inherit* from `cppsort::sorter_facade<bubble_sorter_impl>` instead of defining it as a type alias. It doesn't improve error messages that much, but at least they will use the name `bubble_sorter` until they have to display the full name.
+Starting easy: we can use strong `typedef`s to hide some irrelevant template parameters and shorten some error messages a bit. In our case, we can make `bubble_sorter` *inherit* from `cppsort::sorter_facade<detail::bubble_sorter_impl>` instead of defining it as a type alias. It doesn't improve error messages that much, but at least they will use the name `bubble_sorter` until they have to display the full name.
 
 ```cpp
 struct bubble_sorter:
-    cppsort::sorter_facade<bubble_sorter_impl>
+    cppsort::sorter_facade<detail::bubble_sorter_impl>
 {};
 ```
 
