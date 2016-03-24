@@ -72,14 +72,14 @@ These functions compute the [hyperfloor](http://math.stackexchange.com/a/1311232
 #include <cpp-sort/utility/buffer.h>
 ```
 
-Buffer providers are classes designed to be passed to dedicated sorters; they describe how a the sorter should allocate a temporary buffer. Every buffer provider shall have a `buffer` inner class constructible with a size and providing the methods `begin`, `end`, `data` and `size`.
+Buffer providers are classes designed to be passed to dedicated sorters; they describe how a the sorter should allocate a temporary buffer. Every buffer provider shall have a `buffer` inner class constructible with an `std::size_t`, and providing the methods `begin`, `end`, `cbegin`, `cend` and `size`.
 
 ```cpp
 template<std::size_t N>
 struct fixed_buffer;
 ```
 
-This buffer provider allocates `N` elements on the stack. It uses [`std::array`](http://en.cppreference.com/w/cpp/container/array) behind the scenes, so it also allows buffers of size 0.
+This buffer provider allocates `N` elements on the stack. It uses [`std::array`](http://en.cppreference.com/w/cpp/container/array) behind the scenes, so it also allows buffers of size 0. The runtime size passed to the buffer at construction is discarded.
 
 ```cpp
 template<typename SizePolicy>
