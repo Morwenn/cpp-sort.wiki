@@ -34,6 +34,18 @@ Computes the maximum distance determined by an inversion. Its worst case returns
 
 *Warning: this algorithm might be noticeably slower when the passed iterable is not random-access.*
 
+### *Enc*
+
+```cpp
+#include <cpp-sort/probes/enc.h>
+```
+
+Computes the number of encroaching lists that can be extracted from *X* minus one (see Skiena's *Encroaching lists as a measure of presortedness*). Its worst case returns *n* / 2 - 1 when the values already extracted from *X* constitute stronger bounds than the values to be extracted (for example the sequence *0 9 1 8 2 7 3 6 4 5* will trigger the worst case).
+
+| Complexity  | Memory      | Iterators     |
+| ----------- | ----------- | ------------- |
+| n²          | n           | Forward       |
+
 ### *Exc*
 
 ```cpp
