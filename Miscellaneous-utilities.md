@@ -132,13 +132,13 @@ void inplace_merge(ForwardIterator first, ForwardIterator middle, ForwardIterato
                    Compare compare={}, Projection projection={});
 ```
 
-### `is_in_range`
+### `is_in_pack`
 
 ```cpp
-#include <cpp-sort/utility/is_in_range.h>
+#include <cpp-sort/utility/is_in_pack.h>
 ```
 
-The variable template `is_in_range<std::size_t Value, std::size_t... Values>` equals `true` if `Value` exists into the non-type template parameter pack `Values` and equals `false` otherwise.
+The variable template `is_in_pack<std::size_t Value, std::size_t... Values>` equals `true` if `Value` exists into the non-type template parameter pack `Values` and equals `false` otherwise.
 
 ```cpp
 template<std::size_t Value, std::size_t... Values>
