@@ -4,7 +4,7 @@
 
 ### `is_projection` and `is_projection_iterator`
 
-The goal is these variable templates is to check whether a projection function can be vallued on the `value_type` of an iterable or an iterator. The additional template parameter `Compare` may be passed and the traits will also check whether the given binary comparison function can be called with two projected values.
+The goal is these type traits is to check whether a projection function can be applied on the `value_type` of an iterable or an iterator. An additional template parameter `Compare` may be specified, in which case the traits will also check whether the given binary comparison function can be called with two projected values.
 
 ```cpp
 template<
@@ -12,14 +12,26 @@ template<
     typename Iterable,
     typename Compare = std::less<>
 >
-constexpr bool is_projection = /* implementation-defined */;
+struct is_projection;
 
 template<
     typename Projection,
     typename Iterator,
     typename Compare = std::less<>
 >
-constexpr bool is_projection_iterator = /* implementation-defined */;
+struct is_projection_iterator;
+```
+
+These traits are modeled after the standard library's type traits (that is, they inherit from either `std::true_type` or `std::false_type`), so you can expect them to provide the exact same member types, functions and static variables. Also, just like the standard library type traits, they come along with associated variable templates to reduce the boilerplate:
+
+```cpp
+template<typename Projection, typename Iterable, typename Compare=std::less<>>
+constexpr bool is_projection_v
+    = is_projection<Projection, Iterable, Compare>::value;
+
+template<typename Projection, typename Iterator, typename Compare=std::less<>>
+constexpr bool is_projection_iterator_v
+    = is_projection_iterator<Projection, Iterator, Compare>::value;
 ```
 
 ### `is_sorter` and friends
