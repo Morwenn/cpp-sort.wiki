@@ -40,32 +40,32 @@ The `is_sorter` family of type traits is meant to check whether a given sorter s
 
 ```cpp
 template<typename Sorter, typename Iterable>
-struc is_sorter = /* implementation-defined */;
+struct is_sorter;
 
 template<typename Sorter, typename Iterable, typename Compare>
-struc is_comparison_sorter = /* implementation-defined */;
+struct is_comparison_sorter;
 
 template<typename Sorter, typename Iterable, typename Projection>
-struc is_projection_sorter = /* implementation-defined */;
+struct is_projection_sorter;
 
 template<typename Sorter, typename Iterable, typename Compare, typename Projection>
-struc is_comparison_projection_sorter = /* implementation-defined */;
+struct is_comparison_projection_sorter;
 ```
 
 There are also variants of these traits which take a potential sorter type and an iterator type (instead of an iterable type). They exist to check whether the sorter can be called with a pair of iterators.
 
 ```cpp
 template<typename Sorter, typename Iterator>
-struc is_sorter_iterator = /* implementation-defined */;
+struct is_sorter_iterator;
 
 template<typename Sorter, typename Iterator, typename Compare>
-struc is_comparison_sorter_iterator = /* implementation-defined */;
+struct is_comparison_sorter_iterator;
 
 template<typename Sorter, typename Iterator, typename Projection>
-struc is_projection_sorter_iterator = /* implementation-defined */;
+struct is_projection_sorter_iterator;
 
 template<typename Sorter, typename Iterator, typename Compare, typename Projection>
-struc is_comparison_projection_sorter_iterator = /* implementation-defined */;
+struct is_comparison_projection_sorter_iterator;
 ```
 
 These traits are modeled after the standard library's type traits (that is, they inherit from either `std::true_type` or `std::false_type`), so you can expect them to provide the exact same member types, functions and static variables. Also, just like the standard library type traits, they come along with associated variable templates to reduce the boilerplate:
