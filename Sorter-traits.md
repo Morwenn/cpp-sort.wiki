@@ -36,36 +36,72 @@ constexpr bool is_projection_iterator_v
 
 ### `is_sorter` and friends
 
-The `is_sorter` family of variable templates is to check whether a given sorter satisfies some properties: being able to be called with of variety of parameters and checking whether the parameters play nice together. For example, `is_comparison_sorter` returns `true` if `Sorter` is a type that can be called with an collection `Iterable&` and a comparison function `Compare` and returns `false` otherwise. These traits mainly exist for SFINAE purpose and concept checking.
+The `is_sorter` family of type traits is meant to check whether a given sorter satisfies some properties: being able to be called with of variety of parameters and checking whether the parameters play nice together. For example, `is_comparison_sorter` inherits from `std::true_type` if `Sorter` is a type that can be called with a collection `Iterable&` and a comparison function `Compare`, and inherits from `std::false_type` otherwise. These traits mainly exist for SFINAE purpose and concept checking.
 
 ```cpp
 template<typename Sorter, typename Iterable>
-constexpr bool is_sorter = /* implementation-defined */;
+struc is_sorter = /* implementation-defined */;
 
 template<typename Sorter, typename Iterable, typename Compare>
-constexpr bool is_comparison_sorter = /* implementation-defined */;
+struc is_comparison_sorter = /* implementation-defined */;
 
 template<typename Sorter, typename Iterable, typename Projection>
-constexpr bool is_projection_sorter = /* implementation-defined */;
+struc is_projection_sorter = /* implementation-defined */;
 
 template<typename Sorter, typename Iterable, typename Compare, typename Projection>
-constexpr bool is_comparison_projection_sorter = /* implementation-defined */;
+struc is_comparison_projection_sorter = /* implementation-defined */;
 ```
 
-There are also variants of these variable templates which take a potential sorter type and an iterator type. They exist to check whether the sorter can be called with a pair of iterators.
+There are also variants of these traits which take a potential sorter type and an iterator type (instead of an iterable type). They exist to check whether the sorter can be called with a pair of iterators.
 
 ```cpp
 template<typename Sorter, typename Iterator>
-constexpr bool is_sorter_iterator = /* implementation-defined */;
+struc is_sorter_iterator = /* implementation-defined */;
 
 template<typename Sorter, typename Iterator, typename Compare>
-constexpr bool is_comparison_sorter_iterator = /* implementation-defined */;
+struc is_comparison_sorter_iterator = /* implementation-defined */;
 
 template<typename Sorter, typename Iterator, typename Projection>
-constexpr bool is_projection_sorter_iterator = /* implementation-defined */;
+struc is_projection_sorter_iterator = /* implementation-defined */;
 
 template<typename Sorter, typename Iterator, typename Compare, typename Projection>
-constexpr bool is_comparison_projection_sorter_iterator = /* implementation-defined */;
+struc is_comparison_projection_sorter_iterator = /* implementation-defined */;
+```
+
+These traits are modeled after the standard library's type traits (that is, they inherit from either `std::true_type` or `std::false_type`), so you can expect them to provide the exact same member types, functions and static variables. Also, just like the standard library type traits, they come along with associated variable templates to reduce the boilerplate:
+
+```cpp
+template<typename Sorter, typename Iterable>
+constexpr bool is_sorter_v
+    = is_sorter<Sorter, Iterable>::value;
+
+template<typename Sorter, typename Iterable, typename Compare>
+constexpr bool is_comparison_sorter_v
+    = is_comparison_sorter<Sorter, Iterable, Compare>::value;
+
+template<typename Sorter, typename Iterable, typename Projection>
+constexpr bool is_projection_sorter_v
+    = is_projection_sorter<Sorter, Iterable, Projection>::value;
+
+template<typename Sorter, typename Iterable, typename Compare, typename Projection>
+constexpr bool is_comparison_projection_sorter_v
+    = is_comparison_projection_sorter<Sorter, Iterable, Compare, Projection>::value;
+
+template<typename Sorter, typename Iterator>
+constexpr bool is_sorter_iterator_v
+    = is_sorter_iterator<Sorter, Iterator>::value;
+
+template<typename Sorter, typename Iterator, typename Compare>
+constexpr bool is_comparison_sorter_iterator_v
+    = is_comparison_sorter_iterator<Sorter, Iterator, Compare>::value;
+
+template<typename Sorter, typename Iterator, typename Projection>
+constexpr bool is_projection_sorter_iterator_v
+    = is_projection_sorter_iterator<Sorter, Iterator, Projection>::value;
+
+template<typename Sorter, typename Iterator, typename Compare, typename Projection>
+constexpr bool is_comparison_projection_sorter_iterator_v
+    = is_comparison_projection_sorter_iterator<Sorter, Iterator, Compare, Projection>::value;
 ```
 
 ### `sorter_traits`
