@@ -173,6 +173,14 @@ auto iter_swap(Iterator lhs, Iterator rhs)
     -> void;
 ```
 
+### Logical type traits
+
+```cpp
+#include <cpp-sort/utility/logical_traits.h>
+```
+
+This header contains reimplementations of the C++17 (and Library Fundamentals TS V2) logical type traits [`std::conjunction`](http://en.cppreference.com/w/cpp/types/conjunction), [`std::disjunction`](http://en.cppreference.com/w/cpp/types/disjunction) and [`std::negation`](http://en.cppreference.com/w/cpp/types/negation) as proposed by [P0013R1](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/p0013r1.html). The linked documentation already is pretty good, so it won't be repeated here.
+
 ### `make_integer_range`
 
 ```cpp
