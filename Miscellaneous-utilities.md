@@ -132,6 +132,14 @@ void inplace_merge(ForwardIterator first, ForwardIterator middle, ForwardIterato
                    Compare compare={}, Projection projection={});
 ```
 
+### `is_callable`
+
+```cpp
+#include <cpp-sort/utility/is_callable.h>
+```
+
+Provides the type trait [`is_callable`](http://en.cppreference.com/w/cpp/types/is_callable) which is equivalent to the one accepted into C++17. This file does not contain `is_nothrow_callable`, nor the variable templates that generally come with type traits. 
+
 ### `is_in_pack`
 
 ```cpp
