@@ -1,4 +1,4 @@
-**cpp-sort** has two general sorting functions designed to match the ones in the standard library: `cppsort::sort` and `cppsort::stable_sort`. Both of them have several overloads: some take a [[sorter|Sorters]] to sort the given iterable while others call the library's default sorter instead. They are designed so that it is possible to pass either a collection to sort or a pair of iterators, and to specify a comparison function and/or a projection function.
+**cpp-sort** has two general sorting functions designed to match the ones in the standard library: `cppsort::sort` and `cppsort::stable_sort`. Both of them have several overloads: some take a [[sorter|Sorters]] to sort the given iterable while others call the library's default sorter instead. They are designed so that it is possible to pass either a collection to sort or a pair of iterators, and to specify a comparison function and/or a projection function. They can also be passed a sorter to perform the sort.
 
 ## `cppsort::sort`
 
@@ -43,39 +43,39 @@ These overloads take an `Iterable` or a pair of `Iterator` and sort the correspo
 ### Overload calling a user-provided sorter
 
 ```cpp 
-template<typename Iterable, typename Sorter>
-auto sort(Iterable& iterable, const Sorter& sorter)
+template<typename Sorter, typename Iterable>
+auto sort(const Sorter& sorter, Iterable& iterable)
     -> decltype(auto);
 
-template<typename Iterable, typename Sorter, typename Compare>
-auto sort(Iterable& iterable, const Sorter& sorter, Compare compare)
+template<typename Sorter, typename Iterable, typename Compare>
+auto sort(const Sorter& sorter, Iterable& iterable, Compare compare)
     -> decltype(auto);
 
-template<typename Iterable, typename Sorter, typename Projection>
-auto sort(Iterable& iterable, const Sorter& sorter, Projection projection)
+template<typename Sorter, typename Iterable, typename Projection>
+auto sort(const Sorter& sorter, Iterable& iterable, Projection projection)
     -> decltype(auto);
 
-template<typename Iterable, typename Sorter,
+template<typename Sorter, typename Iterable,
          typename Compare, typename Projection>
-auto sort(Iterable& iterable, const Sorter& sorter,
+auto sort(const Sorter& sorter, Iterable& iterable,
           Compare compare, Projection projection)
     -> decltype(auto);
 
-template<typename Iterator, typename Sorter>
-auto sort(Iterator first, Iterator last, const Sorter& sorter)
+template<typename Sorter, typename Iterator>
+auto sort(const Sorter& sorter, Iterator first, Iterator last)
     -> decltype(auto);
 
-template<typename Iterator, typename Sorter, typename Compare>
-auto sort(Iterator first, Iterator last, const Sorter& sorter, Compare compare)
+template<typename Sorter, typename Iterator, typename Compare>
+auto sort(const Sorter& sorter, Iterator first, Iterator last, Compare compare)
     -> decltype(auto);
 
-template<typename Iterator, typename Sorter, typename Projection>
-auto sort(Iterator first, Iterator last, const Sorter& sorter, Projection projection)
+template<typename Sorter, typename Iterator, typename Projection>
+auto sort(const Sorter& sorter, Iterator first, Iterator last, Projection projection)
     -> decltype(auto);
 
-template<typename Iterator, typename Sorter,
+template<typename Sorter, typename Iterator,
          typename Compare, typename Projection>
-auto sort(Iterator first, Iterator last, const Sorter& sorter,
+auto sort(const Sorter& sorter, Iterator first, Iterator last,
           Compare compare, Projection projection)
     -> decltype(auto);
 ```
@@ -127,39 +127,39 @@ auto stable_sort(Iterator first, Iterator last, Compare compare, Projection proj
 ### Overload calling a user-provided sorter
 
 ```cpp 
-template<typename Iterable, typename Sorter>
-auto stable_sort(Iterable& iterable, const Sorter& sorter)
+template<typename Sorter, typename Iterable>
+auto stable_sort(const Sorter& sorter, Iterable& iterable)
     -> decltype(auto);
 
-template<typename Iterable, typename Sorter, typename Compare>
-auto stable_sort(Iterable& iterable, const Sorter& sorter, Compare compare)
+template<typename Sorter, typename Iterable, typename Compare>
+auto stable_sort(const Sorter& sorter, Iterable& iterable, Compare compare)
     -> decltype(auto);
 
-template<typename Iterable, typename Sorter, typename Projection>
-auto stable_sort(Iterable& iterable, const Sorter& sorter, Projection projection)
+template<typename Sorter, typename Iterable, typename Projection>
+auto stable_sort(const Sorter& sorter, Iterable& iterable, Projection projection)
     -> decltype(auto);
 
-template<typename Iterable, typename Sorter,
+template<typename Sorter, typename Iterable,
          typename Compare, typename Projection>
-auto stable_sort(Iterable& iterable, const Sorter& sorter,
+auto stable_sort(const Sorter& sorter, Iterable& iterable,
                  Compare compare, Projection projection)
     -> decltype(auto);
 
-template<typename Iterator, typename Sorter>
-auto stable_sort(Iterator first, Iterator last, const Sorter& sorter)
+template<typename Sorter, typename Iterator>
+auto stable_sort(const Sorter& sorter, Iterator first, Iterator last)
     -> decltype(auto);
 
-template<typename Iterator, typename Sorter, typename Compare>
-auto stable_sort(Iterator first, Iterator last, const Sorter& sorter, Compare compare)
+template<typename Sorter, typename Iterator, typename Compare>
+auto stable_sort(const Sorter& sorter, Iterator first, Iterator last, Compare compare)
     -> decltype(auto);
 
-template<typename Iterator, typename Sorter, typename Projection>
-auto stable_sort(Iterator first, Iterator last, const Sorter& sorter, Projection projection)
+template<typename Sorter, typename Iterator, typename Projection>
+auto stable_sort(const Sorter& sorter, Iterator first, Iterator last, Projection projection)
     -> decltype(auto);
 
-template<typename Iterator, typename Sorter,
+template<typename Sorter, typename Iterator,
          typename Compare, typename Projection>
-auto stable_sort(Iterator first, Iterator last, const Sorter& sorter,
+auto stable_sort(const Sorter& sorter, Iterator first, Iterator last,
                  Compare compare, Projection projection)
     -> decltype(auto);
 ```
