@@ -254,10 +254,7 @@ The general rules for *projection sorters* are really close to the ones for *com
 
 ## Non-comparison sorters
 
-While most of the algorithms handle user-provided comparison functions, some do not. It might be for several reasons: the sorter might wrap an algorithm that does not support such custom comparisons, or the algorithm may simply not be based on comparison. I have yet to see a sorting algorithm that is not comparison sort but that is not type-specific, but a sorter implementing such an algorithm woud also fall in the category of non-comparison sorters (if you know such an algorithm, please let me know!).
-
-Anyway, let's put aside the type-specific part for now and talk about non-comparison sorts in general. Let's assume that we have got our hands on a `counting_sort` function, implementing a [counting sort](https://en.wikipedia.org/wiki/Counting_sort) algorithm. We can trivially write a *sorter implementation* to wrap it:
-
+While most of the well-known sorting algorithms handle user-provided comparison functions, some do not. It might be for several reasons: the sorter might wrap an algorithm that does not support such custom comparisons, or the algorithm may simply not be based on comparison (*e.g.* [radix sort](https://en.wikipedia.org/wiki/Radix_sort)). Let's assume that we have got our hands on a `counting_sort` function, implementing a [counting sort](https://en.wikipedia.org/wiki/Counting_sort) algorithm. We can trivially write a *sorter implementation* to wrap it:
 
 ```cpp
 struct counting_sorter_impl
@@ -307,13 +304,13 @@ struct counting_sorter_impl
 };
 ```
 
-With such an implementation, this sorter satisfies the *comparison sorter* concept when given an instance of `std::greater<>` without breaking any of the rules defined in the previous sections. Now it may seem a bit unfair for `std::less<>`... but actually [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade) automagically generates many specific `operator()` overloads taking `std::less<>` when the provided *sorter implementation* doesn't handle it natively. Note that even though this section is about non-comparison sorters, the same applies to non-projection sorters (you could provide a specific overload for [`std::negate<>`](http://en.cppreference.com/w/cpp/utility/functional/negate_void) for a descending sort too), and `sorter_facade` provides equivalent `operator()` overloads taking [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) for *sorter implementations* that cannot handle it natively.
+With such an implementation, this sorter satisfies the *comparison sorter* concept when given an instance of `std::greater<>` without breaking any of the rules defined in the previous sections. Now it may seem a bit unfair for `std::less<>`... but actually [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade) automagically generates several `operator()` overloads taking `std::less<>` when the provided *sorter implementation* doesn't handle it natively. Note that even though this section is about non-comparison sorters, the same applies to non-projection sorters (you could provide a specific overload for [`std::negate<>`](http://en.cppreference.com/w/cpp/utility/functional/negate_void) for a descending sort too), and `sorter_facade` would provide equivalent `operator()` overloads taking [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) for *sorter implementations* that cannot handle it natively).
 
 The most beautiful thing in my opinion is that no new rule is needed to support that model. All the rules previously defined guarantee that these specific overloads using standard function object as tags work. The only advice I can give is to try to use the most standard function objects as tags, or at least the ones that are the most likely to be used for the specific task. Since **cpp-sort** is heavily based on modern C++ features, it is designed to only work with the `void` specializations of the standard function objects from `<functional>`.
 
 ## Type-specific sorters
 
-Now is time to remember that the counting sort is also a type-specific sorter: it is only designed to handle integers, so giving it a collection of any other type will eventually end up not compiling. As of now, this information is implicit and does not appear anywhere in the interface. We could use a static assertion to make it clear that using anything else than an integer is not allowed, but using SFINAE to trigger a soft error instead is actually more interesting:
+Now is time to remember that the counting sort doesn't handle comparisons because it's a *type-specific sorter*: it is only designed to handle integers, so giving it a collection of any other type will eventually end up not compiling. As of now, this information is implicit and does not appear anywhere in the interface. We could use a static assertion to make it clear that using anything else than an integer is not allowed, but using SFINAE to trigger a soft error instead is actually more interesting:
 
 ```cpp
 struct counting_sorter_impl
@@ -347,7 +344,7 @@ struct counting_sorter_impl
 };
 ```
 
-Using such a soft error mechanism instead of a hard one will make it possible to use this sorter together with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter) (as long as the sorter provides a valid `iterator_category`) so that it can fall back to a generic sorting algorithm when a collection not handled by `counting_sorter` is given to the resulting sorter:
+Using such a soft error mechanism instead of a hard one will make it possible to use this sorter together with [`hybrid_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#hybrid_adapter) (as long as the sorter provides a valid `iterator_category`) so that it can fall back to another sorter when a collection not handled by `counting_sorter` is given to the resulting sorter:
 
 ```cpp
 // This sorter will use couting_sorter if a random-access collection of
@@ -361,6 +358,8 @@ using generic_sorter = cppsort::hybrid_adapter<
 ```
 
 Note that the aggregate above plays well: `counting_sorter` sorter will be called if `generic_sorter` is given a collection of integers and either `std::less<>`, `std::greater<>` or no comparison function at all. `cppsort::merge_sorter` will only be called if `counting_sorter` really has no means to sort the collection.
+
+While type-specific sorters are, by their nature, unable to handle comparison functions in a custom fashion, it might be possible for some of them to handle projections. A simple `counting_sorter` can't handle them because it "discards" the original information and recreates integer values laters, but other sorters such as the library's [`spread_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#spread_sorter) keep the original items around. Typically, a projection-enhanced type-specific sorter will be able to handle collections of any type provided the projection function projects the items to a type originally handled by the sorter (*e.g.* `spread_sorter` handles any type projected to an integer, a floating point number or an `std::string`).
 
 **Rule 5.1:** a *type-specific sorter*'s `operator()` shall use SFINAE instead of hard errors to avoid being considered during overload resolution when the value type of the collection to sort is not compatible.
 
