@@ -272,7 +272,7 @@ The following sorters are available but will only work for some specific types i
 
 | Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| ?           | n*(k/d)     | n*(k/s+d)   | n*(k/d)     | No          | Random-access |
+| n           | n*(k/d)     | n*(k/s+d)   | n*(k/d)     | No          | Random-access |
 
 It comes into three main flavours (available individually if needed):
 
