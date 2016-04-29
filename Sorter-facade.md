@@ -97,9 +97,15 @@ auto operator()(Iterable& iterable, Compare compare, Projection projection) cons
     -> /* implementation-defined */;
 ```
 
-These overloads will generally forward the parameters to the corresponding `operator()` in the wrapped sorter if they exist, or try to call an equivalent `operator()` taking a pair of iterators in the wrapped sorter by using `std::begin` and `std::end` on the iterable to sort. It also does some additional magic to forward `compare` and `projection` to the most suitable `operator()` overload in sorter and to complete the call with instances of [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and/or [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) if it needs additional parameters. Basically, it ensures that everything can be done if `Sorter` has a single `operator()` taking a pair of iterators, a comparison function and a projection function.
+These overloads will generally forward the parameters to the corresponding `operator()` overloads in the wrapped *sorter implementation* if they exist, or try to call an equivalent `operator()` taking a pair of iterators in the wrapped sorter by using `std::begin` and `std::end` on the iterable to sort. It also does some additional magic to forward `compare` and `projection` to the most suitable `operator()` overload in `sorter` and to complete the call with instances of [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and/or [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) if it needs additional parameters. Basically, it ensures that everything can be done if `Sorter` has a single `operator()` taking a pair of iterators, a comparison function and a projection function.
 
-It will always call the most suitable iterable `operator()` overload in the wrapped sorter if there is one, and dispatch to an overload taking a pair of iterators when it cannot do otherwise.
+It will always call the most suitable iterable `operator()` overload in the wrapped *sorter implementation* if there is one, and dispatch to an overload taking a pair of iterators when it cannot do otherwise.
+
+### Projection support for comparison-only sorters
+
+Some *sorter implementations* are able to handle custom comparison functions but don't have any dedicated support for projections. If such an implementation is wrapped by `sorter_facade` and is given a projection function, `sorter_facade` will bake the projection into the comparison function and give the result to the *sorter implementation* as a comparison function. Basically it means that a *sorter implementation* with a single `operator()` taking a pair of iterators and a comparison function can take any iterable, pair of iterators, comparison and/or projection function once it wrapped into `sorter_facade`.
+
+The reverse operation (baking a comparison function into a projection function) is not doable and simply does not make sense most of the time, so `sorter_facade` does provide it for projection-only *sorter implementations*.
 
 ### Universal support for `std::less<>` and `utility::identity`
 
