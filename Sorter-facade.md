@@ -11,7 +11,7 @@ struct frob_sorter:
 {};
 ```
 
-`sorter_facade` inherits from its template parameter, therefore it has all of the properties of the *sorter implementation* it wraps, including the nested type aliases. The only things may be overridden are described below, but most of them eventually end up calling functions from the *sorter implementation* anyway.
+`sorter_facade` inherits from its template parameter, therefore it has all of the properties of the *sorter implementation* it wraps, including the nested type aliases and additional functions. The only things may be overridden are described below, but all of them eventually end up calling functions from the *sorter implementation* anyway.
 
 ### Conversions to function pointers
 
@@ -50,7 +50,7 @@ auto operator()(Iterator first, Iterator last,
     -> /* implementation-defined */;
 ```
 
-These overloads will generally forward the parameters to the corresponding `operator()` in the wrapped sorter. It does some additional magic to forward `compare` and `projection` to the most suitable `operator()` overload in sorter and to complete the call with instances of [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and/or [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) if it needs additional parameters. Basically, it ensures that everything can be done if `Sorter` has a single `operator()` taking a pair of iterators, a comparison function and a projection function.
+These overloads will generally forward the parameters to the corresponding `operator()` in the wrapped *sorter implementation*. It does some additional magic to forward `compare` and `projection` to the most suitable `operator()` overload in the *sorter implementation* and to complete the call with instances of [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and/or [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) if it needs additional parameters. Basically, it ensures that everything can be done if `Sorter` has a single `operator()` taking a pair of iterators, a comparison function and a projection function.
 
 Provided you have a sorting function with a standard iterator interface, creating the corresponding sorter becomes trivial thanks to `sorter_facade`. For instance, here is a simple sorter wrapping a [`selection_sort`](https://en.wikipedia.org/wiki/Selection_sort):
 
