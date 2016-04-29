@@ -103,7 +103,7 @@ It will always call the most suitable iterable `operator()` overload in the wrap
 
 ### Universal support for `std::less<>` and `utility::identity`
 
-**cpp-sort** considers that every collection sorted without a specific comparison function shoud work *as if* it was sorted with `std::less<>` and `utility::identity`. However, some sorters do not implement comparison sorts and therefore do not provide overloads for `operator()` taking custom comparison or projection functions. `sorter_facade` provides the following overloads so that every sorter, even non-comparison sorters, can be passed `std::less<>` and `utility::identity`:
+**cpp-sort** considers that every collection sorted without a specific comparison function shoud work *as if* it was sorted with `std::less<>` and `utility::identity`. However, some sorters do not provide overloads for `operator()` taking comparison and/or projection functions. `sorter_facade` provides the following overloads so that every sorter can be passed `std::less<>` and/or `utility::identity` even if does not handle comparisons or projections:
 
 ```cpp
 template<typename Iterable>
@@ -118,6 +118,10 @@ template<typename Iterable>
 auto operator()(Iterable& iterable, std::less<>, utility::identity) const
     -> /* implementation-defined */;
 
+template<typename Iterable, typename Projection>
+auto operator()(Iterable& iterable, std::less<>, Projection projection) const
+    -> /* implementation-defined */;
+
 template<typename Iterator>
 auto operator()(Iterator first, Iterator last, std::less<>) const
     -> /* implementation-defined */;
@@ -129,6 +133,11 @@ auto operator()(Iterator first, Iterator last, utility::identity) const
 template<typename Iterator>
 auto operator()(Iterator first, Iterator last,
                 std::less<>, utility::identity) const
+    -> /* implementation-defined */;
+
+template<typename Iterator, typename Projection>
+auto operator()(Iterator first, Iterator last,
+                std::less<>, Projection projection) const
     -> /* implementation-defined */;
 ```
 
