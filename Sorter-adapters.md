@@ -16,9 +16,9 @@ The following sorter adapters and fixed-size sorter adapters are available in th
 #include <cpp-sort/adapters/counting_adapter.h>
 ```
 
-Unlike regular sorters, `counting_adapter::operator()` does not return `void` but the number of comparisons that have been needed to sort the iterable. It will adapt the comparison functor so that it can count the number of comparisons made by any other sorter with a reasonable implementation. The actual number of comparisons needed to sort an interable can be used as a heuristic in hybrid sorts and may constitute an interesting information nevertheless.
+Unlike regular sorters, `counting_adapter::operator()` does not return `void` but the number of comparisons that have been needed to sort the iterable. It will adapt the comparison function so that it can count the number of comparisons made by any other sorter with a reasonable implementation. The actual number of comparisons needed to sort an iterable can be used as a heuristic in hybrid sorts and may constitute interesting information nevertheless.
 
-The actual counter type can be configured with the template parameter `CountType`, which defaults to `std::size_t` if not specified. While this doesn't matter most of the times, this parameter may be changed to `std::atomic<std::size_t>` to count the number of comparisons performed by a parallel sorting algorithm (or to a reducer, which would probably be a better idea).
+The actual counter type can be configured with the template parameter `CountType`, which defaults to `std::size_t` if not specified. While this doesn't matter most of the times, this parameter may be changed to `std::atomic<std::size_t>` to count the number of comparisons performed by parallel sorting algorithms (or to a reducer, which would probably be a better idea).
 
 ```cpp
 template<
@@ -36,9 +36,9 @@ The iterator category and the stability of the *resulting sorter* are those of t
 #include <cpp-sort/adapters/hybrid_adapter.h>
 ```
 
-The goal of this sorter adapter is to aggregate several sorters into one unique sorter. The new sorter will call the appropriate sorting algorithm based on the iterator category of the iterable to sort. If several of the aggregated sorters have the same iterator category, the first to appear in the template parameter list will be the chosen one, unless some SFINAE condition prevents it from being used. As long as the iterator categories are different, the order of the sorters in the parameter pack does not matter.
+The goal of this sorter adapter is to aggregate several sorters into one unique sorter. The new sorter will call the appropriate sorting algorithm based on the iterator category of the collection to sort. If several of the aggregated sorters have the same iterator category, the first to appear in the template parameter list will be chosen, unless some SFINAE condition prevents it from being used. As long as the iterator categories are different, the order of the sorters in the parameter pack does not matter.
 
-For example, the following sorter should call a pattern-defeating quicksort to sort a random-access iterable, a vergesort to sort a bidirectional iterable and a bubble sort to sort a forward iterable:
+For example, the following sorter should call a pattern-defeating quicksort to sort a random-access collection, a vergesort to sort a bidirectional collection and a bubble sort to sort a forward collection:
 
 ```cpp
 using general_purpose_sorter = hybrid_adapter<
@@ -50,7 +50,7 @@ using general_purpose_sorter = hybrid_adapter<
 
 This adapter uses `cppsort::iterator_category` to check the iterator category of the sorters to aggregate. Therefore, if you write a sorter and want it to be usable with `hybrid_adapter`, you will need your sorter to provide an `iterator_category` type alias corresponding to one of the standard iterator tags. If you write specific sorters that only work with some specific types, you might want to SFINAE out the overloads of `operator()` when they are not valid instead of triggering a hard error. Doing so will allow to use them with fallback sorters in `hybrid_adapter` to handle the cases where the type to sort cannot be handled by your sorter.
 
-The *resulting sorter* is stable if and only if every *adapted sorter* is stable. The iterator category of the *resulting sorter* is the most permissive iterator category among the the *adapted sorters*.
+The *resulting sorter* is stable if and only if every *adapted sorter* is stable. The iterator category of the *resulting sorter* is the most permissive iterator category among the *adapted sorters*.
 
 ### `indirect_adapter`
 
@@ -58,16 +58,16 @@ The *resulting sorter* is stable if and only if every *adapted sorter* is stable
 #include <cpp-sort/adapters/indirect_adapter.h>
 ```
 
-This adapter implements an indirect sort: a sorting algorithm that actually sorts the iterators rather than the values themselves, then uses the sorted iterators to move the actual values to their final position in the original collection. The actual algorithm used is a [mountain sort](https://github.com/Morwenn/mountain-sort), which goal is to sort a collection while performing a minimal number of *move operations* on the elements of the collection. This indirect adapter copies the iterators and sorts them with the given sorter before performing cycles in a way close to a [cycle sort](https://en.wikipedia.org/wiki/Cycle_sort) to actually move the elements. There are a few differences though: while the cycle sort always has a O(n²) complexity, the *resulting sorter* of `indirect_adapter` has the complexity of the *adapted sorter*. However, it stores n additional iterators as well as n additional booleans and performs up to (3/2)n move operations once the iterators have been sorted; these operations are not significant enough to change the complexity of the *adapted sorter*, but they do represent a rather big additional constant factor.
+This adapter implements an indirect sort: a sorting algorithm that actually sorts the iterators rather than the values themselves, then uses the sorted iterators to move the actual values to their final position in the original collection. The actual algorithm used is a [mountain sort](https://github.com/Morwenn/mountain-sort), whose goal is to sort a collection while performing a minimal number of *move operations* on the elements of the collection. This indirect adapter copies the iterators and sorts them with the given sorter before performing cycles in a way close to a [cycle sort](https://en.wikipedia.org/wiki/Cycle_sort) to actually move the elements. There are a few differences though: while the cycle sort always has a O(n²) complexity, the *resulting sorter* of `indirect_adapter` has the complexity of the *adapted sorter*. However, it stores n additional iterators as well as n additional booleans and performs up to (3/2)n move operations once the iterators have been sorted; these operations are not significant enough to change the complexity of the *adapted sorter*, but they do represent a rather big additional constant factor.
 
-Note that `indirect_adapter` provides a rather good exception guarantee: as long as the collection of iterators is being sorted, if an exception is thrown, the original collection will remain in its original state. However, it doesn't provide the *strong exception guarantee* since exceptions could still be thrown when the elements are moved to their sorted position.
+Note that `indirect_adapter` provides a rather good exception guarantee: as long as the collection of iterators is being sorted, if an exception is thrown, the collection to sort will remain in its original state. However, it doesn't provide the *strong exception guarantee* since exceptions could still be thrown when the elements are moved to their sorted position.
 
 ```cpp
 template<typename Sorter>
 class indirect_adapter;
 ```
 
-The *resulting sorter* has the stability of the *adapted sorter*. The *resulting sorter* only accepts random-access iterators, but the iterator category of the *adapted sorter* does not matter. Note that this algorithm performs even less move operations than [`low_moves_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters#low_moves_sorter), but at the cost of a big constant factor that may not always be worth it for small collections.
+The *resulting sorter* has the stability of the *adapted sorter*. The *resulting sorter* only accepts random-access iterators, but the iterator category of the *adapted sorter* does not matter. Note that this algorithm performs even fewer move operations than [`low_moves_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters#low_moves_sorter), but at the cost of a higher constant factor that may not always be worth it for small collections.
 
 ### `schwartz_adapter`
 
@@ -75,14 +75,14 @@ The *resulting sorter* has the stability of the *adapted sorter*. The *resulting
 #include <cpp-sort/adapters/schwartz_adapter.h>
 ```
 
-This adapter implements a [Schwartzian transform](https://en.wikipedia.org/wiki/Schwartzian_transform) that helps to reduce the runtime cost when projections are expensive. A regular sorting algorithm generaly computes projections on-the-fly during a comparison, that is, every time a sorting algorithm performs a comparison, it projects both operands before comparing the results, which is ok when the projection operation is cheap, but which might become a problem when the projection becomes more expensive. A sorter wrapped into `schwartz_adapter` will instead precompute the projection for every element in the collection to sort, then sort the original collection according to the projected values. Compared to a raw sorter, it requires O(n) additional space to store the projected elements.
+This adapter implements a [Schwartzian transform](https://en.wikipedia.org/wiki/Schwartzian_transform) that helps to reduce the runtime cost when projections are expensive. A regular sorting algorithm generally projects elements on-the-fly during a comparison, that is, every time a sorting algorithm performs a comparison, it projects both operands before comparing the results, which is ok when the projection operation is cheap, but which might become a problem when the projection is more expensive. A sorter wrapped into `schwartz_adapter` will instead precompute the projection for every element in the collection to sort, then sort the original collection according to the projected values. Compared to a raw sorter, it requires O(n) additional space to store the projected elements.
 
 ```cpp
 template<typename Sorter>
 struct schwartz_adapter;
 ```
 
-That said, the mechanism used to synchronize the collection of projected objects with the original collection during the sort might be a bit expensive when the projection is cheap. When in doubt, time things before drawing conclusions.
+The mechanism used to synchronize the collection of projected objects with the original collection during the sort might be too expensive when the projection is cheap. When in doubt, time things before drawing conclusions.
 
 ### `self_sort_adapter`
 
@@ -92,7 +92,7 @@ That said, the mechanism used to synchronize the collection of projected objects
 
 This adapter takes a sorter and, if the object to be sorted has a `sort` method, it is used to sort the object. Otherwise, the *adapted sorter* is used instead to sort the iterable.
 
-This sorter adapter allows to support out-of-the-box sorting for `std::list` and `std::forward_list` as well as other user-defined classes that implement a `sort` method.
+This sorter adapter allows to support out-of-the-box sorting for `std::list` and `std::forward_list` as well as other user-defined classes that implement a `sort` method with a compatible interface.
 
 ```cpp
 template<typename Sorter>
@@ -107,7 +107,7 @@ Since it is impossible to guarantee the stability of the `sort` method of a give
 #include <cpp-sort/adapters/small_array_adapter.h>
 ```
 
-This adapter is not a regular sorter adapter, but a *fixed-size sorter adapter*. It wraps a [fixed-size sorter](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters) and calls it whenever it is passed a fixed-size C array or an `std::array`.
+This adapter is not a regular sorter adapter, but a *fixed-size sorter adapter*. It wraps a [fixed-size sorter](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters) and calls it whenever it is passed a fixed-size C array or an `std::array` with an appropriate size.
 
 ```cpp
 template<
@@ -117,9 +117,9 @@ template<
 struct small_array_adapter;
 ```
 
-The `Indices` parameter may be either `void` or a specialization of the standard class template [`std::index_sequence`](http://en.cppreference.com/w/cpp/utility/integer_sequence). If it is `void`, `small_array_adapter` will try to call the underlying fixed-size sorter for C arrays or `std::array` instances of any size. If an `std::index_sequence` specialization is given instead, the adapter will try to call the underlying fixed-size sorter only if the size of the array to be sorted appears in the index sequence. If the template parameter `Indices` is omitted, this class will check whether the [`fixed_sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#fixed_sorter_traits) specialization for the given fixed-size sorter contains a type named `domain` and use it as indices; if such a type does not exist, `void` will be used as `Indices`.
+The `Indices` parameter may be either `void` or a specialization of the standard class template [`std::index_sequence`](http://en.cppreference.com/w/cpp/utility/integer_sequence). When it is `void`, `small_array_adapter` will try to call the underlying fixed-size sorter for C arrays or `std::array` instances of any size. If an `std::index_sequence` specialization is given instead, the adapter will try to call the underlying fixed-size sorter only if the size of the array to be sorted appears in the index sequence. If the template parameter `Indices` is omitted, this class will check whether the [`fixed_sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#fixed_sorter_traits) specialization for the given fixed-size sorter contains a type named `domain` and use it as indices; if such a type does not exist, `void` will be used as `Indices`.
 
-The `operator()` overloads are SFINAEd out if a collection not handled by the fixed-size sorter is not handled (*e.g.* wrong type or array too big). These soft errors allow `small_array_adapter` to play nice with `hybrid_adapter`. For example, if one wants to call `low_moves_sorter` when a sorter is given an array of size 0 to 8 and a `pdq_sorter` otherwise, they could easily create an appropriate sorter the following way:
+The `operator()` overloads are SFINAEd out if a collection not handled by the fixed-size sorter is passed (*e.g.* wrong type or array too big). These soft errors allow `small_array_adapter` to play nice with `hybrid_adapter`. For example, if one wants to call `low_moves_sorter` when a sorter is given an array of size 0 to 8 and `pdq_sorter` otherwise, they could easily create an appropriate sorter the following way:
 
 ```cpp
 using sorter = cppsort::hybrid_adapter<
@@ -137,7 +137,7 @@ using sorter = cppsort::hybrid_adapter<
 #include <cpp-sort/adapters/stable_adapter.h>
 ```
 
-This adapter takes a sorter and alters its behavior (if needed) to produce a stable sorter. It does so by associating every element of the collection to sort to its starting position and, whenever two elements compare equivalent, the algorithm will use the starting position to make sure that their relative starting position is preserved. Compared to a raw sorter, it requires O(n) additional space to store the starting positions.
+This adapter takes a sorter and alters its behavior (if needed) to produce a stable sorter. It does so by associating every element of the collection to sort to its starting position and, whenever two elements compare equivalent, the algorithm uses the starting position of the compared elements to make sure that their relative starting positions are preserved. Compared to a raw sorter, it requires O(n) additional space to store the starting positions.
 
 ```cpp
 template<typename Sorter>
@@ -146,11 +146,11 @@ struct stable_adapter;
 
 However, if the *adapted sorter* implements a stable sorting algorithm (if `sorter_traits<Sorter>::is_stable` is `std::true_type`), then the *resulting sorter* will be equivalent to the *adapted sorter*. The *resulting sorter* is always stable. The iterator category of the *resulting sorter* should be that that of the *adapted sorter*.
 
-One can provide a dedicated stable algorithm by explicitly specializing `stable_adapter` to bypass the automatic transformation and allow optimizations (this isn't clean per se, but currently the only solution), which be useful when a pair of stable and unstable algorithms are close. For example, while [`std_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#std_sorter) calls [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort), the explicit specialization `stable_adapter<std_sorter>` actually calls [`std::stable_sort`](http://en.cppreference.com/w/cpp/algorithm/stable_sort) instead. While `stable_adapter` is the "high-level" adapter whenever one wants a stable sorting algorithm, the header also provides `make_stable`, which directly exposes the raw mechanism used to transform an unstable sorter into a stable one without applying any of the short-circuits described above:
+One can provide a dedicated stable algorithm by explicitly specializing `stable_adapter` to bypass the automatic transformation and allow optimizations (this isn't clean *per se*, but currently the only solution), which can be useful when a pair of stable and unstable algorithms are closely related. For example, while [`std_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#std_sorter) calls [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort), the explicit specialization `stable_adapter<std_sorter>` actually calls [`std::stable_sort`](http://en.cppreference.com/w/cpp/algorithm/stable_sort) instead. While `stable_adapter` is the "high-level" adapter whenever one wants a stable sorting algorithm, the header also provides `make_stable`, which directly exposes the raw mechanism used to transform an unstable sorter into a stable one without applying any of the short-circuits described above:
 
 ```cpp
 template<typename Sorter>
 struct make_stable;
 ```
 
-Note that contrary to `stable_adapter`, `make_stable` isn't meant to be specialized by end users.
+Contrary to `stable_adapter`, `make_stable` isn't meant to be specialized by end users.
