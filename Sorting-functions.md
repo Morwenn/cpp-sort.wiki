@@ -6,19 +6,19 @@
 
 ```cpp
 template<typename Iterable>
-auto sort(Iterable& iterable)
+auto sort(Iterable&& iterable)
     -> void;
 
 template<typename Iterable, typename Compare>
-auto sort(Iterable& iterable, Compare compare)
+auto sort(Iterable&& iterable, Compare compare)
     -> void;
 
 template<typename Iterable, typename Projection>
-auto sort(Iterable& iterable, Projection projection)
+auto sort(Iterable&& iterable, Projection projection)
     -> void;
 
 template<typename Iterable, typename Compare, typename Projection>
-auto sort(Iterable& iterable, Compare compare, Projection projection)
+auto sort(Iterable&& iterable, Compare compare, Projection projection)
     -> void;
 
 template<typename Iterator>
@@ -38,26 +38,26 @@ auto sort(Iterator first, Iterator last, Compare compare, Projection projection)
     -> void;
 ```
 
-These overloads take an `Iterable` or a pair of `Iterator` and sort the corresponding collection in-place in ascending order using [`cppsort::default_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#default_sorter) to perform the sort. If provided, the comparison function `compare` and the projection function `projection` are used instead of the default [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects).
+These overloads take either an `Iterable` or a pair of `Iterator`, and sort the corresponding collection in-place in ascending order using [`cppsort::default_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#default_sorter) to perform the sort. If provided, the comparison function `compare` and the projection function `projection` are used instead of the default [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects).
 
 ### Overload calling a user-provided sorter
 
 ```cpp 
 template<typename Sorter, typename Iterable>
-auto sort(const Sorter& sorter, Iterable& iterable)
+auto sort(const Sorter& sorter, Iterable&& iterable)
     -> decltype(auto);
 
 template<typename Sorter, typename Iterable, typename Compare>
-auto sort(const Sorter& sorter, Iterable& iterable, Compare compare)
+auto sort(const Sorter& sorter, Iterable&& iterable, Compare compare)
     -> decltype(auto);
 
 template<typename Sorter, typename Iterable, typename Projection>
-auto sort(const Sorter& sorter, Iterable& iterable, Projection projection)
+auto sort(const Sorter& sorter, Iterable&& iterable, Projection projection)
     -> decltype(auto);
 
 template<typename Sorter, typename Iterable,
          typename Compare, typename Projection>
-auto sort(const Sorter& sorter, Iterable& iterable,
+auto sort(const Sorter& sorter, Iterable&& iterable,
           Compare compare, Projection projection)
     -> decltype(auto);
 
@@ -80,9 +80,9 @@ auto sort(const Sorter& sorter, Iterator first, Iterator last,
     -> decltype(auto);
 ```
 
-These overloads take an `Iterable` or a pair of `Iterator` and sort the corresponding collection in-place in ascending order using the given sorter. If provided, the comparison function `compare` and the projection function `projection` are used instead of the default [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects). The returned value corresponds to the value returned by the sorter when given the other parameters.
+These overloads take either an `Iterable` or a pair of `Iterator`, and sort the corresponding collection in-place in ascending order using the given sorter. If provided, the comparison function `compare` and the projection function `projection` are used instead of the default [`std::less<>`](http://en.cppreference.com/w/cpp/utility/functional/less_void) and [`utility::identity`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects). The returned value corresponds to the value returned by the sorter's `operator()` when it is given the other parameters.
 
-Note that there is some heavy SFINAE wizardry happening to ensure that none of the `sort` overloads are ambiguous. This magic has been stripped from the documentation for clarity but may contribute to unreadable error messages. However, there is still some ambiguity left: the overload resolution might fail if `sort` is given an object that satisfies both the `Compare` and `Projection` concepts.
+Note that there is some heavy SFINAE wizardry happening to ensure that none of the `sort` overloads are ambiguous. This magic has been stripped from the documentation for clarity but may contribute to highly unreadable error messages. However, there is still some ambiguity left: the overload resolution might fail if `sort` is given an object that satisfies both the `Compare` and `Projection` concepts.
 
 ## `cppsort::stable_sort`
 
@@ -92,19 +92,19 @@ The overload set for `cppsort::stable_sort` matches that of `cppsort::sort`, so 
 
 ```cpp
 template<typename Iterable>
-auto stable_sort(Iterable& iterable)
+auto stable_sort(Iterable&& iterable)
     -> void;
 
 template<typename Iterable, typename Compare>
-auto stable_sort(Iterable& iterable, Compare compare)
+auto stable_sort(Iterable&& iterable, Compare compare)
     -> void;
 
 template<typename Iterable, typename Projection>
-auto stable_sort(Iterable& iterable, Projection projection)
+auto stable_sort(Iterable&& iterable, Projection projection)
     -> void;
 
 template<typename Iterable, typename Compare, typename Projection>
-auto stable_sort(Iterable& iterable, Compare compare, Projection projection)
+auto stable_sort(Iterable&& iterable, Compare compare, Projection projection)
     -> void;
 
 template<typename Iterator>
@@ -128,20 +128,20 @@ auto stable_sort(Iterator first, Iterator last, Compare compare, Projection proj
 
 ```cpp 
 template<typename Sorter, typename Iterable>
-auto stable_sort(const Sorter& sorter, Iterable& iterable)
+auto stable_sort(const Sorter& sorter, Iterable&& iterable)
     -> decltype(auto);
 
 template<typename Sorter, typename Iterable, typename Compare>
-auto stable_sort(const Sorter& sorter, Iterable& iterable, Compare compare)
+auto stable_sort(const Sorter& sorter, Iterable&& iterable, Compare compare)
     -> decltype(auto);
 
 template<typename Sorter, typename Iterable, typename Projection>
-auto stable_sort(const Sorter& sorter, Iterable& iterable, Projection projection)
+auto stable_sort(const Sorter& sorter, Iterable&& iterable, Projection projection)
     -> decltype(auto);
 
 template<typename Sorter, typename Iterable,
          typename Compare, typename Projection>
-auto stable_sort(const Sorter& sorter, Iterable& iterable,
+auto stable_sort(const Sorter& sorter, Iterable&& iterable,
                  Compare compare, Projection projection)
     -> decltype(auto);
 
