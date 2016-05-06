@@ -369,10 +369,10 @@ struct bubble_sorter_impl
             StrictWeakOrdering, ForwardIterable
         >>
     >
-    auto operator()(ForwardIterable& iterable, StrictWeakOrdering compare={}) const
+    auto operator()(ForwardIterable&& iterable, StrictWeakOrdering compare={}) const
         -> void
     {
-        bubble_sort(std::begin(iterable),
+        bubble_sort(cppsort::utility::begin(iterable),
                     cppsort::utility::size(iterable),
                     compare);
     }
@@ -383,7 +383,7 @@ struct bubble_sorter_impl
 };
 ```
 
-Note that `sorter_facade` will make sure to call the new `operator()` overload for ranges instead of dispatching the call to the overload that takes a pair of iterators when given a full collection, so everything should work smoothly enough.
+We used forwarding references and [`utility::begin`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#begin-and-end) to ensure that the range overload will work with lvalue ranges, but also with temporary span-like classes (*e.g. `gsl::span`). Note that `sorter_facade` will make sure to call the new `operator()` overload for ranges instead of dispatching the call to the overload that takes a pair of iterators when given a full collection, so everything should work smoothly enough.
 
 ## Instantiating the sorter
 
