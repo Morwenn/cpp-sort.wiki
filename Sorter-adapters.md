@@ -10,13 +10,30 @@ In this documentation, we will call *adapted sorters* the sorters passed to the 
 
 The following sorter adapters and fixed-size sorter adapters are available in the library:
 
+### `container_aware_adapter`
+
+```cpp
+#include <cpp-sort/adapters/container_aware_adapter.h>
+```
+
+Sorters in **cpp-sort** are typically container-agnostic: they only care about iterators, which is a strength since it means that they can work with any container satisfying a few simple iterator requirements. However, abstracting away containers also means that the sorting algorithms can't take some interesting container structure into account. For example, a selection sort is generally unstable because it swaps non-adjacent elements, but it can be made stable by rotating the element in its final place instead; rotating is a O(n) operation given a mere iterator abstraction, but we know that it is possible to rotate an element into its final in O(1) time with lists, and it's somewhat of a shame to throw away that ability.
+
+`container_aware_adapter` is a tool that allows to make the wrapped sorter container-aware and to use dedicated algorithms when sorting known containers. For example, when give an `std::list`, `container_aware_adapter<selection_sorter>` will use a dedicated algorithm that stably sorts the list with O(1) rotate operations.
+
+```cpp
+template<typename Sorter>
+struct container_aware_adapter;
+```
+
+Some sorters in the library already have dedicated algorithms for `std::list` and `std::forward_list`. Wrapping those sorters with `container_aware_adapter` will make the `operator()` call the dedicated algorithms instead of the default ones. The dedicated algorithms are only called when the *resulting sorter* is called with a full collection since iterators don't hold enough information. When called with a pair of iterators, the *resulting sorter* uses the raw *adapted sorter*.
+
 ### `counting_adapter`
 
 ```cpp
 #include <cpp-sort/adapters/counting_adapter.h>
 ```
 
-Unlike regular sorters, `counting_adapter::operator()` does not return `void` but the number of comparisons that have been needed to sort the iterable. It will adapt the comparison function so that it can count the number of comparisons made by any other sorter with a reasonable implementation. The actual number of comparisons needed to sort an iterable can be used as a heuristic in hybrid sorts and may constitute interesting information nevertheless.
+Unlike usual sorters, `counting_adapter::operator()` does not return `void` but the number of comparisons that have been needed to sort the iterable. It will adapt the comparison function so that it can count the number of comparisons made by any other sorter with a reasonable implementation. The actual number of comparisons needed to sort an iterable can be used as a heuristic in hybrid sorts and may constitute interesting information nevertheless.
 
 The actual counter type can be configured with the template parameter `CountType`, which defaults to `std::size_t` if not specified. While this doesn't matter most of the times, this parameter may be changed to `std::atomic<std::size_t>` to count the number of comparisons performed by parallel sorting algorithms (or to a reducer, which would probably be a better idea).
 
