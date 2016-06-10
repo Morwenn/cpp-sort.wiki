@@ -3,7 +3,7 @@ Sometimes, iterators are not enough and you want to use the full abilities of co
 Let's get straight to example and enhance `selection_sort` for a custom list class to take advantage of the O(1) insertion. Here is the list implementation:
 
 ```cpp
-namespace coollib
+namespace example
 {
     template<typename T, typename Allocator>
     class list
@@ -16,7 +16,7 @@ namespace coollib
 Second, we need a dedicated selection sort to stably sort our new list class, with full comparison support (no projection support because it would be bothersome without a projection-enhanced standard library):
 
 ```cpp
-namespace coollib
+namespace example
 {
     template<typename T, typename Allocator, typename Compare=std::less<>>
     auto list_selection_sort(std::list<T, Allocator>& collection, Compare compare={})
@@ -43,7 +43,7 @@ namespace coollib
 As is, `container_aware_adapter` doesn't know about the sorting algorithm and can't use it. In order to find dedicated algorithm, it performs an ADL lookup to find a suitable `sort` function in the container's namespace. The `sort` function shall take the "overloaded" sorter as a first parameter, the container to sort as a second parameter, and comparison and projection functions may follow. Many overload generation rules from [`sorter_facade`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-facade) are also implemented in `container_aware_adapter` to ensure that it will try to call the dedicated algorithm whenever it can. Here is the whole thing:
 
 ```cpp
-namespace coollib
+namespace example
 {
     template<typename T, typename Allocator>
     class list
