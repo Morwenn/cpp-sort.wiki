@@ -116,6 +116,13 @@ Implements an [insertion sort](https://en.wikipedia.org/wiki/Insertion_sort).
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n           | n²          | n²          | 1           | Yes         | Forward       |
 
+This sorter also has the following dedicated algorithms when used together with [`container_aware_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#container_aware_adapter):
+
+| Container           | Best        | Average     | Worst       | Memory      | Stable      |
+| ------------------- | ----------- | ----------- | ----------- | ----------- | ----------- |
+| `std::list`         | n           | n²          | n²          | 1           | Yes         |
+| `std::forward_list` | n           | n²          | n²          | 1           | Yes         |
+
 ### `merge_insertion_sorter`
 
 ```cpp
@@ -139,9 +146,16 @@ Implements a [merge sort](https://en.wikipedia.org/wiki/Merge_sort).
 | Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n log n     | n log n     | n log n     | n           | Yes         | Forward       |
-| n log n     | n log n     | n log² n    | 1           | Yes         | Forward       |
+| n log n     | n log n     | n log² n    | log n       | Yes         | Forward       |
 
 **Note:** when additional memory is available, `merge_sorter` runs in O(n log n), however if there is no additional memory available, it uses a O(n log² n) algorithm instead. The merging algorithm is memory adaptative, so even if it can only allocate a bit of memory instead of all the memory it needs, it will still take advantage of this additional memory.
+
+This sorter also has the following dedicated algorithms when used together with [`container_aware_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#container_aware_adapter):
+
+| Container           | Best        | Average     | Worst       | Memory      | Stable      |
+| ------------------- | ----------- | ----------- | ----------- | ----------- | ----------- |
+| `std::list`         | n log n     | n log n     | n log n     | log n       | Yes         |
+| `std::forward_list` | n log n     | n log n     | n log n     | log n       | Yes         |
 
 ### `pdq_sorter`
 
@@ -193,6 +207,13 @@ Implements a [selection sort](https://en.wikipedia.org/wiki/Selection_sort).
 | Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n²          | n²          | n²          | 1           | No          | Forward       |
+
+This sorter also has the following dedicated algorithms when used together with [`container_aware_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#container_aware_adapter):
+
+| Container           | Best        | Average     | Worst       | Memory      | Stable      |
+| ------------------- | ----------- | ----------- | ----------- | ----------- | ----------- |
+| `std::list`         | n²          | n²          | n²          | 1           | Yes         |
+| `std::forward_list` | n²          | n²          | n²          | 1           | Yes         |
 
 ### `smooth_sorter`
 
