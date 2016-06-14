@@ -109,7 +109,7 @@ The mechanism used to synchronize the collection of projected objects with the o
 #include <cpp-sort/adapters/self_sort_adapter.h>
 ```
 
-This adapter takes a sorter and, if the object to be sorted has a `sort` method, it is used to sort the object. Otherwise, the *adapted sorter* is used instead to sort the iterable.
+This adapter takes a sorter and, if the collection to sort has a suitable `sort` method, it is used to sort the collection. Otherwise, if the collection to sort has a suitable `stable_sort` method, it is used to sort the collection. Otherwise, the *adapted sorter* is used instead to sort the collection. If `self_sort_adapter` is wrapped into [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#stable_adapter), if the collection to sort has a suitable `stable_sort` method, it is used to sort the collection. Otherwise, the *adapted sorter* wrapped into `stable_adapter` is used instead to sort the collection.
 
 This sorter adapter allows to support out-of-the-box sorting for `std::list` and `std::forward_list` as well as other user-defined classes that implement a `sort` method with a compatible interface.
 
@@ -165,7 +165,13 @@ struct stable_adapter;
 
 However, if the *adapted sorter* implements a stable sorting algorithm (if `sorter_traits<Sorter>::is_stable` is `std::true_type`), then the *resulting sorter* will be equivalent to the *adapted sorter*. The *resulting sorter* is always stable. The iterator category of the *resulting sorter* should be that that of the *adapted sorter*.
 
-One can provide a dedicated stable algorithm by explicitly specializing `stable_adapter` to bypass the automatic transformation and allow optimizations (this isn't clean *per se*, but currently the only solution), which can be useful when a pair of stable and unstable algorithms are closely related. For example, while [`std_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#std_sorter) calls [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort), the explicit specialization `stable_adapter<std_sorter>` actually calls [`std::stable_sort`](http://en.cppreference.com/w/cpp/algorithm/stable_sort) instead. While `stable_adapter` is the "high-level" adapter whenever one wants a stable sorting algorithm, the header also provides `make_stable`, which directly exposes the raw mechanism used to transform an unstable sorter into a stable one without applying any of the short-circuits described above:
+One can provide a dedicated stable algorithm by explicitly specializing `stable_adapter` to bypass the automatic transformation and allow optimizations (this isn't clean *per se*, but currently the only solution), which can be useful when a pair of stable and unstable sorting algorithms are closely related. For example, while [`std_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#std_sorter) calls [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort), the explicit specialization `stable_adapter<std_sorter>` actually calls [`std::stable_sort`](http://en.cppreference.com/w/cpp/algorithm/stable_sort) instead. In **cpp-sort** along, `stable_adapter` has specializations for the following sorters and adapters:
+
+* [`default_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#default_sorter)
+* [`std_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#std_sorter)
+* [`self_sort_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#self_sort_adapter)
+
+While `stable_adapter` is the "high-level" adapter whenever one wants a stable sorting algorithm, the header also provides `make_stable`, which directly exposes the raw mechanism used to transform an unstable sorter into a stable one without applying any of the short-circuits described above:
 
 ```cpp
 template<typename Sorter>
