@@ -4,7 +4,7 @@ Sorter adapters are the main reason for using sorter function objects instead of
 #include <cpp-sort/adapters.h>
 ```
 
-In this documentation, we will call *adapted sorters* the sorters passed to the adapters and *resulting sorter* the sorter class that results from the adaption of a sorter by an adapter.
+In this documentation, we will call *adapted sorters* the sorters passed to the adapters and *resulting sorter* the sorter class that results from the adaption of a sorter by an adapter. If not specified, the stability and the iterator category of the *resulting sorter* is that of the *adapted sorter* provided there is a single *adapted sorter*.
 
 ## Available sorter adapters
 
@@ -45,7 +45,7 @@ template<
 struct counting_adapter;
 ```
 
-The iterator category and the stability of the *resulting sorter* are those of the *adapted sorter*. Note that this adapter only works with sorters that satisfy the `ComparisonSorter` concept since it needs to adapt a comparison function.
+Note that this adapter only works with sorters that satisfy the `ComparisonSorter` concept since it needs to adapt a comparison function.
 
 ### `hybrid_adapter`
 
@@ -67,7 +67,7 @@ using general_purpose_sorter = hybrid_adapter<
 
 This adapter uses `cppsort::iterator_category` to check the iterator category of the sorters to aggregate. Therefore, if you write a sorter and want it to be usable with `hybrid_adapter`, you will need your sorter to provide an `iterator_category` type alias corresponding to one of the standard iterator tags. If you write specific sorters that only work with some specific types, you might want to SFINAE out the overloads of `operator()` when they are not valid instead of triggering a hard error. Doing so will allow to use them with fallback sorters in `hybrid_adapter` to handle the cases where the type to sort cannot be handled by your sorter.
 
-The *resulting sorter* is stable if and only if every *adapted sorter* is stable. The iterator category of the *resulting sorter* is the most permissive iterator category among the *adapted sorters*.
+The *resulting sorter*'s `is_always_stable` is `std::true_type` if and only if every *adapted sorter*'s `is_always_stable` is `std::true_type`. `is_stable` is specialized so that it will return the stability of the called *adapted sorter* with the given parameters. The iterator category of the *resulting sorter* is the most permissive iterator category among the *adapted sorters*.
 
 ### `indirect_adapter`
 
