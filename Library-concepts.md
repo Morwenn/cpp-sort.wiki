@@ -41,10 +41,16 @@
 
 * *Sorter adapter*: [[sorter adapters]] are class templates that take one or several sorters and produce a new sorter from the parameters. What a sorter adapter can do is not constrained. For example, **cpp-sort** contains adapters to count the number of comparisons performed by a sorting algorithms or to aggregate several sorters together. The best way to learn more about them is still to read the dedicated section in the documentation. 
 
-* *Stability*: a sorting algorithm is *stable* if it preserves the relative order of equivalent elements. While it does not matter when the equivalence relationship is also an equality relationship, it may have its importance in other situations. It is possible to query the stability of a sorter thanks to the [`is_stable`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_stable) sorter trait.
+* *Stability*: a sorting algorithm is *stable* if it preserves the relative order of equivalent elements. While it does not matter when the equivalence relationship is also an equality relationship, it may have its importance in other situations. It is possible to query whether a sorter is guaranteed to always use a stable sorting algorithm with the [`is_always_stable`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_always_stable) sorter trait.
 
         using stability = cppsort::is_stable<cppsort::tim_sorter>;
 
-    The library also provides the adapter [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/sorting-function) to obtain a stable sorter corresponding to the passed sorter. If the passed adapter is unstable, then the utility adapter `make_stable` might be used to transform it into a stable sorter, providing the underlying algorithm handles proxy iterators.
+    It is possible have have more fine-grained information about the stability of a sorter with the [`is_stable`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_stable) type trait, which tells whether a sorter is stable when called with a specific set of parameters.
+
+        using sorter = cppsort::self_sort_adapter<cppsort::verge_sorter>;
+        using stability1 = cppsort::is_stable<sorter(std::list<int>&)>; // stable
+        using stability2 = cppsort::is_stable<sorter(std::vector<int>&)>; // unstable
+
+    The library also provides the adapter [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/sorting-function) to obtain a stable sorter corresponding to the passed sorter. When calling the adapted sorter yields an unstable sorting algorithm, the utility adapter `make_stable` is used to transform it into a stable sorting algorithm, providing the underlying algorithm handles proxy iterators.
 
 * *Type-specific sorter*: some non-comparison sorters such as the [`spread_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#spread_sorter) implement specific sorting algorithms which only work with some specific types (for example integers or strings).
