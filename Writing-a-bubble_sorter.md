@@ -91,11 +91,11 @@ struct bubble_sorter_impl
 
     // Sorter traits
     using iterator_category = std::bidirectional_iterator_tag;
-    using is_stable = std::true_type;
+    using is_always_stable = std::true_type;
 };
 ```
 
-Documenting the stability of a sorter through `is_stable` is required if we want it to work with [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#stable_adapter); this adapter transforms a sorter to make a stable sorter, but explicitly specifying that our `bubble_sorter` is stable will allow `stable_adapter` to skip the transformation and use the sorter as is. Even though it doesn't always matter, accessing these properties should be done via the class [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits); some sorters don't embed these properties and specialize `sorter_traits` instead to provide them.
+Documenting the stability of a sorter through `is_always_stable` is required if we want it to work with [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#stable_adapter); this adapter transforms a sorter to make a stable sorter, but explicitly specifying that our `bubble_sorter` is stable will allow `stable_adapter` to skip the transformation and use the sorter as is. Even though it doesn't always matter, accessing these properties should be done via the class [`sorter_traits`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits); some sorters don't embed these properties and specialize `sorter_traits` instead to provide them.
 
 ## Handling custom comparison functions
 
@@ -142,7 +142,7 @@ struct bubble_sorter_impl
 
     // Sorter traits
     using iterator_category = std::bidirectional_iterator_tag;
-    using is_stable = std::true_type;
+    using is_always_stable = std::true_type;
 };
 ```
 
@@ -241,7 +241,7 @@ struct bubble_sorter_impl
 
     // Sorter traits
     using iterator_category = std::forward_iterator_tag;
-    using is_stable = std::true_type;
+    using is_always_stable = std::true_type;
 };
 ```
 
@@ -271,7 +271,7 @@ struct bubble_sorter_impl
 
     // Sorter traits
     using iterator_category = std::forward_iterator_tag;
-    using is_stable = std::true_type;
+    using is_always_stable = std::true_type;
 };
 ```
 
@@ -379,7 +379,7 @@ struct bubble_sorter_impl
 
     // Sorter traits
     using iterator_category = std::forward_iterator_tag;
-    using is_stable = std::true_type;
+    using is_always_stable = std::true_type;
 };
 ```
 
