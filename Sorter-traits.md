@@ -142,6 +142,29 @@ This type trait is always either [`std::true_type`](http://en.cppreference.com/w
 
 When a sorter adapter is used, the *resulting sorter* is stable if and only if its stability can be guaranteed and unstable otherwise, even when the *adapted sorter* may be stable (for example, [`self_sort_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#self_sort_adapter)'s `is_always_stable` is aliased to `std::false_type` since it is impossible to guarantee the stability of every `sort` method).
 
+### `is_stable`
+
+```cpp
+template<typename>
+struct is_stable;
+
+template<typename Sorter, typename Args>
+struct is_stable<Sorter(Args...)>:
+    sorter_traits<Sorter>::is_always_stable
+{};
+```
+
+This trait is a more flexible version of `is_always_stable`: it tells whether a given sorter will use a stable sorting algorithm when called with a specific set of parameters. I can be used as follows:
+
+```cpp
+using sorter = self_sort_adapter<verge_sorter>;
+static_assert(is_stable<sorter(std::list<int>&)>, "");
+```
+
+[`self_sort_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#self_sort_adapter) is a sorter adapter that checks whether a container can sort itself and, if so, uses the container's sorting method instead of the adapted sorter. As a matter of fact, `std::list::sort` implements a stable sorting algorithm (and there is a tweak in **cpp-sort** to take that information into account), so `is_stable<sorter(std::list<int>&)>` will inherit from `std::true_type`. However, `is_stable<sorter(std::vector<int>&)>` or `is_stable<sorter(std::list<int>::iterator, std::list<int>::iterator)>` will inherit from `std::false_type` instead.
+
+The default version of `is_stable` will use `sorter_traits<Sorter>::is_always_stable` to determine the stability of a sorter, but most sorter adapters have dedicated specializations. These specializations allow [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#stable_adapter) to use `make_stable` by using the adapted sorter directly when it knows that calling it with specific parameters already yields a stable sort.
+
 ### `rebind_iterator_category`
 
 ```cpp
