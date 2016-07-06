@@ -163,9 +163,9 @@ template<typename Sorter>
 struct stable_adapter;
 ```
 
-However, if the *adapted sorter* implements a stable sorting algorithm (if `sorter_traits<Sorter>::is_stable` is `std::true_type`), then the *resulting sorter* will be equivalent to the *adapted sorter*. The *resulting sorter* is always stable. The iterator category of the *resulting sorter* should be that that of the *adapted sorter*.
+However, if the *adapted sorter* already implements a stable sorting algorithm when called with a specific set of parameters (if [`is_stable`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-traits#is_stable) is `std::true_type` for the parameters), then the *resulting sorter* will call the *adapted sorter* directly. The *resulting sorter* is always stable.
 
-One can provide a dedicated stable algorithm by explicitly specializing `stable_adapter` to bypass the automatic transformation and allow optimizations (this isn't clean *per se*, but currently the only solution), which can be useful when a pair of stable and unstable sorting algorithms are closely related. For example, while [`std_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#std_sorter) calls [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort), the explicit specialization `stable_adapter<std_sorter>` actually calls [`std::stable_sort`](http://en.cppreference.com/w/cpp/algorithm/stable_sort) instead. In **cpp-sort** along, `stable_adapter` has specializations for the following sorters and adapters:
+One can provide a dedicated stable algorithm by explicitly specializing `stable_adapter` to bypass the automatic transformation and allow optimizations (this isn't clean *per se*, but...), which can be useful when a pair of stable and unstable sorting algorithms are closely related. For example, while [`std_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#std_sorter) calls [`std::sort`](http://en.cppreference.com/w/cpp/algorithm/sort), the explicit specialization `stable_adapter<std_sorter>` actually calls [`std::stable_sort`](http://en.cppreference.com/w/cpp/algorithm/stable_sort) instead. In **cpp-sort**, `stable_adapter` has specializations for the following sorters and adapters:
 
 * [`default_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#default_sorter)
 * [`std_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#std_sorter)
