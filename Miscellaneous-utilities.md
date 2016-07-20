@@ -10,6 +10,8 @@ The following utilities are available in the directory `cpp-sort/utility` and li
 
 Since the documentation is already available online, it won't be repeated here. Note that this header also provides the types `void_t` and `nonesuch` which are used to implement the detection toolkit.
 
+*Warning: `utility::void_t` does not exist anymore in the C++17 branch; use `std::void_t` instead.*
+
 ### `any` and `all`
 
 ```cpp
@@ -188,6 +190,8 @@ auto iter_swap(Iterator lhs, Iterator rhs)
 ```
 
 This header contains reimplementations of the C++17 (and Library Fundamentals TS V2) logical type traits [`std::conjunction`](http://en.cppreference.com/w/cpp/types/conjunction), [`std::disjunction`](http://en.cppreference.com/w/cpp/types/disjunction) and [`std::negation`](http://en.cppreference.com/w/cpp/types/negation) as proposed by [P0013R1](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/p0013r1.html). The linked documentation already is pretty good, so it won't be repeated here.
+
+*Warning: this header does not exist anymore in the C++17 branch; use the corresponding standard traits instead.*
 
 ### `make_integer_range`
 
