@@ -28,6 +28,8 @@ template<typename... Bools>
 constexpr bool all(bool head, Bools... tail);
 ```
 
+*Warning: this header does not exist anymore in the C++17 branch; use fold expressions instead.*
+
 ### `as_function`
 
 ```cpp
