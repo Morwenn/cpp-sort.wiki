@@ -50,7 +50,7 @@ The comparators `partial_less` and `partial_order` are [customization points][cu
 
 When it doesn't handle a type natively and ADL doesn't find any suitable `partial_less` function in a class namespace, `cppsort::partial_less` falls back to `cppsort::weak_less` since a weak order is also a partial order (it applies to the whole `partial_*` family of customization points).
 
-### Natural order comparators
+### Natural order comparator
 
 ```cpp
 #include <cpp-sort/comparators/natural_less.h>
