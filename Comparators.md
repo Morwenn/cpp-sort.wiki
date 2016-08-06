@@ -56,7 +56,7 @@ When it doesn't handle a type natively and ADL doesn't find any suitable `partia
 #include <cpp-sort/comparators/natural_less.h>
 ```
 
-The comparator `natural_less` is a [customization point][custom-point] implementing that can be used to perform a [natural sort][natural-sort]. The function handles any sequence of `char` out of the box using [`std::isdigit`][is-digit] to identify digits (which includes `std::string`, `std::vector<char>` and `char[]`). Other character type and locales are currently not handled and it's unlikely that the library will evolve more than switching to `<locale>`'s `std::isdigit` instead of `<cctype>`'s one.
+The comparator `natural_less` is a [customization point][custom-point] implementing that can be used to perform a [natural sort][natural-sort]. The function handles any forward iterable sequence of `char` out of the box using [`std::isdigit`][is-digit] to identify digits (which includes `std::string`, `std::vector<char>` and `char[]`). Other character type and locales are currently not handled and it's unlikely that the library will evolve more than switching to `<locale>`'s `std::isdigit` instead of `<cctype>`'s one.
 
 
   [cppcon2015-compare]: https://github.com/CppCon/CppCon2015/tree/master/Presentations/Comparison%20is%20not%20simple%2C%20but%20it%20can%20be%20simpler%20-%20Lawrence%20Crowl%20-%20CppCon%202015
