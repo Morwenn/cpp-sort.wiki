@@ -81,7 +81,7 @@ bool case_insensitive_less(const T& lhs, const T& rhs, const std::locale& loc);
 sort(sequence, case_insensitive_less);
 
 // Use classic C locale
-sort(sequence, case_insensitive_less(std::locale::classic());
+sort(sequence, case_insensitive_less(std::locale::classic()));
 ```
 
 The two-parameter version of the customization points calls the three-parameter one with `std::locale::global()` as the third argument, so customizing only the three-parameter version will also extend the customization to the two-parameter one.
