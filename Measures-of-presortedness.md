@@ -113,6 +113,26 @@ Computes the *Oscillation* measure described by Levcopoulos and Petersson in *Ad
 | ----------- | ----------- | ------------- |
 | n²          | 1           | Forward       |
 
+### *Par*
+
+```cpp
+#include <cpp-sort/probes/par.h>
+```
+
+Computes the *Par* measure described by Estivill-Castro and Wood in *A New Measure of Presortedness* as follows:
+
+> *Par(X)* = min { *p* | *X* is *p*-sorted }
+
+The following definition is also given to determine whether a sequence is *p*-sorted:
+
+> *X* is *p*-sorted iff for all *i*, *j* ∈ {1, 2, ..., *n*}, *i* - *j* > *p* implies *Xj* ≤ *Xi*. 
+
+Its worst case returns  (*n* - 1) when the last element of *X* is smaller than the first one.
+
+| Complexity  | Memory      | Iterators     |
+| ----------- | ----------- | ------------- |
+| n³          | 1           | Random-access |
+
 ### *Rem*
 
 ```cpp
