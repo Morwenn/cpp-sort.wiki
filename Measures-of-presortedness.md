@@ -131,7 +131,7 @@ Its worst case returns  (*n* - 1) when the last element of *X* is smaller than t
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
-| n³          | 1           | Random-access |
+| n² log n    | 1           | Random-access |
 
 ### *Rem*
 
