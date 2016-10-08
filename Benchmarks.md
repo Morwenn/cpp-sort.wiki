@@ -67,3 +67,12 @@ As expected, `default_sorter` actually calls `std::forward_list::sort`, which is
 ![](http://i.imgur.com/CKg7Ip5.png)
 
 There is almost no difference compared to the previous graph except the overall time. Just like with bidirectional iterators, I would expect `std::forward_list::sort` to perform gradually better when the objects to sort are more expensive to move around. The good performances of `merge_sorter` in all the benchmarks are due to the fact that it can allocate memory to perform the merges; it adapts to the memory it is given, but it degrades to a O(n log² n) algorithm when no additional memory is available.
+
+## Measures of presortedness
+
+![](https://i.imgur.com/yNOGtRg.png)
+
+This graph shows the running time of the different [measures of presortedness](https://github.com/Morwenn/cpp-sort/wiki/Measures-of-presortedness) when run on sequences of random integers of various sizes. While *Par(X)* seems to beat every other measure, be careful: it is highly adaptative, but its complexity is O(n² log n), which means that it can be as slow as *Dis(X)* or *Osc(X)* for some inputs, if not even slower.
+
+
+
