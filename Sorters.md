@@ -114,7 +114,7 @@ Implements an [insertion sort](https://en.wikipedia.org/wiki/Insertion_sort).
 
 | Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n           | n²          | n²          | 1           | Yes         | Forward       |
+| n           | n²          | n²          | 1           | Yes         | Bidirectional |
 
 This sorter also has the following dedicated algorithms when used together with [`container_aware_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#container_aware_adapter):
 
@@ -122,6 +122,8 @@ This sorter also has the following dedicated algorithms when used together with 
 | ------------------- | ----------- | ----------- | ----------- | ----------- | ----------- |
 | `std::list`         | n           | n²          | n²          | 1           | Yes         |
 | `std::forward_list` | n           | n²          | n²          | 1           | Yes         |
+
+Note of the dedicated algorithms invalidates iterators.
 
 ### `merge_insertion_sorter`
 
@@ -156,6 +158,8 @@ This sorter also has the following dedicated algorithms when used together with 
 | ------------------- | ----------- | ----------- | ----------- | ----------- | ----------- |
 | `std::list`         | n log n     | n log n     | n log n     | log n       | Yes         |
 | `std::forward_list` | n log n     | n log n     | n log n     | log n       | Yes         |
+
+Note of the dedicated algorithms invalidates iterators.
 
 ### `pdq_sorter`
 
@@ -214,6 +218,8 @@ This sorter also has the following dedicated algorithms when used together with 
 | ------------------- | ----------- | ----------- | ----------- | ----------- | ----------- |
 | `std::list`         | n²          | n²          | n²          | 1           | Yes         |
 | `std::forward_list` | n²          | n²          | n²          | 1           | Yes         |
+
+Note of the dedicated algorithms invalidates iterators.
 
 ### `smooth_sorter`
 
