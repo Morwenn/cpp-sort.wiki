@@ -30,6 +30,24 @@ constexpr bool all(bool head, Bools... tail);
 
 *Warning: this header does not exist anymore in the C++17 branch; use fold expressions instead.*
 
+### `as_comparison` and `as_projection`
+
+```cpp
+#include <cpp-sort/utility/functional.h>
+```
+
+When given a function that satisfies both the comparison and projection concepts, every sorter in **cpp-sort** considers that it is a comparison function (unless it is a projection-only sorter, in which case the function is considered to be a projection). To make such ambiguous functions usable as projections, the utility function `as_projection` is provided, which wraps a function and exposes only its unary overload. A similar `as_comparison` function is also provided in case one needs to explicitly expose the binary overload of a function.
+
+```cpp
+template<typename Function>
+auto as_projection(Function&& func)
+    -> /* implementation-defined */;
+
+template<typename Function>
+auto as_comparison(Function&& func)
+    -> /* implementation-defined */;
+```
+
 ### `as_function`
 
 ```cpp
