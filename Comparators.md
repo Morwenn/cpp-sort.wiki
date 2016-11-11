@@ -86,6 +86,8 @@ sort(sequence, case_insensitive_less(std::locale::classic()));
 
 The two-parameter version of the customization point calls the three-parameter one with `std::locale::global()` as the third argument, so customizing only the three-parameter version will also extend the customization to the two-parameter one.
 
+*This comparator can be [refined][refining] for a specific type to provide better performance.*
+
 
   [case-sensitivity]: https://en.wikipedia.org/wiki/Case_sensitivity
   [cppcon2015-compare]: https://github.com/CppCon/CppCon2015/tree/master/Presentations/Comparison%20is%20not%20simple%2C%20but%20it%20can%20be%20simpler%20-%20Lawrence%20Crowl%20-%20CppCon%202015
@@ -94,6 +96,7 @@ The two-parameter version of the customization point calls the three-parameter o
   [natural-sort]: https://en.wikipedia.org/wiki/Natural_sort_order
   [P0100]: http://open-std.org/JTC1/SC22/WG21/docs/papers/2015/p0100r1.html
   [partial-order]: https://en.wikipedia.org/wiki/Partially_ordered_set#Formal_definition
+  [refining]: https://github.com/Morwenn/cpp-sort/wiki/Refined-functions
   [std-locale]: http://en.cppreference.com/w/cpp/locale/locale
   [to-lower]: http://en.cppreference.com/w/cpp/locale/ctype/tolower
   [total-order]: https://en.wikipedia.org/wiki/Total_order
