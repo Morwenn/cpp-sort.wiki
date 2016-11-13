@@ -387,17 +387,21 @@ We used forwarding references and [`utility::begin`](https://github.com/Morwenn/
 
 ## Instantiating the sorter
 
-The sorter abstraction is useful, but most of the time we only need a sorting algorithms. Therefore, it might be a good idea to instantiate the `bubble_sorter` and to have a global `bubble_sort` instance, more versatile than the original `bubble_sort` algorithm. Declaring global function objects while avoiding ODR problems is a bit tricky; after having put the original `bubble_sort` and `bubble_sorter_impl` in a `detail` namespace to avoid name problems, we will create a global instance of `bubble_sorter` with the following pattern:
+The sorter abstraction is useful, but most of the time we only need a sorting algorithms. Therefore, it might be a good idea to instantiate the `bubble_sorter` and to have a global `bubble_sort` instance, more versatile than the original `bubble_sort` algorithm. Declaring global function objects while avoiding ODR problems is a bit tricky pre-C++17 due to the lack of `inline` variables; after having put the original `bubble_sort` and `bubble_sorter_impl` in a `detail` namespace to avoid naming problems, we will create a global instance of `bubble_sorter` with the following pattern:
 
 ```cpp
+// C++14
 namespace
 {
     constexpr auto&& bubble_sort
         = cppsort::utility::static_const<bubble_sorter>::value;
 }
+
+// C++17 (constexpr implies inline)
+constexpr auto&& bubble_sort = bubble_sorter{};
 ```
 
-The utility [`static_const`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#static_const) is a variable template used to avoid ODR problem. Understanding the details is a bit tricky; you can read [Eric Niebler's original article](http://ericniebler.com/2014/10/21/customization-point-design-in-c11-and-beyond/) about this pattern if you want to learn more about it. Basically it is a poor subsitute to compensate the lack of `inline` variables in the language.
+The utility [`static_const`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#static_const) is a variable template used to avoid ODR problem. Understanding the details is a bit tough; you can read [Eric Niebler's original article](http://ericniebler.com/2014/10/21/customization-point-design-in-c11-and-beyond/) about this pattern if you want to learn more about it. Basically it is a poor subsitute to compensate the lack of `inline` variables pre-C++17.
 
 ## Better error messages
 
