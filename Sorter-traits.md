@@ -163,7 +163,7 @@ static_assert(is_stable<sorter(std::list<int>&)>, "");
 
 [`self_sort_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#self_sort_adapter) is a sorter adapter that checks whether a container can sort itself and, if so, uses the container's sorting method instead of the adapted sorter. As a matter of fact, `std::list::sort` implements a stable sorting algorithm (and there is a tweak in **cpp-sort** to take that information into account), so `is_stable<sorter(std::list<int>&)>` will inherit from `std::true_type`. However, `is_stable<sorter(std::vector<int>&)>` or `is_stable<sorter(std::list<int>::iterator, std::list<int>::iterator)>` will inherit from `std::false_type` instead.
 
-The default version of `is_stable` will use `sorter_traits<Sorter>::is_always_stable` to determine the stability of a sorter, but most sorter adapters have dedicated specializations. These specializations allow [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#stable_adapter) to use `make_stable` by using the adapted sorter directly when it knows that calling it with specific parameters already yields a stable sort.
+The default version of `is_stable` will use `sorter_traits<Sorter>::is_always_stable` to infer the stability of a sorter, but most sorter adapters have dedicated specializations. These specializations allow [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#stable_adapter) to sometimes avoid `make_stable` and to instead use the *adapted sorter* directly when it knows that calling it with specific parameters already yields a stable sort.
 
 ### `rebind_iterator_category`
 
