@@ -303,7 +303,27 @@ The following sorters are available but will only work for some specific types i
 
 **Note:** this sorter works with any type satisfying the trait `std::is_integral`. It can be insanely faster than other sorting algorithms when there are only a few different values in a tight range (*e.g.* values between 0 and 100 in an array of 10000 elements), but will be far too slow and eat too much memory if the range is wider than the number of elements (*e.g.* an array with two elements whose values are 0 and 100000). No memory is used if the collection is already sorted.
 
-\* *Since the original integers are discarded and overwritten, whether the algorithm is stable or not does not mean much. Moreover, it can only sort integers, so the potential stability problems wouldn't even be observable.*
+\* *Since the original integers are discarded and overwritten, whether the algorithm is stable or not does not mean much. Moreover, it can only sort integers, so the potential stability problems shouldn't even be observable.*
+
+### `ska_sorter`
+
+```cpp
+#include <cpp-sort/sorters/ska_sorter.h>
+```
+
+`spread_sorter` implements a [ska_sort](https://probablydance.com/2016/12/27/i-wrote-a-faster-sorting-algorithm/).
+
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n           | n log n     | ?           | No          | Random-access |
+
+Even though it isn't based on comparison, `ska_sorter` can sort a variety of types in ascending order:
+* Any type satisfying the trait `std::is_integral`.
+* `float` and `double` if they satisfy the trait `std::numeric_limits::is_iec559`, and if their sizes are respectively the same as those of `std::uint32_t` and `std::uin64_t`.
+* Any `std::pair` or `std::tuple` provided the return type of `std::get<>` is also handled by `ska_sort`.
+* Any type implementing `operator[]` provided its return type is also handled by `ska_sort` (this includes standard strings and random-access collections).
+
+This sorter accepts projections, as long as `ska_sorter` can handle the return type of the projection.
 
 ### `spread_sorter`
 
