@@ -69,6 +69,20 @@ struct stable_adapter<default_sorter>:
 {};
 ```
 
+### `drop_merge_sorter`
+
+```cpp
+#include <cpp-sort/sorters/drop_merge_sorter.h>
+```
+
+Implements a [drop-merge sort](https://github.com/emilk/drop-merge-sort).
+
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | n           | No          | Bidirectional |
+
+Drop-merge sort is a [*Rem*-adaptative](https://github.com/Morwenn/cpp-sort/wiki/Measures-of-presortedness#rem) sorting algorithm. While it is not as good as other sorting algorithms to sort shuffled data, it is excellent when more than 80% of the data is already ordered according to *Rem*.
+
 ### `grail_sorter<>`
 
 ```cpp
