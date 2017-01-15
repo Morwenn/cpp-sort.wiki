@@ -26,7 +26,7 @@ Implements a [block sort](https://en.wikipedia.org/wiki/Block_sort).
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n           | n log n     | n log n     | 1           | Yes         | Random-access |
 
-**Note:** `block_sorter` is a *buffered sorter* whose default specialization allocates a fixed buffer of 512 elements to achieve O(1) auxiliary memory. This memory complexity may change depending of the *buffer provider* passed to it.
+`block_sorter` is a *buffered sorter* whose default specialization allocates a fixed buffer of 512 elements to achieve O(1) auxiliary memory. This memory complexity may change depending of the *buffer provider* passed to it.
 
 ```cpp
 template<
@@ -95,7 +95,7 @@ Implements a [Grail sort](https://github.com/Mrrl/GrailSort).
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | ?           | n log n     | n log n     | 1           | Yes         | Random-access |
 
-**Note:** `grail_sorter` is a *buffered sorter* whose default specialization achieves O(1) auxiliary memory by not actualy allocating any additional memomry. The memory complexity may change depending of the *buffer provider* passed to it.
+`grail_sorter` is a *buffered sorter* whose default specialization achieves O(1) auxiliary memory by not actualy allocating any additional memomry. The memory complexity may change depending of the *buffer provider* passed to it.
 
 ```cpp
 template<
@@ -137,7 +137,7 @@ This sorter also has the following dedicated algorithms when used together with 
 | `std::list`         | n           | n²          | n²          | 1           | Yes         |
 | `std::forward_list` | n           | n²          | n²          | 1           | Yes         |
 
-Note of the dedicated algorithms invalidates iterators.
+None of the container-aware algorithms invalidates iterators.
 
 ### `merge_insertion_sorter`
 
@@ -164,7 +164,7 @@ Implements a [merge sort](https://en.wikipedia.org/wiki/Merge_sort).
 | n log n     | n log n     | n log n     | n           | Yes         | Forward       |
 | n log n     | n log n     | n log² n    | log n       | Yes         | Forward       |
 
-**Note:** when additional memory is available, `merge_sorter` runs in O(n log n), however if there is no additional memory available, it uses a O(n log² n) algorithm instead. The merging algorithm is memory adaptative, so even if it can only allocate a bit of memory instead of all the memory it needs, it will still take advantage of this additional memory.
+When additional memory is available, `merge_sorter` runs in O(n log n), however if there is no additional memory available, it uses a O(n log² n) algorithm instead. The merging algorithm is memory adaptative, so even if it can only allocate a bit of memory instead of all the memory it needs, it will still take advantage of this additional memory.
 
 This sorter also has the following dedicated algorithms when used together with [`container_aware_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#container_aware_adapter):
 
@@ -173,7 +173,7 @@ This sorter also has the following dedicated algorithms when used together with 
 | `std::list`         | n log n     | n log n     | n log n     | log n       | Yes         |
 | `std::forward_list` | n log n     | n log n     | n log n     | log n       | Yes         |
 
-Note of the dedicated algorithms invalidates iterators.
+None of the container-aware algorithms invalidates iterators.
 
 ### `pdq_sorter`
 
@@ -200,7 +200,7 @@ Implements a *poplar sort*, which is a heapsort derivate described by Coenraad B
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n long n    | n log n     | n log n     | log n       | No          | Random-access |
 
-**Note:** this sorter is a bit faster or a bit slower than `smooth_sorter` depending on the patterns in the data to sort. I don't think it has any real advantage over `heap_sorter` in production code.
+This sorter is a bit faster or a bit slower than `smooth_sorter` depending on the patterns in the data to sort. I don't think it has any real advantage over `heap_sorter` in production code.
 
 ### `quick_sorter`
 
@@ -233,7 +233,7 @@ This sorter also has the following dedicated algorithms when used together with 
 | `std::list`         | n²          | n²          | n²          | 1           | Yes         |
 | `std::forward_list` | n²          | n²          | n²          | 1           | Yes         |
 
-Note of the dedicated algorithms invalidates iterators.
+None of the container-aware algorithms invalidates iterators.
 
 ### `smooth_sorter`
 
@@ -247,7 +247,7 @@ Implements a [smoothsort](https://en.wikipedia.org/wiki/Smoothsort).
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n           | n log n     | n log n     | 1           | No          | Random-Access |
 
-**Note:** while the complexity guarantees of this algorithm are optimal, this smoothsort isn't actually *performant* in practice. Except for some specific patterns (where `tim_sorter`, `pdq_sorter` or `verge_sorter` are far better anyway), it is always almost twice as slow as `heap_sorter`. Huge collections and/or huge objects may make a difference, but I have yet to see a case where this is the ideal sorting algorithm.
+While the complexity guarantees of this algorithm are optimal, this smoothsort isn't actually *performant* in practice. Except for some specific patterns (where `tim_sorter`, `pdq_sorter` or `verge_sorter` are still faster anyway), it is always almost twice as slow as `heap_sorter`. Huge collections and/or huge objects may make a difference, but I have yet to see a case where this is a useful sorting algorithm.
 
 ### `std_sorter`
 
@@ -268,7 +268,7 @@ The adapter [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-a
 | n log n     | n log n     | n log n     | n           | Yes         | Random-access |
 | n log² n    | n log² n    | n log² n    | 1           | Yes         | Random-access |
 
-**Note:** `std::sort` and `std::stable_sort` are likely not able to handle proxy iterators, therefore trying to use `std_sorter` with code that relies on proxy iterators (*e.g.* [`schwartz_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#schwartz_adapter)) is deemed to cause errors. However, some standard libraries provide overloads of standard algorithms for some containers; for example, libc++ has an overload of `std::sort` for bit iterators, which means that `std_sorter` could the the best choice to sort an [`std::vector<bool>`](http://en.cppreference.com/w/cpp/container/vector_bool).
+`std::sort` and `std::stable_sort` are likely not able to handle proxy iterators, therefore trying to use `std_sorter` with code that relies on proxy iterators (*e.g.* [`schwartz_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#schwartz_adapter)) is deemed to cause errors. However, some standard libraries provide overloads of standard algorithms for some containers; for example, libc++ has an overload of `std::sort` for bit iterators, which means that `std_sorter` could the the best choice to sort an [`std::vector<bool>`](http://en.cppreference.com/w/cpp/container/vector_bool).
 
 ### `tim_sorter`
 
@@ -282,7 +282,7 @@ Implements a [timsort](https://en.wikipedia.org/wiki/Timsort).
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n           | n log n     | n log n     | n           | Yes         | Random-access |
 
-**Note:** while the sort is stable and the complexity guarantees are good enough, this sorter is rather slow compared to the some other ones when the data distribution is random.
+While the sorting algorithm is stable and the complexity guarantees are good enough, this sorter is rather slow compared to the some other ones when the data distribution is random. That said, it would probably be a good choice when comparing data is expensive, but moving it is inexpensive (this is the use case for which it was designed).
 
 ### `verge_sorter`
 
@@ -290,14 +290,17 @@ Implements a [timsort](https://en.wikipedia.org/wiki/Timsort).
 #include <cpp-sort/sorters/verge_sorter.h>
 ```
 
-Implements a [vergesort](https://github.com/Morwenn/vergesort).
+Implements a pdqsort-backed [vergesort](https://github.com/Morwenn/vergesort).
 
-| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
-| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n           | n log n     | n log n     | n           | No          | Random-access |
-| n           | n log n     | n²          | n           | No          | Bidirectional |
+| Best        | Average     | Worst             | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n log log n | n           | No          | Random-access |
+| n           | n log n     | n log n           | log n       | No          | Random-access |
+| n           | n log n     | n²                | n           | No          | Bidirectional |
 
-**Note:** while the worst-case complexity is n², I don't even know how to reach such a case: the fallback quicksort tends to have its worst-case complexity for patterns that the vergesort layer typically defeats. Therefore, it *may* be impossible for this sort to have a quadratic behavior. If you ever find a way to trigger a quadratic behavior or to prove that it doesn't have one, don't hesitate to report it.
+Vergesort is a [*Runs*-adaptative](https://github.com/Morwenn/cpp-sort/wiki/Measures-of-presortedness#runs) algorithm (including descending runs) as long as the size of those runs is greater than *n / log n*; when the runs are smaller, it falls back to pdqsort.
+
+Since vergesort uses `std::inplace_merge`, it may use additional memory if any is available, in which case it is O(n log n). If there isn't much extra memory available, it may still require O(log n) extra memory (and thus raise an `std::bad_alloc` if there isn't that much memory available), and the complexity will be O(n log n log log n) instead. It shouldn't happen that much, and the additional *log log n* factor can probably be ignored for any real-world use.
 
 ## Type-specific sorters
 
@@ -315,7 +318,7 @@ The following sorters are available but will only work for some specific types i
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n           | n+r         | n+r         | n+r         | No*         | Forward       |
 
-**Note:** this sorter works with any type satisfying the trait `std::is_integral`. It can be insanely faster than other sorting algorithms when there are only a few different values in a tight range (*e.g.* values between 0 and 100 in an array of 10000 elements), but will be far too slow and eat too much memory if the range is wider than the number of elements (*e.g.* an array with two elements whose values are 0 and 100000). No memory is used if the collection is already sorted.
+This sorter works with any type satisfying the trait `std::is_integral`. It can be insanely faster than other sorting algorithms when there are only a few different values in a tight range (*e.g.* values between 0 and 100 in an array of 10000 elements), but will be far too slow and eat too much memory if the range is wider than the number of elements (*e.g.* an array with two elements whose values are 0 and 100000). No memory is used if the collection is already sorted.
 
 \* *Since the original integers are discarded and overwritten, whether the algorithm is stable or not does not mean much. Moreover, it can only sort integers, so the potential stability problems shouldn't even be observable.*
 
@@ -325,7 +328,7 @@ The following sorters are available but will only work for some specific types i
 #include <cpp-sort/sorters/ska_sorter.h>
 ```
 
-`spread_sorter` implements a [ska_sort](https://probablydance.com/2016/12/27/i-wrote-a-faster-sorting-algorithm/).
+`ska_sorter` implements a [ska_sort](https://probablydance.com/2016/12/27/i-wrote-a-faster-sorting-algorithm/).
 
 | Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
