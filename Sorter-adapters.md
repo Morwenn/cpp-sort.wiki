@@ -181,3 +181,18 @@ struct make_stable;
 ```
 
 Contrary to `stable_adapter`, `make_stable` isn't meant to be specialized by end users.
+
+### `verge_adapter`
+
+```cpp
+#include <cpp-sort/adapters/verge_adapter.h>
+```
+
+While the library already provides a `verge_sorter` built on top of `pdq_sorter`, the true power of vergesort is to add a fast *Runs*-adaptive layer on top of any sorting algorithm to make it handle data with big runs better while not being noticeably slower for the distributions that the vergesort layer can't handle. [This page](https://github.com/Morwenn/vergesort/blob/master/fallbacks.md) contains benchmarks of vergesort on top of several sorting algorithms, showing that it can be valuable tool to add on top of most sorting algorithms.
+
+`verge_adapter` takes any sorter and uses it as a fallback sorting algorithm when it can't sort a collection on its own. The *resulting sorter* is always unstable, no matter the stability of the *adapted sorter*. It only accepts random-access iterables.
+
+```cpp
+template<typename Sorter>
+struct verge_adapter;
+```
