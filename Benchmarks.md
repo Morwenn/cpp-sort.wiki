@@ -30,11 +30,11 @@ The results for `std::deque` are close to those for `std::vector`. The most nota
 
 ### Heap sorts for `std::vector` with 10⁶ `int`
 
-![](https://i.imgur.com/TXgjwFo.png)
+![](https://i.imgur.com/JxKhs5c.png)
 
-As we have seen in the previous section, `heap_sorter` tends to be really slow. Its main use is as a fallback for introsort-like sorters that perform log n quicksort steps before switching to a heapsort if the collection is not sorted (it ensures the O(n log n) complexity of introsort-like algorithms). **cpp-sort** actually provides several heapsorters with different properties, all of them build a heap then remove elements one by one to sort the collection, but the actual heaps are different (implementation-defined heap for `heap_sorter` since it uses `std::make_heap`, but likely a regular maxheap, forest of Leonardo heaps for `smooth_sorter`, and forest of perfect balanced binary heaps for `poplar_sorter`).
+As we have seen in the previous section, `heap_sorter` tends to be really slow. Its main use is as a fallback for introsort-like sorters that perform log n quicksort steps before switching to a heapsort if the collection is not sorted (it ensures the O(n log n) complexity of introsort-like algorithms). **cpp-sort** actually provides several heap sorters with different properties: all of them build a heap then remove elements one by one to sort the collection, but the underlying heaps are different (implementation-defined heap for `heap_sorter` since it uses `std::make_heap`, but likely a regular maxheap, forest of Leonardo heaps for `smooth_sorter`, and forest of perfect balanced binary heaps for `poplar_sorter`).
 
-The regular `heap_sorter` has by far the best worst case and average performance. `smooth_sorter` and `poplar_sorter` are adaptative as can be seen when the collection so sort is already almost sorted, but their average running time is just too slow to be usable.
+The regular `heap_sorter` has by far the best worst case and average performance. `smooth_sorter` and `poplar_sorter` are adaptative as can be seen when the collection to sort is already almost sorted, but their average running time is just too slow to be usable. It is worth noting that `smooth_sorter` was consistently slower than anything else with `-O2` (the graph above has been generated with `-O3`).
 
 ## Bidirectional iterables
 
