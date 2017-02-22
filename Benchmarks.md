@@ -70,7 +70,7 @@ There is almost no difference compared to the previous graph except the overall 
 
 ## Measures of presortedness
 
-![](https://i.imgur.com/yNOGtRg.png)
+![](https://i.imgur.com/pe6YvuH.png)
 
 This graph shows the running time of the different [measures of presortedness](https://github.com/Morwenn/cpp-sort/wiki/Measures-of-presortedness) when run on sequences of random integers of various sizes. While *Par(X)* seems to beat every other measure, be careful: it is highly adaptative, but its complexity is O(n² log n), which means that it can be as slow as *Dis(X)* or *Osc(X)* for some inputs, if not even slower.
 
