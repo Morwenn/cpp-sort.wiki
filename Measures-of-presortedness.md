@@ -139,11 +139,11 @@ Its worst case returns  (*n* - 1) when the last element of *X* is smaller than t
 #include <cpp-sort/probes/rem.h>
 ```
 
-Computes the minimum number of elements that must be removed from *X* to obtain a sorted subsequence, which corresponds to *n* minus the size of the longest ascending run in *X*. Its worst case returns *n* - 1 when *X* is sorted in reverse order.
+Computes the minimum number of elements that must be removed from *X* to obtain a sorted subsequence, which corresponds to *n* minus the size of the [longest increasing subsequence](https://en.wikipedia.org/wiki/Longest_increasing_subsequence) of *X* (strictly speaking, the longest *non-decreasing* subsequence is used). Its worst case returns *n* - 1 when *X* is sorted in reverse order.
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
-| n           | 1           | Forward       |
+| n log n     | n           | Forward       |
 
 *Warning: this algorithm might be noticeably slower when the passed iterable is not random-access.*
 
