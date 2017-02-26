@@ -44,7 +44,7 @@ Computes the number of encroaching lists that can be extracted from *X* minus on
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
-| n²          | n           | Forward       |
+| n log n     | n           | Forward       |
 
 ### *Exc*
 
