@@ -1,4 +1,4 @@
-To make a decent full-fledged sorter, implementers are encouraged to implement a variety of `operator()` overloads with a rather high redundancy factor. Therefore, **cpp-sort** provides a wrapper class which makes creating sorters easier by generating most of the boilerplate for the required operations in the simplest cases. To use it, one needs to create a *sorter implementation* and to wrap it into `sorter_facade`:
+To make a decent full-fledged sorter, implementers have to implement a variety of `operator()` overloads with a rather high redundancy factor. To make the task simpler, **cpp-sort** provides a wrapper class which generates most of the boilerplate for the required operations in the simplest cases. To benefit from it, one needs to create a *sorter implementation* and to wrap it into `sorter_facade`:
 
 ```cpp
 struct frob_sorter_impl
@@ -11,7 +11,7 @@ struct frob_sorter:
 {};
 ```
 
-`sorter_facade` inherits from its template parameter, therefore it has all the properties of the *sorter implementation* it wraps, including the nested type aliases and additional functions. The only things that may be overridden are described below, but all of them eventually end up calling functions from the *sorter implementation* anyway.
+Moreover, `sorter_facade` inherits from its template parameter, therefore it has all the properties of the *sorter implementation* it wraps, including the nested type aliases and additional functions. The only things that may be overridden are described below, but all of them eventually end up calling functions from the *sorter implementation* anyway.
 
 ### Conversions to function pointers
 
