@@ -24,8 +24,7 @@ template<typename ForwardIterator>
 auto selection_sort(ForwardIterator first, ForwardIterator last)
     -> void
 {
-    for (auto it = first ; it != last ; ++it)
-    {
+    for (auto it = first ; it != last ; ++it) {
         auto selection = std::min_element(it, last);
         using std::iter_swap;
         iter_swap(selection, it); 
@@ -155,6 +154,8 @@ This kind of comparison sorters help to compare things that don't have an overlo
 // Sort collection in reverse order with std::sort
 cppsort::sort(collection, std_sorter{}, std::greater<>{});
 ```
+
+It is worth noting that every *comparison sorter* provided by the library transforms the comparison parameter with [`utility::as_function`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#as_function) before actually using it. It allows to use pointers to member functions of the `lhs.compare_to(rhs)` kind out-of-the-box.
 
 The rules for *comparison sorters* are but an extension to the rules defined for basic sorters. You will see that they are very similar.
 
@@ -489,11 +490,11 @@ struct low_projections_sorter_impl<2u>
                     Compare compare={}, Projection projection={}) const
         -> void
     {
+        auto&& comp = cppsort::utility::as_function(compare);
         auto&& proj = cppsort::utility::as_function(projection);
-        if (compare(proj(first[0u]), proj(first[1u])))
-        {
-            using std::swap;
-            swap(first[0u], first[1u]);
+        if (comp(proj(first[0u]), proj(first[1u]))) {
+            using std::iter_swap;
+            iter_swap(first, first + 1u);
         }
     }
 };
