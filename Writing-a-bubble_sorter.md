@@ -9,12 +9,9 @@ template<typename RandomAccessIterator>
 auto bubble_sort(RandomAccessIterator first, RandomAccessIterator last)
     -> void
 {
-    while (first != last--)
-    {
-        for (auto it = first ; it != last ; ++it)
-        {
-            if (*(it + 1) < *it)
-            {
+    while (first != last--) {
+        for (auto it = first ; it != last ; ++it) {
+            if (*(it + 1) < *it) {
                 std::iter_swap(it, it + 1);
             }
         }
@@ -29,13 +26,10 @@ template<typename BidirectionalIterator>
 auto bubble_sort(BidirectionalIterator first, BidirectionalIterator last)
     -> void
 {
-    while (first != last--)
-    {
-        for (auto it = first ; it != last ; ++it)
-        {
+    while (first != last--) {
+        for (auto it = first ; it != last ; ++it) {
             auto next = std::next(it);
-            if (*next < *it)
-            {
+            if (*next < *it) {
                 std::iter_swap(it, next);
             }
         }
@@ -110,13 +104,10 @@ auto bubble_sort(BidirectionalIterator first, BidirectionalIterator last,
                  StrictWeakOrdering compare)
     -> void
 {
-    while (first != last--)
-    {
-        for (auto it = first ; it != last ; ++it)
-        {
+    while (first != last--) {
+        for (auto it = first ; it != last ; ++it) {
             auto next = std::next(it);
-            if (compare(*next, *it))
-            {
+            if (compare(*next, *it)) {
                 std::iter_swap(it, next);
             }
         }
@@ -148,6 +139,32 @@ struct bubble_sorter_impl
 
 With this addition, a `bubble_sorter` instance can be called with a custom comparison function or without one, defaulting to `std::less<>` when none is provided. Note that `sorter_facade` generates the appropriate `operator()` overloads so that the sorter can still be called with either a pair of iterators, a pair of iterators and a comparison function, a collection, or a collection and a comparison function. It also ensures that an instance of `bubble_sorter` can be converted to a function pointer corresponding to any of these overloads.
 
+It is possible to improve the comparison handling further by making the algorithm work out-of-the-box for pointer to member functions of the `lhs.compare_to(rhs)` kind. Transforming the passed comparison function with [`cppsort::utility::as_function`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#as_function) is enough to do the job:
+
+```cpp
+template<
+    typename BidirectionalIterator,
+    typename StrictWeakOrdering
+>
+auto bubble_sort(BidirectionalIterator first, BidirectionalIterator last,
+                 StrictWeakOrdering compare)
+    -> void
+{
+    auto&& comp = cppsort::utility::as_function(compare);
+
+    while (first != last--) {
+        for (auto it = first ; it != last ; ++it) {
+            auto next = std::next(it);
+            if (comp(*next, *it)) {
+                std::iter_swap(it, next);
+            }
+        }
+    }
+}
+```
+
+Note that in C++17, it is preferred to use directly [`std::invoke`](http://en.cppreference.com/w/cpp/utility/functional/invoke) to call the comparison function instead of transforming it with `as_function`.
+
 ## Using `bubble_sorter` with forward iterators
 
 In its current state, `bubble_sort` isn't usable with forward iterators because of the `last--` instruction, which requires bidirectional iterators. If we drop this backwards iteration, we have to reintroduce the check to see whether the collection is sorted, which means that the algorithm will generally perform many useless comparisons all over the place. Fortunately, we can use another technique: we know that when the bubble sort traverses the collection for the *nth* time, it is supposed to perform exactly *n* comparisons. While decrementing a forward iterator isn't possible, we can still compute the size of the collection to sort, then decrement it and perform the correct number of comparisons:
@@ -164,14 +181,13 @@ auto bubble_sort(ForwardIterator first, ForwardIterator last,
     auto size = std::distance(first, last);
     if (size < 2) return;
 
-    while (--size)
-    {
+    auto&& comp = cppsort::utility::as_function(compare);
+
+    while (--size) {
         ForwardIterator current = first;
         ForwardIterator next = std::next(current);
-        for (std::size_t i = 0 ; i < size ; ++i)
-        {
-            if (compare(*next, *current))
-            {
+        for (std::size_t i = 0 ; i < size ; ++i) {
+            if (comp(*next, *current)) {
                 std::iter_swap(current, next);
             }
             ++next;
@@ -200,16 +216,14 @@ auto bubble_sort(ForwardIterator first, ForwardIterator last,
     auto size = std::distance(first, last);
     if (size < 2) return;
 
+    auto&& comp = cppsort::utility::as_function(compare);
     auto&& proj = cppsort::utility::as_function(projection);
 
-    while (--size)
-    {
+    while (--size) {
         ForwardIterator current = first;
         ForwardIterator next = std::next(current);
-        for (std::size_t i = 0 ; i < size ; ++i)
-        {
-            if (compare(proj(*next), proj(*current)))
-            {
+        for (std::size_t i = 0 ; i < size ; ++i) {
+            if (comp(proj(*next), proj(*current))) {
                 std::iter_swap(current, next);
             }
             ++next;
@@ -291,14 +305,13 @@ auto bubble_sort(ForwardIterator first, ForwardIterator last,
     auto size = std::distance(first, last);
     if (size < 2) return;
 
-    while (--size)
-    {
+    auto&& comp = cppsort::utility::as_function(compare);
+
+    while (--size) {
         ForwardIterator current = first;
         ForwardIterator next = std::next(current);
-        for (std::size_t i = 0 ; i < size ; ++i)
-        {
-            if (compare(*next, *current))
-            {
+        for (std::size_t i = 0 ; i < size ; ++i) {
+            if (comp(*next, *current)) {
                 using cppsort::utility::iter_swap;
                 iter_swap(current, next);
             }
@@ -326,14 +339,13 @@ auto bubble_sort(ForwardIterator first, std::size_t size,
 {
     if (size < 2) return;
 
-    while (--size)
-    {
+    auto&& comp = cppsort::utility::as_function(compare);
+
+    while (--size) {
         ForwardIterator current = first;
         ForwardIterator next = std::next(current);
-        for (std::size_t i = 0 ; i < size ; ++i)
-        {
-            if (compare(*next, *current))
-            {
+        for (std::size_t i = 0 ; i < size ; ++i) {
+            if (compare(*next, *current)) {
                 using cppsort::utility::iter_swap;
                 iter_swap(current, next);
             }
