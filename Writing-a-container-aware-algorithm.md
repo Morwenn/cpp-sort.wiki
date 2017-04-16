@@ -22,17 +22,15 @@ namespace example
     auto list_selection_sort(std::list<T, Allocator>& collection, Compare compare={})
         -> void
     {
+        auto&& comp = cppsort::utility::as_function(compare);
+
         auto it = std::begin(collection);
         auto last = std::end(collection);
-        while (it != last)
-        {
-            auto min_it = std::min_element(it, last, compare);
-            if (min_it == it)
-            {
+        while (it != last) {
+            auto min_it = std::min_element(it, last, comp);
+            if (min_it == it) {
                 ++it;
-            }
-            else
-            {
+            } else {
                 collection.splice(it, collection, min_it);
             }
         }
@@ -56,17 +54,15 @@ namespace example
               Compare compare={})
         -> void
     {
+        auto&& comp = cppsort::utility::as_function(compare);
+
         auto it = std::begin(collection);
         auto last = std::end(collection);
-        while (it != last)
-        {
-            auto min_it = std::min_element(it, last, compare);
-            if (min_it == it)
-            {
+        while (it != last) {
+            auto min_it = std::min_element(it, last, comp);
+            if (min_it == it) {
                 ++it;
-            }
-            else
-            {
+            } else {
                 collection.splice(it, collection, min_it);
             }
         }
