@@ -96,6 +96,34 @@ Unsigned hyperfloor(Unsigned n);
 
 These functions compute the [hyperfloor](http://math.stackexchange.com/a/1311232/36352) and the hyperceiling of a given integer, basically *2^floor(log2(n))* and *2^ceil(log2(n))*.
 
+### Branchless traits
+
+```cpp
+#include <cpp-sort/utility/branchless_traits.h>
+```
+
+Some of the library's algorithms ([`pdq_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#pdq_sorter) and everything that relies on it, which means many things since it's the most common fallback for other algorithms) may use a different logic depending on whether the use comparison and projection functions are branchful and branchless. Unfortunately, it isn't something that can be deterministically determined; in order to provide the information, the following traits are available (they always inherit from either `std::true_type` or `std::false_type`):
+
+```cpp
+template<typename Compare, typename T>
+struct is_probably_branchless_comparison;
+```
+
+This trait tells whether the comparison function `Compare` is likely to generate branchless code when comparing two instances of `T`. By default it considers that the following comparison functions are likely to be branchless:
+* `std::less<>` and `std::less<T>` for any `T` which satifies [`std::is_arithmetic`](http://en.cppreference.com/w/cpp/types/is_arithmetic)
+* `std::greater<>` and `std::greater<T>` for any `T` which satifies [`std::is_arithmetic`](http://en.cppreference.com/w/cpp/types/is_arithmetic)
+
+```cpp
+template<typename Projection, typename T>
+struct is_probably_branchless_projection;
+```
+
+This trait tells whether the projection function `Projection` is likely to generate branchless code when called with an instance of `T`. By default it considers that the following projection functions are likely to be branchless:
+* `cppsort::utility::identity` for any type
+* Any type that satisfies [`std::is_member_function_pointer`](http://en.cppreference.com/w/cpp/types/is_member_function_pointer) provided it is called with an instance of the appropriate class
+
+These traits can be specialized for user-defined types. If one of the traits is specialized to consider that a user-defined type is likely to be branchless with a comparison/projection function, cv-qualified and reference-qualified versions of the same user-defined type will also be considered to produce branchless code when compared/projected with the same function.
+
 ### Buffer providers
 
 ```cpp
