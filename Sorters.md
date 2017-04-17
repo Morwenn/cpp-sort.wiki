@@ -187,6 +187,7 @@ Implements a [pattern-defeating quicksort](https://github.com/orlp/pdqsort).
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n           | n log n     | n log n     | log n       | No          | Random-access |
 
+`pdq_sorter` uses a more performant partitioning algorithm under the hood if the comparison and projection functions generate branchless code. You can provide this information to the algorithm by specializing the library's [branchless traits](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#branchless-traits) for the given comparison/type or projection/type pairs if they aren't arleady handled natively by the library.
 
 ### `poplar_sorter`
 
