@@ -21,6 +21,8 @@ The comparators `total_less` and `total_order` are [customization points][custom
 
 That said, the comparators are currently unable to discriminate between quiet and signaling NaNs, so they compare equivalent. When it doesn't handle a type natively and ADL doesn't find any suitable `total_less` function in a class namespace, `cppsort::total_less` does *not* fall back to `operator<`; see [P0100][P0100] for the rationale (it applies to the whole `total_*` family of customization points).
 
+Total order comparators are considered as [generating branchless code](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#branchless-traits) when comparing instances of a type that satisfies [`std::is_integral`](http://en.cppreference.com/w/cpp/types/is_integral).
+
 ### Weak order comparators
 
 ```cpp
@@ -39,6 +41,8 @@ The comparators `weak_less` and `weak_order` are [customization points][custom-p
 
 When it doesn't handle a type natively and ADL doesn't find any suitable `weak_less` function in a class namespace, `cppsort::weak_less` falls back to `cppsort::total_less` since a total order is also a weak order (it applies to the whole `weak_*` family of customization points).
 
+Weak order comparators are considered as [generating branchless code](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#branchless-traits) when comparing instances of a type that satisfies [`std::is_integral`](http://en.cppreference.com/w/cpp/types/is_integral).
+
 ### Partial order comparators
 
 ```cpp
@@ -49,6 +53,8 @@ When it doesn't handle a type natively and ADL doesn't find any suitable `weak_l
 The comparators `partial_less` and `partial_order` are [customization points][custom-point] implementing a [partial order][partial-order], inspired by the similar functions described in [P0100][P0100]. The provided functions handle built-in integer out of the box (falling back to `weak_*` functions) and implement a partial order for floating point numbers using the built-in relational operators.
 
 When it doesn't handle a type natively and ADL doesn't find any suitable `partial_less` function in a class namespace, `cppsort::partial_less` falls back to `cppsort::weak_less` since a weak order is also a partial order (it applies to the whole `partial_*` family of customization points).
+
+Partial order comparators are considered as [generating branchless code](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#branchless-traits) when comparing instances of a type that satisfies [`std::is_arithmetic`](http://en.cppreference.com/w/cpp/types/is_arithmetic).
 
 ### Natural order comparator
 
