@@ -16,9 +16,9 @@ The following fixed-size sorters are available and should work with any type for
 #include <cpp-sort/fixed/low_comparisons_sorter.h>
 ```
 
-This fixed-size sorter implements specific sorting algorithms whose goal is to keep the number of comparisons performed low, which may be desirable when the comparisons are expensive but the moves are cheap (for example strings with large common prefixes). To know which sorting algorithm has the lowest overall number of comparisons for an array of a given size, the following method is used: count the total number of comparisons needed to sort every permutation of the array, we call this the *comparison weight* of the array.
+This fixed-size sorter implements specific sorting algorithms whose goal is to keep the number of comparisons performed as low as possible, which may be desirable when the comparisons are expensive but the moves are cheap (*e.g.* strings with large common prefixes). To know which sorting algorithm has the lowest overall number of comparisons for an array of a given size, the following method is used: compute the sum of all the comparisons needed to sort every permutation of the array; we call this the *comparison weight* of the array.
 
-The following table illustrates the *comparison weight* of the algorithms used by the different specializations of `low_comparisons_sorter`, as well as the algorithm used by the specialization
+The following table lists the sorting algorithms used by the different specializations of `low_comparisons_sorter` as well as their respective *comparison weights* (algorithms marked with a star actually use smaller specializations of `low_comparisons_sorter` under the hood and insert values into the sorted sequence).
 
 Size | Comparison weight | Algorithm
 ---- | ----------------- | ---------
@@ -26,18 +26,18 @@ Size | Comparison weight | Algorithm
 1 | 0 | Nothing
 2 | 2 | Compare and exchange
 3 | 16 | Insertion sort
-4 | 112 | Insertion sort
+4 | 112 | Insertion sort*
 5 | 832 | Merge-insertion sort
 6 | 6912 | Merge-insertion sort
-7 | 62784 | Insertion sort
-8 | 623232 | Insertion sort
-9 | 6778368 | Insertion sort
-10 | 80121600 | Insertion sort
-11 | 1022860800 | Insertion sort
-12 | 15191884800 | [Double gnome sort](https://github.com/Morwenn/cpp-sort/wiki/Original-research#double-insertion-sort)
-13 | 223752499200 | Double gnome sort
+7 | 62784 | Insertion sort*
+8 | 623232 | Insertion sort*
+9 | 6778368 | Insertion sort*
+10 | 80121600 | Insertion sort*
+11 | 1022860800 | Insertion sort*
+12 | 15191884800 | [Double gnome sort*](https://github.com/Morwenn/cpp-sort/wiki/Original-research#double-insertion-sort)
+13 | 223752499200 | Double gnome sort*
 
-While `low_comparisons_sorter` is optimal from 0 thru 8 with regard to the number of comparisons performed. Note that [`merge_insertion_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#merge_insertion_sorter) performs fewer comparisons on average than some other specializations, but the algorithm is rather complex and has a high runtime cost, which makes it rather unusable. However, unrolled versions on the merge-insertion sort could be used to improve `low_comparisons_sorter`. Pull requests welcome :)
+While `low_comparisons_sorter` is optimal from 0 through 8 with regard to the *comparison weight*, it is worth noting that [`merge_insertion_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#merge_insertion_sorter) performs fewer comparisons on average than some other specializations. However the algorithm is rather complex and has a high runtime cost, which makes it unsuitable for such a sorter, which seeks to provide tiny and fast algorithm. That said, unrolled versions on the merge-insertion sort could be used to improve `low_comparisons_sorter`. Pull requests welcome :)
 
 ```cpp
 template<std::size_t N>
