@@ -151,7 +151,7 @@ Implements the Ford-Johnson merge-insertion sort. I am no researcher and I could
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | ?           | ?           | ?           | ?           | No          | Random-access |
 
-It is worth noting that the algorithm uses GNU's [`bitmap_allocator`](https://gcc.gnu.org/onlinedocs/libstdc++/manual/bitmap_allocator.html) when available at some places instead of the default allocator. I noticed speed improvements up to 25%, but that still doesn't make the algorithm anywhere near fast.
+It is worth noting that on the C++17 branch, the algorithm uses GNU's [`bitmap_allocator`](https://gcc.gnu.org/onlinedocs/libstdc++/manual/bitmap_allocator.html) when available at some places instead of the default allocator. I noticed speed improvements up to 25%, but that still doesn't make the algorithm anywhere near fast.
 
 ### `merge_sorter`
 
