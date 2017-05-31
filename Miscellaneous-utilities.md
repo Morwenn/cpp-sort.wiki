@@ -83,17 +83,17 @@ Sometimes, algorithms need to perform some fast math operations and play with bi
 
 ```cpp
 template<typename Integer>
-Integer log2(Integer n);
+constexpr Integer log2(Integer n);
 ```
 
 This function computes the [binary logarithm](https://en.wikipedia.org/wiki/Binary_logarithm) of the given integer. The binary logarithm of the size of a collection to sort is typically used as a heuristic by sorting algorithms to perform tasks a limited number of times before switching to another algorithm to allow optimizations but still guarantee that the algorithm will run in logarithmic time.
 
 ```cpp
 template<typename Unsigned>
-Unsigned hyperceil(Unsigned n);
+constexpr Unsigned hyperceil(Unsigned n);
 
 template<typename Unsigned>
-Unsigned hyperfloor(Unsigned n);
+constexpr Unsigned hyperfloor(Unsigned n);
 ```
 
 These functions compute the [hyperfloor](http://math.stackexchange.com/a/1311232/36352) and the hyperceiling of a given integer, basically *2^floor(log2(n))* and *2^ceil(log2(n))*.
