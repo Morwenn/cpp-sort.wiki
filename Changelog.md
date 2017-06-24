@@ -13,6 +13,7 @@ This is the main `master` branch. The other branches will be documented as addit
 This branch is based on the C++14 branch. There are fewer utility headers (replaced by C++17 features), and the library code has been updated to use more C++17 features for greater good.
 
 **New features:**
+* `string_spread_sort` now accepts [`std::string_view`](http://en.cppreference.com/w/cpp/string/basic_string_view) and sometimes `std::wstring_view`
 * The function pointer conversion operators of `sorter_facade` are now `constexpr` when possible
 
 **Performance improvements:**
