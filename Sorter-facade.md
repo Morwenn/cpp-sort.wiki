@@ -19,16 +19,18 @@ Moreover, `sorter_facade` inherits from its template parameter, therefore it has
 
 ```cpp
 template<typename Iterable, typename... Args>
-operator Ret(*)(Iterable&, Args...)() const;
+constexpr operator Ret(*)(Iterable&, Args...)() const;
 
 template<typename Iterable, typename... Args>
-operator Ret(*)(Iterable&&, Args...)() const;
+constexpr operator Ret(*)(Iterable&&, Args...)() const;
 
 template<typename Iterator, typename... Args>
-operator Ret(*)(Iterator, Iterator, Args...)() const;
+constexpr operator Ret(*)(Iterator, Iterator, Args...)() const;
 ```
 
 Note that the function pointer conversion syntax above is made up, but it allows to clearly highlight what it does while hiding the ugly `typedef`s needed for the syntax to be valid. In these signatures, `Ret` is an [`std::result_of_t`](http://en.cppreference.com/w/cpp/types/result_of) of the parameters (well, it is what you would expect it to be). The actual implementation is more verbose and redundant, but it allows to transform a sorter into a function pointer corresponding to any valid overload of `operator()`.
+
+Since C++17, these function pointer conversion operators are also `constexpr`.
 
 ### `operator()` for pairs of iterators
 
