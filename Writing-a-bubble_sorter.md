@@ -409,11 +409,11 @@ namespace
         = cppsort::utility::static_const<bubble_sorter>::value;
 }
 
-// C++17 (constexpr implies inline)
-constexpr auto&& bubble_sort = bubble_sorter{};
+// C++17
+inline constexpr auto&& bubble_sort = bubble_sorter{};
 ```
 
-The utility [`static_const`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#static_const) is a variable template used to avoid ODR problem. Understanding the details is a bit tough; you can read [Eric Niebler's original article](http://ericniebler.com/2014/10/21/customization-point-design-in-c11-and-beyond/) about this pattern if you want to learn more about it. Basically it is a poor subsitute to compensate the lack of `inline` variables pre-C++17.
+The utility [`static_const`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#static_const) is a variable template used to avoid ODR problem. Understanding the details is a bit tough; you can read [Eric Niebler's original article](http://ericniebler.com/2014/10/21/customization-point-design-in-c11-and-beyond/) about this pattern if you want to learn more about it. Basically it is a poor man's substitute to compensate the lack of `inline` variables pre-C++17.
 
 ## Better error messages
 
