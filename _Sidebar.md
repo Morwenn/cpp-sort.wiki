@@ -17,4 +17,5 @@
     * [Writing a `bubble_sorter`](https://github.com/Morwenn/cpp-sort/wiki/writing-a-bubble_sorter)
     * [[Writing a container-aware algorithm]]
 * [[Benchmarks]]
+* [[Changelog]]
 * [[Original research]]
