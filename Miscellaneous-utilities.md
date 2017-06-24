@@ -28,7 +28,7 @@ template<typename... Bools>
 constexpr bool all(bool head, Bools... tail);
 ```
 
-*Warning: this header does not exist anymore in the C++17 branch; use fold expressions instead.*
+*Warning: this header does not exist anymore in the C++17 branch; use [fold expressions](http://en.cppreference.com/w/cpp/language/fold) instead.*
 
 ### `as_comparison` and `as_projection`
 
@@ -297,3 +297,5 @@ namespace
 ```
 
 You can read more about this instantiation pattern in [an article](http://ericniebler.com/2014/10/21/customization-point-design-in-c11-and-beyond/) by Eric Niebler.
+
+*Warning: this header does not exist anymore in the C++17 branch; use [`inline` variables](http://en.cppreference.com/w/cpp/language/inline) instead.*
