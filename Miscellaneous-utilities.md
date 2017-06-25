@@ -109,6 +109,10 @@ Some of the library's algorithms ([`pdq_sorter`](https://github.com/Morwenn/cpp-
 ```cpp
 template<typename Compare, typename T>
 struct is_probably_branchless_comparison;
+
+template<typename Compare, typename T>
+constexpr bool is_probably_branchless_comparison_v
+    = is_probably_branchless_comparison<Compare, T>::value;
 ```
 
 This trait tells whether the comparison function `Compare` is likely to generate branchless code when comparing two instances of `T`. By default it considers that the following comparison functions are likely to be branchless:
@@ -118,6 +122,10 @@ This trait tells whether the comparison function `Compare` is likely to generate
 ```cpp
 template<typename Projection, typename T>
 struct is_probably_branchless_projection;
+
+template<typename Projection, typename T>
+constexpr bool is_probably_branchless_projection_v
+    = is_probably_branchless_projection<Projection, T>::value;
 ```
 
 This trait tells whether the projection function `Projection` is likely to generate branchless code when called with an instance of `T`. By default it considers that the following projection functions are likely to be branchless:
@@ -198,7 +206,7 @@ void inplace_merge(ForwardIterator first, ForwardIterator middle, ForwardIterato
 #include <cpp-sort/utility/is_callable.h>
 ```
 
-Provides the type trait [`is_callable`](http://en.cppreference.com/w/cpp/types/is_callable) which is equivalent to the one accepted into C++17. This file does not contain `is_nothrow_callable`, nor the variable templates that generally come with type traits. 
+Provides the type trait [`is_callable`](http://en.cppreference.com/w/cpp/types/is_callable) which is equivalent to the one accepted into C++17 under the name `is_invocable`. This file does not contain `is_nothrow_callable`, but does contain the variable template `is_callable_v`. 
 
 ### `is_in_pack`
 
