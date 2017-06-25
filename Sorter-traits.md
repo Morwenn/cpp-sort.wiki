@@ -136,6 +136,10 @@ When a sorter is adapted so that it may be used with several categories of itera
 ```cpp
 template<typename Sorter>
 using is_always_stable = typename sorter_traits<Sorter>::is_always_stable;
+
+template<typename Sorter>
+constexpr bool is_always_stable_v
+    = is_always_stable<Sorter>::value;
 ```
 
 This type trait is always either [`std::true_type`](http://en.cppreference.com/w/cpp/types/integral_constant) or `std::false_type` and tells whether a sorting algorithm is always [stable](https://en.wikipedia.org/wiki/Sorting_algorithm#Stability) or not. This information may be useful in some contexts, most notably to make sure that [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#stable_adapter) can use a stable sorter directly instead of artificially making it stable.
@@ -148,10 +152,13 @@ When a sorter adapter is used, the *resulting sorter* is stable if and only if i
 template<typename>
 struct is_stable;
 
-template<typename Sorter, typename Args>
+template<typename Sorter, typename Args> 
 struct is_stable<Sorter(Args...)>:
     sorter_traits<Sorter>::is_always_stable
 {};
+
+template<typename Arg>
+constexpr bool is_stable_v = is_stable<Arg>::value;
 ```
 
 This trait is a more flexible version of `is_always_stable`: it tells whether a given sorter will use a stable sorting algorithm when called with a specific set of parameters. I can be used as follows:
