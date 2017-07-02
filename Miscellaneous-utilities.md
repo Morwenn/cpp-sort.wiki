@@ -65,14 +65,6 @@ struct wrapper { int foo; };
 auto&& func = utility::as_function(&wrapper::foo);
 ```
 
-### `begin` and `end`
-
-```cpp
-#include <cpp-sort/utility/begin_end.h>
-```
-
-This header contains a set of functions similar to [`std::begin`](http://en.cppreference.com/w/cpp/iterator/begin) and [`std::end`](http://en.cppreference.com/w/cpp/iterator/end), except that they are enhanced to properly handle rvalues too: when given a temporary collection, they can return a mutable iterator, which might sometimes be needed. They are equivalent to the ones described in the Ranges TS and implemented in Eric Niebler's Ranges v3.
-
 ### Bit operations
 
 ```cpp
