@@ -19,7 +19,7 @@ Second, we need a dedicated selection sort to stably sort our new list class, wi
 namespace example
 {
     template<typename T, typename Allocator, typename Compare=std::less<>>
-    auto list_selection_sort(std::list<T, Allocator>& collection, Compare compare={})
+    auto list_selection_sort(list<T, Allocator>& collection, Compare compare={})
         -> void
     {
         auto&& comp = cppsort::utility::as_function(compare);
@@ -50,7 +50,7 @@ namespace example
     };
 
     template<typename T, typename Allocator, typename Compare=std::less<>>
-    auto sort(cppsort::selection_sorter, std::list<T, Allocator>& collection,
+    auto sort(cppsort::selection_sorter, list<T, Allocator>& collection,
               Compare compare={})
         -> void
     {
