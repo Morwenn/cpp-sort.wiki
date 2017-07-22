@@ -174,6 +174,31 @@ This header also provides additional function objects implementing basic unary o
 * `log`: returns the base 10 logarithm of the passed value.
 * `sqrt`: returns the square root of the passed value.
 
+Since C++17, the following utility is also available when some level of micro-optimization is needed:
+
+```cpp
+template<auto Function>
+struct function_constant
+{
+    using value_type = decltype(Function);
+
+    static constexpr value_type value = Function;
+
+    template<typename... Args>
+    constexpr auto operator()(Args&&... args) const
+        noexcept(noexcept(as_function(Function)(std::forward<Args>(args)...)))
+        -> decltype(as_function(Function)(std::forward<Args>(args)...));
+
+    constexpr operator value_type() const noexcept;
+};
+```
+
+This uility is modeled after [`std::integral_constant`](http://en.cppreference.com/w/cpp/types/integral_constant), but is different in that it takes its parameter as `template<auto>`, and `operator()` calls the wrapped value instead of returning it. The goal is to store function pointers and pointer to members "for free": they are only "stored" as a template parameter, which allows `function_constant` to be an empty class. This has two main advantages: `function_constant` can benefit from *Empty Base Class Optimization* since it weights virtually nothing, and it won't need to be pushed on the stack when passed to a function, while the wrapped pointer would have been if passed unwrapped. Unless you are micro-optimizing some specific piece of code, you shouldn't need this class.
+
+`is_probably_branchless_comparison` and `is_probably_branchless_projection` will correspond to `std::true_type` if the wrapped `Function` also gives `std::true_type`. Moreover, you can even specialize these traits for specific `function_constant` instanciations if you need even more performance.
+
+*Warning: `function_constant` is only avalaible since C++17.*
+
 ### `inplace_merge`
 
 ```cpp
