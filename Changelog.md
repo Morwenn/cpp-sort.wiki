@@ -14,6 +14,7 @@ This branch is based on the C++14 branch. There are fewer utility headers (repla
 
 **New features:**
 * `string_spread_sort` now accepts [`std::string_view`](http://en.cppreference.com/w/cpp/string/basic_string_view) and sometimes `std::wstring_view`
+* New [`function_constant`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) utility to micro-optimize functions pointers and class member pointers
 * The function pointer conversion operators of `sorter_facade` are now `constexpr` when possible
 
 **Performance improvements:**
