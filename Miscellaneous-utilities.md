@@ -56,7 +56,7 @@ auto as_comparison(Function&& func)
 
 `as_function` is an utility function borrowed from Eric Niebler's [Ranges v3](https://github.com/ericniebler/range-v3) library. This function takes a parameter and does what it can to return an object callable with the usual function call syntax. It is notably useful to transform a pointer to member data into a function taking an instance of the class and returning the member.
 
-To be more specific, `as_function` returns the passed object as is if it is already callalble with the usual function call syntax, and uses [`std::mem_fn`](http://en.cppreference.com/w/cpp/utility/functional/mem_fn) to wrap the passed object otherwise.
+To be more specific, `as_function` returns the passed object as is if it is already callable with the usual function call syntax, and uses [`std::mem_fn`](http://en.cppreference.com/w/cpp/utility/functional/mem_fn) to wrap the passed object otherwise. It is worth noting that when the original object is returned, its potential to be called in a `constexpr` context remains the same, which makes `as_function` superior to `std::invoke` in this regard.
 
 ```cpp
 struct wrapper { int foo; };
