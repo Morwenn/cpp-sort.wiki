@@ -21,10 +21,7 @@ This branch is based on the C++14 branch. There are fewer utility headers (repla
 * `merge_insertion_sorter` can be somewhat more performant when libstdc++'s [`bitmap_allocator`](https://gcc.gnu.org/onlinedocs/libstdc++/manual/bitmap_allocator.html) is available
 
 **Removed features:**
-* `<cpp-sort/utility/any_all.h>` is gone: [fold expressions](http://en.cppreference.com/w/cpp/language/fold) can be used instead
-* `<cpp-sort/utility/logical_traits.h>` is gone: the equivalent [standard logical type traits](http://en.cppreference.com/w/cpp/types) can be used instead
 * `<cpp-sort/utility/static_const.h>` is gone: [`inline` variables](http://en.cppreference.com/w/cpp/language/inline) can be used instead
-* `utility::void_t` is gone: [`std::void_t`](http://en.cppreference.com/w/cpp/types/void_t) can be used instead
 
 **Branch name:** `c++17`
 
