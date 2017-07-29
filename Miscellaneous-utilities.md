@@ -1,34 +1,4 @@
-The following utilities are available in the directory `cpp-sort/utility` and live in the namespace `cppsort::utility`. While not directly related to sorting, they might be useful.
-
-### The detection toolkit
-
-```cpp
-#include <cpp-sort/utility/detection.h>
-```
-
-**cpp-sort** implements the [detection toolkit](http://en.cppreference.com/w/cpp/experimental/is_detected) proposed by [N4502](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/n4502.pdf) which should be available in the Library Fundamentals TS v2.
-
-Since the documentation is already available online, it won't be repeated here. Note that this header also provides the types `void_t` and `nonesuch` which are used to implement the detection toolkit.
-
-*Warning: `utility::void_t` does not exist anymore in the C++17 branch; use `std::void_t` instead.*
-
-### `any` and `all`
-
-```cpp
-#include <cpp-sort/utility/any_all.h>
-```
-
-The `constexpr` functions `any` and `all` take several boolean parameters and respectively return whether any of them is `true` or whether all of them are `true`.
-
-```cpp
-template<typename... Bools>
-constexpr bool any(bool head, Bools... tail);
-
-template<typename... Bools>
-constexpr bool all(bool head, Bools... tail);
-```
-
-*Warning: this header does not exist anymore in the C++17 branch; use [fold expressions](http://en.cppreference.com/w/cpp/language/fold) instead.*
+The following utilities are available in the directory `cpp-sort/utility` and live in the namespace `cppsort::utility`. While not always directly related to sorting, they might be useful to solve common problems when writing and/or using sorters.
 
 ### `as_comparison` and `as_projection`
 
@@ -64,31 +34,6 @@ struct wrapper { int foo; };
 // and returning the value of its member foo
 auto&& func = utility::as_function(&wrapper::foo);
 ```
-
-### Bit operations
-
-```cpp
-#include <cpp-sort/utility/bitops.h>
-```
-
-Sometimes, algorithms need to perform some fast math operations and play with bits a bit, generally for sorting heuristics. This header exposes the bit operations used in the library, and some more for consistency.
-
-```cpp
-template<typename Integer>
-constexpr Integer log2(Integer n);
-```
-
-This function computes the [binary logarithm](https://en.wikipedia.org/wiki/Binary_logarithm) of the given integer. The binary logarithm of the size of a collection to sort is typically used as a heuristic by sorting algorithms to perform tasks a limited number of times before switching to another algorithm to allow optimizations but still guarantee that the algorithm will run in logarithmic time.
-
-```cpp
-template<typename Unsigned>
-constexpr Unsigned hyperceil(Unsigned n);
-
-template<typename Unsigned>
-constexpr Unsigned hyperfloor(Unsigned n);
-```
-
-These functions compute the [hyperfloor](http://math.stackexchange.com/a/1311232/36352) and the hyperceiling of a given integer, basically *2^floor(log2(n))* and *2^ceil(log2(n))*.
 
 ### Branchless traits
 
@@ -199,45 +144,6 @@ This uility is modeled after [`std::integral_constant`](http://en.cppreference.c
 
 *Warning: `function_constant` is only avalaible since C++17.*
 
-### `inplace_merge`
-
-```cpp
-#include <cpp-sort/utility/inplace_merge.h>
-```
-
-This function is similar to [`std::inplace_merge`](http://en.cppreference.com/w/cpp/algorithm/inplace_merge) except that it is aso allowed to work with forward iterators while the standard version only works with bidirectional iterators. Moreover, it has also been enhanced to accept a projection parameter. This function will try to allocate additional memory to merge the ranges, and will perform between n and n log n comparisons depending on the amount of memory it managed to allocate.
-
-```cpp
-template<
-    typename ForwardIterator,
-    typename Compare = std::less<>,
-    typename Projection = utility::identity
->
-void inplace_merge(ForwardIterator first, ForwardIterator middle, ForwardIterator last,
-                   Compare compare={}, Projection projection={});
-```
-
-### `is_callable`
-
-```cpp
-#include <cpp-sort/utility/is_callable.h>
-```
-
-Provides the type trait [`is_callable`](http://en.cppreference.com/w/cpp/types/is_callable) which is equivalent to the one accepted into C++17 under the name `is_invocable`. This file does not contain `is_nothrow_callable`, but does contain the variable template `is_callable_v`. 
-
-### `is_in_pack`
-
-```cpp
-#include <cpp-sort/utility/is_in_pack.h>
-```
-
-The variable template `is_in_pack<std::size_t Value, std::size_t... Values>` equals `true` if `Value` exists into the non-type template parameter pack `Values` and equals `false` otherwise.
-
-```cpp
-template<std::size_t Value, std::size_t... Values>
-constexpr bool is_in_pack = /* implementation-defined */;
-```
-
 ### `iter_move` and `iter_swap`
 
 ```cpp
@@ -257,16 +163,6 @@ template<typename Iterator>
 auto iter_swap(Iterator lhs, Iterator rhs)
     -> void;
 ```
-
-### Logical type traits
-
-```cpp
-#include <cpp-sort/utility/logical_traits.h>
-```
-
-This header contains reimplementations of the C++17 (and Library Fundamentals TS V2) logical type traits [`std::conjunction`](http://en.cppreference.com/w/cpp/types/conjunction), [`std::disjunction`](http://en.cppreference.com/w/cpp/types/disjunction) and [`std::negation`](http://en.cppreference.com/w/cpp/types/negation) as proposed by [P0013R1](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/p0013r1.html). The linked documentation already is pretty good, so it won't be repeated here.
-
-*Warning: this header does not exist anymore in the C++17 branch; use the corresponding standard traits instead.*
 
 ### `make_integer_range`
 
