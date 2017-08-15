@@ -6,6 +6,19 @@ Sorter adapters are the main reason for using sorter function objects instead of
 
 In this documentation, we will call *adapted sorters* the sorters passed to the adapters and *resulting sorter* the sorter class that results from the adaption of a sorter by an adapter. If not specified, the stability and the iterator category of the *resulting sorter* is that of the *adapted sorter* provided there is a single *adapted sorter*.
 
+In the C++17 branch, *sorter adapters* have been augmented with `explicit` constructors taking one or several sorters to take advantage of [deduction guides](http://en.cppreference.com/w/cpp/language/class_template_argument_deduction) so that they can be used in a function-like fashion. The following example illustrates how it simplifies their use:
+
+```cpp
+// C++14
+using sorter = indirect_adapter<quick_sorter>;
+constexpr auto sort = sorter{};
+
+// C++17
+constexpr auto sort = indirect_adapter(quick_sort);
+```
+
+It is worth nothing that *sorter adapters* currently do not store the passed *sorters* and thus don't play nice with *mutable sorters*. There are plans to properly handle *mutable sorters* too; you can track [the corresponding issue](https://github.com/Morwenn/cpp-sort/issues/104).
+
 ## Available sorter adapters
 
 The following sorter adapters and fixed-size sorter adapters are available in the library:
@@ -152,6 +165,8 @@ using sorter = cppsort::hybrid_adapter<
 >;
 ```
 
+*Warning: this adapter does note take advantage of deduction guides in the C++17 branch.*
+
 ### `stable_adapter`
 
 ```cpp
@@ -180,7 +195,7 @@ template<typename Sorter>
 struct make_stable;
 ```
 
-Contrary to `stable_adapter`, `make_stable` isn't meant to be specialized by end users.
+Contrary to `stable_adapter`, `make_stable` isn't meant to be specialized by end users. In the C++17 branch, `make_stable` like most of the other adapters to take advantage of deduction guides.
 
 ### `verge_adapter`
 
