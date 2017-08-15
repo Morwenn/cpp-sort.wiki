@@ -39,6 +39,8 @@ This branch is based on the C++14 branch. There are fewer utility headers (repla
     insertion_sort(collection, function_constant<&foo::bar>{});
     ```
 
+    It sometimes results in fewer indirections than a raw `&foo::bar`, and can be subject to *empty base class optimization* when stored
+
 * The function pointer conversion operators of `sorter_facade` are now `constexpr` when possible
 
 **Performance improvements:**
