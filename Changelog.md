@@ -14,7 +14,31 @@ This branch is based on the C++14 branch. There are fewer utility headers (repla
 
 **New features:**
 * `string_spread_sort` now accepts [`std::string_view`](http://en.cppreference.com/w/cpp/string/basic_string_view) and sometimes `std::wstring_view`
+
+* Sorter adapters have been updated to take advantage of deduction guides
+
+    ```cpp
+    // C++14
+    constexpr auto sort = schwartz_adapter<quick_sorter>{};
+    // C++17
+    constexpr auto sort = schwartz_adapter(quick_sort);
+    ```
+
+    This notably makes measures of presortedness more usable with the few sorter adapters that makes sense for them
+
+    ```cpp
+    // C++14
+    auto rem = indirect_adapter<decltype(probe::rem)>{};
+    // C++17
+    auto rem = indirect_adapter(probe::rem);
+    ```
+
 * New [`function_constant`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) utility to micro-optimize functions pointers and class member pointers
+
+    ```cpp
+    insertion_sort(collection, function_constant<&foo::bar>{});
+    ```
+
 * The function pointer conversion operators of `sorter_facade` are now `constexpr` when possible
 
 **Performance improvements:**
