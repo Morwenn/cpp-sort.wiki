@@ -24,7 +24,7 @@ This branch is based on the C++14 branch. There are fewer utility headers (repla
     constexpr auto sort = schwartz_adapter(quick_sort);
     ```
 
-    This notably makes measures of presortedness more usable with the few sorter adapters that makes sense for them
+    This notably makes measures of presortedness more usable with the few sorter adapters that make sense for them
 
     ```cpp
     // C++14
