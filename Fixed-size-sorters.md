@@ -31,11 +31,11 @@ Size | Comparison weight | Algorithm
 6 | 6912 | Merge-insertion sort
 7 | 62784 | Insertion sort*
 8 | 623232 | Insertion sort*
-9 | 6759936 | Merge-insertion sort**
-10 | 80121600 | Insertion sort*
-11 | 1022860800 | Insertion sort*
-12 | 15191884800 | [Double gnome sort*](https://github.com/Morwenn/cpp-sort/wiki/Original-research#double-insertion-sort)
-13 | 223752499200 | Double gnome sort*
+9 | 6759936 | Merge-insertion sort
+10 | 79937280 | Insertion sort*
+11 | 1020833280 | Insertion sort*
+12 | 15167554560 | [Double gnome sort*](https://github.com/Morwenn/cpp-sort/wiki/Original-research#double-insertion-sort)
+13 | 223436206080 | Double gnome sort*
 
 While `low_comparisons_sorter` is optimal from 0 through 8 with regard to the *comparison weight*, it is worth noting that [`merge_insertion_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Sorters#merge_insertion_sorter) performs fewer comparisons on average than some other specializations. However the algorithm is rather complex and has a high runtime cost, which makes it unsuitable for such a sorter, which seeks to provide tiny and fast algorithm.
 
