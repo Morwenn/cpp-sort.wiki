@@ -93,9 +93,6 @@ Computes the number of inversions in *X*, where an inversion corresponds to a pa
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
 | n log n     | n           | Forward       |
-| n²          | 1           | Forward       |
-
-`inv` will first try to allocate enough memory to use the linearithmic algorithm. If it fails to allocate enough memory, it falls back to the quadratic algorithm.
 
 ### *Max*
 
