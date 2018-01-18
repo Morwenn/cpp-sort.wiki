@@ -1,21 +1,15 @@
-As of today, **cpp-sort** is not versioned, it might someday become versioned if people actually start using it and feel that versions make it easier. This "changelog" isn't about the difference between the different versions, but between the main branches of the library.
+This page describes the features that change in **cpp-sort** depending on the norm with which it is compiled (C++14 or later); for a full changelog between actual releases, you can check the dedicated [releases page](https://github.com/Morwenn/cpp-sort/releases).
 
-# C++14 branch
+## C++17 features
 
-This is the main `master` branch. The other branches will be documented as addition/removal of features and changes of behaviour compared to this branch.
-
-**Branch name:** `master`
-
-**Compatible compilers:** g++5, clang++3.8
-
-# C++17 branch
-
-This branch is based on the C++14 branch. There are fewer utility headers (replaced by C++17 features), and the library code has been updated to use more C++17 features for greater good.
+When compiled with C++17, **cpp-sort** might gain a few additional features depending on the level of C++17 support provided by the compiler. The availability of most of the features depend on the presence of corresponding [feature-testing macros](http://open-std.org/JTC1/SC22/WG21/docs/papers/2017/p0096r5.html). The support for feature-testing macros being optional, it is possible that one of the features listed below isn't available even though the compiler is supposed to provide enough C++17 features to support it. If it is the case and it is a problem for you, don't hesitate to open an issue so that we can explicitly support the given compiler.
 
 **New features:**
-* `string_spread_sort` now accepts [`std::string_view`](http://en.cppreference.com/w/cpp/string/basic_string_view) and sometimes `std::wstring_view`
+* `string_spread_sort` now accepts [`std::string_view`](http://en.cppreference.com/w/cpp/string/basic_string_view) and sometimes `std::wstring_view`.
 
-* Sorter adapters have been updated to take advantage of deduction guides
+    This feature is made available through the check `__cplusplus > 201402L && __has_include(<string_view>)`.
+
+* Sorter adapters have been updated to take advantage of deduction guides:
 
     ```cpp
     // C++14
@@ -24,7 +18,7 @@ This branch is based on the C++14 branch. There are fewer utility headers (repla
     constexpr auto sort = schwartz_adapter(quick_sort);
     ```
 
-    This notably makes measures of presortedness more usable with the few sorter adapters that make sense for them
+    This notably makes measures of presortedness more usable with the few sorter adapters that make sense for them:
 
     ```cpp
     // C++14
@@ -33,22 +27,34 @@ This branch is based on the C++14 branch. There are fewer utility headers (repla
     auto rem = indirect_adapter(probe::rem);
     ```
 
-* New [`function_constant`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) utility to micro-optimize functions pointers and class member pointers
+    There is no specific check for this feature: it works out-of-the box when implicit deduction guides work.
+
+* New [`function_constant`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) utility to micro-optimize function pointers and class member pointers.
 
     ```cpp
     insertion_sort(collection, function_constant<&foo::bar>{});
     ```
 
-    It sometimes results in fewer indirections than a raw `&foo::bar`, and can be subject to *empty base class optimization* when stored
+    It sometimes results in fewer indirections than a raw `&foo::bar`, and can be subject to *empty base class optimization* when stored.
 
-* The function pointer conversion operators of `sorter_facade` are now `constexpr` when possible
+    This feature is available when the feature-testing macro `__cpp_nontype_template_parameter_auto` is defined.
+
+* The function pointer conversion operators of `sorter_facade` are now `constexpr` when possible.
+
+   This feature is made available through the check `__cpp_constexpr >= 201603`.
 
 **Performance improvements:**
-* `merge_insertion_sorter` can be somewhat more performant when libstdc++'s [`bitmap_allocator`](https://gcc.gnu.org/onlinedocs/libstdc++/manual/bitmap_allocator.html) is available
+* `merge_insertion_sorter` can be somewhat more performant when libstdc++'s [`bitmap_allocator`](https://gcc.gnu.org/onlinedocs/libstdc++/manual/bitmap_allocator.html) is available.
+
+    This improvement is made available through the check `__has_include(<ext/bitmap_allocator.h>)`, which means that it may also be available for non-standard pre-C++17 builds where `__has_include` is available.
+
+## C++17 branch
+
+This branch is a "clean" C++17 branch which assumes that all C++17 features are available in the current compiler & standard library. It gets rid of legacy features and simplifies the code where possible. It notably comes with every C++17 improvement described above.
 
 **Removed features:**
-* `<cpp-sort/utility/static_const.h>` is gone: [`inline` variables](http://en.cppreference.com/w/cpp/language/inline) can be used instead
+* `<cpp-sort/utility/static_const.h>` is gone: [`inline` variables](http://en.cppreference.com/w/cpp/language/inline) can be used instead.
 
 **Branch name:** `c++17`
 
-**Compatible compilers:** g++7, clang++5.0 (SVN)
+**Compatible compilers:** g++7, clang++5.0
