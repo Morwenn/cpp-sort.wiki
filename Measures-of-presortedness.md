@@ -1,5 +1,13 @@
 Also known as *measures of disorder*, the *measures of presortedness* are algorithms used to tell how much a sequence is already sorted, or how much disorder there is in it. Some adaptative sorting algorithms are known to take advantage of the order already present in a sequence, and happen to be "optimal" with regard to some measures of presortedness.
 
+Measures of presortedness were formally defined by Manilla in *Measures of presortedness and optimal sorting algorithms*. Instead of a formal definition, we will describe measures of presortedness in simpler terms:
+
+> A measure of presortedness is a function *M* associating a natural number to a given sequence *X* of elements in such a way that *M*(*X*) = 0 when *X* is already sorted, and the higher the result, the higher the disorder according to *M*.
+
+A few measures of presortedness described in the research papers actually return 1 when *X* is already sorted, thus violating the definition proposed above. We implement these measures in a such way that they return 0 instead, generally by subtracting 1 from the result of the described operation.
+
+---
+
 In **cpp-sort**, measures of presortedness are implemented as instances of some specific function objects; they take an iterable or a pair of iterators and return how much disorder there is in the sequence according to the measure. Just like sorters, measures of presortedness can handle custom comparison and projection functions, and with the same degree of freedom when it comes to how they can be called:
 
 ```cpp
