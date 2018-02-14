@@ -138,7 +138,7 @@ The measure of presortedness is slightly different from its original description
 | ----------- | ----------- | ------------- |
 | n           | 1           | Forward       |
 
-*New in version 2.1.0*
+*New in version 1.1.0*
 
 ### *Osc*
 
