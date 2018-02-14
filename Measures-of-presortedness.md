@@ -174,7 +174,7 @@ Computes the minimum number of elements that must be removed from *X* to obtain 
 #include <cpp-sort/probes/runs.h>
 ```
 
-Computes the number of ascending runs in *X* minus one. Its worst case returns *n* - 1 when *X* is sorted in reverse order.
+Computes the number of non-decreasing runs in *X* minus one. Its worst case returns *n* - 1 when *X* is sorted in reverse order.
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
