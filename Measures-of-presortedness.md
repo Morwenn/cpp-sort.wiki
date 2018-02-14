@@ -1,10 +1,16 @@
 Also known as *measures of disorder*, the *measures of presortedness* are algorithms used to tell how much a sequence is already sorted, or how much disorder there is in it. Some adaptative sorting algorithms are known to take advantage of the order already present in a sequence, and happen to be "optimal" with regard to some measures of presortedness.
 
-Measures of presortedness were formally defined by Manilla in *Measures of presortedness and optimal sorting algorithms*. Instead of a formal definition, we will describe measures of presortedness in simpler terms:
+Measures of presortedness were formally defined by Manilla in *Measures of presortedness and optimal sorting algorithms*. Here is the formal definition as reformulated by La rocca & Cantone in [*NeatSort - A practical adaptive agorithm*](https://arxiv.org/pdf/1407.6183.pdf):
 
-> A measure of presortedness is a function *M* associating a natural number to a given sequence *X* of elements in such a way that *M*(*X*) = 0 when *X* is already sorted, and the higher the result, the higher the disorder according to *M*.
+> Given two sequences *X* and *Y* of distinct elements, a measure of disorder *M* is a function that satisfies the following properties:
+>
+> 1. If *X* is sorted, then *M*(*X*) = 0
+> 2. If *X* and *Y* are order isomorphic, then *M*(*X*) = *M*(*Y*)
+> 3. If *X* is a subset of *Y*, then *M*(*X*) ≤ *M*(*Y*)
+> 4. If every element of *X* is smaller than every element of *Y*, then *M*(*X.Y*) ≤ *M*(*X*) + *M*(*Y*)
+> 5. *M*({*x*}.*X*) ≤ |*X*| + *M*(*X*) for every natural integer *X*
 
-A few measures of presortedness described in the research papers actually return 1 when *X* is already sorted, thus violating the definition proposed above. We implement these measures in a such way that they return 0 instead, generally by subtracting 1 from the result of the described operation.
+A few measures of presortedness described in the research papers actually return 1 when *X* is already sorted, thus violating the first property above. We implement these measures in a such way that they return 0 instead, generally by subtracting 1 from the result of the described operation.
 
 ---
 
