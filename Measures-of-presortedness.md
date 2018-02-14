@@ -122,6 +122,24 @@ Computes the maximum distance an element in *X* must travel to find its sorted p
 
 *Warning: this algorithm might be noticeably slower when the passed iterable is not random-access.*
 
+### *Mono*
+
+```cpp
+#include <cpp-sort/probes/mono.h>
+```
+
+Computes the number of non-increasing and non-decreasing runs in *X* minus one. Its worst case returns *n* / 2 - 1 when *X* is a sequence of elements that are alternatively greater then lesser than their previous neighbour.
+
+The measure of presortedness is slightly different from its original description in *Sort Rase* by Zhang, Meng and Liang:
+* It subtracts 1 from the number of runs, thus returning 0 when *X* is sorted
+* It explicitly handles non-increasing and non-decreasing runs, not only the strictly ascending or descending ones
+
+| Complexity  | Memory      | Iterators     |
+| ----------- | ----------- | ------------- |
+| n           | 1           | Forward       |
+
+*New in version 2.1.0*
+
 ### *Osc*
 
 ```cpp
