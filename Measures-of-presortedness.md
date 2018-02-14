@@ -1,6 +1,6 @@
-Also known as *measures of disorder*, the *measures of presortedness* are algorithms used to tell how much a sequence is already sorted, or how much disorder there is in it. Some adaptative sorting algorithms are known to take advantage of the order already present in a sequence, and happen to be "optimal" with regard to some measures of presortedness.
+Also known as *measures of disorder*, the *measures of presortedness* are algorithms used to tell how much a sequence is already sorted, or how much disorder there is in it. Some adaptive sorting algorithms are known to take advantage of the order already present in a sequence, and happen to be "optimal" with regard to some measures of presortedness.
 
-Measures of presortedness were formally defined by Manilla in *Measures of presortedness and optimal sorting algorithms*. Here is the formal definition as reformulated by La rocca & Cantone in [*NeatSort - A practical adaptive agorithm*](https://arxiv.org/pdf/1407.6183.pdf):
+Measures of presortedness were formally defined by Manilla in *Measures of presortedness and optimal sorting algorithms*. Here is the formal definition as reformulated by La rocca & Cantone in [*NeatSort - A practical adaptive algorithm*](https://arxiv.org/pdf/1407.6183.pdf):
 
 > Given two sequences *X* and *Y* of distinct elements, a measure of disorder *M* is a function that satisfies the following properties:
 >
@@ -146,7 +146,7 @@ The measure of presortedness is slightly different from its original description
 #include <cpp-sort/probes/osc.h>
 ```
 
-Computes the *Oscillation* measure described by Levcopoulos and Petersson in *Adaptative Heapsort*. Its worst case returns  (*n* * (*n* - 2) - 1) / 2 when the values in *X* are strongly oscillating.
+Computes the *Oscillation* measure described by Levcopoulos and Petersson in *Adaptive Heapsort*. Its worst case returns  (*n* * (*n* - 2) - 1) / 2 when the values in *X* are strongly oscillating.
 
 | Complexity  | Memory      | Iterators     |
 | ----------- | ----------- | ------------- |
