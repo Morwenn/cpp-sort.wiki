@@ -22,6 +22,8 @@ If the library throws any other exception, it will likely come from user code. T
 * Move & swap operations of the objects to sort
 * Operations of the iterators/containers passed to the algorithms
 
+**cpp-sort** makes no guarantee about the state of the passed collection when exception is thrown while an algorithm runs.
+
 ### Forward declarations
 
 **cpp-sort** ships with a header that includes the forward declarations for the library's main components.
