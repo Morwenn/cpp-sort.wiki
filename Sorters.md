@@ -81,7 +81,7 @@ Implements a [drop-merge sort](https://github.com/emilk/drop-merge-sort).
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n           | n log n     | n log n     | n           | No          | Bidirectional |
 
-Drop-merge sort is a [*Rem*-adaptative](https://github.com/Morwenn/cpp-sort/wiki/Measures-of-presortedness#rem) sorting algorithm. While it is not as good as other sorting algorithms to sort shuffled data, it is excellent when more than 80% of the data is already ordered according to *Rem*.
+Drop-merge sort is a [*Rem*-adaptive](https://github.com/Morwenn/cpp-sort/wiki/Measures-of-presortedness#rem) sorting algorithm. While it is not as good as other sorting algorithms to sort shuffled data, it is excellent when more than 80% of the data is already ordered according to *Rem*.
 
 ### `grail_sorter<>`
 
@@ -166,7 +166,7 @@ Implements a [merge sort](https://en.wikipedia.org/wiki/Merge_sort).
 | n log n     | n log n     | n log n     | n           | Yes         | Forward       |
 | n log n     | n log n     | n log² n    | log n       | Yes         | Forward       |
 
-When additional memory is available, `merge_sorter` runs in O(n log n), however if there is no additional memory available, it uses a O(n log² n) algorithm instead. The merging algorithm is memory adaptative, so even if it can only allocate a bit of memory instead of all the memory it needs, it will still take advantage of this additional memory.
+When additional memory is available, `merge_sorter` runs in O(n log n), however if there is no additional memory available, it uses a O(n log² n) algorithm instead. The merging algorithm is memory adaptive, so even if it can only allocate a bit of memory instead of all the memory it needs, it will still take advantage of this additional memory. This memory scheme means that this sorter can't throw `std::bad_alloc`.
 
 This sorter also has the following dedicated algorithms when used together with [`container_aware_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#container_aware_adapter):
 
@@ -190,6 +190,8 @@ Implements a [pattern-defeating quicksort](https://github.com/orlp/pdqsort).
 | n           | n log n     | n log n     | log n       | No          | Random-access |
 
 `pdq_sorter` uses a more performant partitioning algorithm under the hood if the comparison and projection functions generate branchless code. You can provide this information to the algorithm by specializing the library's [branchless traits](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#branchless-traits) for the given comparison/type or projection/type pairs if they aren't arleady handled natively by the library.
+
+This sorter can't throw `std::bad_alloc`.
 
 ### `poplar_sorter`
 
@@ -216,6 +218,8 @@ Implements a simple median-of-9 [quicksort](https://en.wikipedia.org/wiki/Quicks
 | Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n           | n log n     | n²          | log n       | No          | Forward       |
+
+This sorter can't throw `std::bad_alloc`.
 
 ### `selection_sorter`
 
@@ -273,6 +277,8 @@ The adapter [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-a
 
 `std::sort` and `std::stable_sort` are likely not able to handle proxy iterators, therefore trying to use `std_sorter` with code that relies on proxy iterators (*e.g.* [`schwartz_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#schwartz_adapter)) is deemed to cause errors. However, some standard libraries provide overloads of standard algorithms for some containers; for example, libc++ has an overload of `std::sort` for bit iterators, which means that `std_sorter` could the the best choice to sort an [`std::vector<bool>`](http://en.cppreference.com/w/cpp/container/vector_bool).
 
+This sorter can't throw `std::bad_alloc`.
+
 ### `tim_sorter`
 
 ```cpp
@@ -301,7 +307,7 @@ Implements a pdqsort-backed [vergesort](https://github.com/Morwenn/vergesort).
 | n           | n log n     | n log n           | log n       | No          | Random-access |
 | n           | n log n     | n²                | n           | No          | Bidirectional |
 
-Vergesort is a [*Runs*-adaptative](https://github.com/Morwenn/cpp-sort/wiki/Measures-of-presortedness#runs) algorithm (including descending runs) as long as the size of those runs is greater than *n / log n*; when the runs are smaller, it falls back to pdqsort.
+Vergesort is a [*Runs*-adaptive](https://github.com/Morwenn/cpp-sort/wiki/Measures-of-presortedness#runs) algorithm (including descending runs) as long as the size of those runs is greater than *n / log n*; when the runs are smaller, it falls back to pdqsort.
 
 Since vergesort uses `std::inplace_merge`, it may use additional memory if any is available, in which case it is O(n log n). If there isn't much extra memory available, it may still require O(log n) extra memory (and thus raise an `std::bad_alloc` if there isn't that much memory available), and the complexity will be O(n log n log log n) instead. It shouldn't happen that much, and the additional *log log n* factor can probably be ignored for any real-world use.
 
