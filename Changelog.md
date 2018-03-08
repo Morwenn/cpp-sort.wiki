@@ -1,4 +1,4 @@
-This page describes the features that change in **cpp-sort** depending on the norm with which it is compiled (C++14 or later); for a full changelog between actual releases, you can check the dedicated [releases page](https://github.com/Morwenn/cpp-sort/releases).
+This page describes the features that change in **cpp-sort** depending on the C++ version with which it is compiled (C++14 or later); for a full changelog between actual releases, you can check the dedicated [releases page](https://github.com/Morwenn/cpp-sort/releases).
 
 ## C++17 features
 
