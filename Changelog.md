@@ -27,7 +27,7 @@ When compiled with C++17, **cpp-sort** might gain a few additional features depe
     auto rem = indirect_adapter(probe::rem);
     ```
 
-    There is no specific check for this feature: it works out-of-the box when implicit deduction guides work.
+    There is no specific check for this feature: the sorter adpater constructors have been written in such a way that implicit deduction guides work out-of-the-box.
 
 * New [`function_constant`](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#miscellaneous-function-objects) utility to micro-optimize function pointers and class member pointers.
 
