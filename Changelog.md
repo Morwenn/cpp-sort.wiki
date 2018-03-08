@@ -53,7 +53,7 @@ When compiled with C++17, **cpp-sort** might gain a few additional features depe
 This branch is a "clean" C++17 branch which assumes that all C++17 features are available in the current compiler & standard library. It gets rid of legacy features and simplifies the code where possible. It notably comes with every C++17 improvement described above.
 
 **Removed features:**
-* `<cpp-sort/utility/static_const.h>` is gone: [`inline` variables](http://en.cppreference.com/w/cpp/language/inline) can be used instead.
+* `<cpp-sort/utility/static_const.h>` is gone: [`inline` variables](http://en.cppreference.com/w/cpp/language/inline) should be used instead.
 
 **Branch name:** `c++17`
 
