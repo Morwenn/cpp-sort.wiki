@@ -57,4 +57,4 @@ This branch is a "clean" C++17 branch which assumes that all C++17 features are 
 
 **Branch name:** `c++17`
 
-**Compatible compilers:** g++7, clang++5.0
+**Compatible compilers:** g++7.1, clang++6.0
