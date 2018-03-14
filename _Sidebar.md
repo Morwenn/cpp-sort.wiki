@@ -1,6 +1,6 @@
 * [[Home]]
 * Sorting library
-    * [[Library concepts]]
+    * [[Library nomenclature]]
     * [[Sorting functions]]
     * [[Sorters]]
     * [[Fixed-size sorters]]
