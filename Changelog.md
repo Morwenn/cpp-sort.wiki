@@ -48,6 +48,11 @@ When compiled with C++17, **cpp-sort** might gain a few additional features depe
 
     This improvement is made available through the check `__has_include(<ext/bitmap_allocator.h>)`, which means that it may also be available for non-standard pre-C++17 builds where `__has_include` is available.
 
+**Correctness improvements:**
+* Some handy C++17 type traits such as `std::is_invocable` are manually reimplemented in C++14 mode while they are used as is in C++17 mode if available. It's likely that the C++17 implementation covers more corner cases and is thus more often correct than the manual C++14 implementation.
+
+    The C++17 traits are used as is when the feature-test macro `__cpp_lib_is_invocable` is defined.
+
 ## C++17 branch
 
 This branch is a "clean" C++17 branch which assumes that all C++17 features are available in the current compiler & standard library. It gets rid of legacy features and simplifies the code where possible. It notably comes with every C++17 improvement described above.
