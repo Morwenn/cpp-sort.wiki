@@ -184,8 +184,6 @@ Computes the minimum number of elements that must be removed from *X* to obtain 
 | ----------- | ----------- | ------------- |
 | n log n     | n           | Forward       |
 
-*Warning: this algorithm might be noticeably slower when the passed iterable is not random-access.*
-
 ### *Runs*
 
 ```cpp
