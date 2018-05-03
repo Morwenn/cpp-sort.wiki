@@ -203,7 +203,7 @@ Implements a *poplar sort*, which is a heapsort derivate described by Coenraad B
 
 | Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| n long n    | n log n     | n log n     | log n       | No          | Random-access |
+| n log n     | n log n     | n log n     | log n       | No          | Random-access |
 
 This sorter is a bit faster or a bit slower than `smooth_sorter` depending on the patterns in the data to sort. I don't think it has any real advantage over `heap_sorter` in production code.
 
