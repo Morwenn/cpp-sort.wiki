@@ -1,5 +1,16 @@
 While most of **cpp-sort**'s algorithms are actually taken from other open-source projects, and/or naive implementations of well-known sorting algorithms, it also contains a bit of original research. Most of the things described here are far from being ground-breaking discoveries, but even slight improvements to known algorithms deserve to at least be documented so that they can be reused, so... here we go.
 
+### Of iterator categories & algorithms complexity
+
+One of the main observations which naturally occured as long as I was putting together this library was about the best complexity tradeoffs between running and memory depending on the iterator categories of the different sorting algorithms (only taking comparison sorts into account):
+* Algorithms that work on random-access iterators can run in O(n log n) time with O(1) extra memory, and can even be stable with such guarantees (block sort being the best example)
+* Algorithms that work on bidirectional iterators can run in O(n log n) time with O(n) extra memory (mergesort), or in O(n log²n) with O(1) extra memory (mergesort with in-place merge), and can be stable in both cases
+* Algorithms that work on forward iterators have the same known bounds since mergesort also works with them
+* Quicksort provides an interesting middle ground for forward and bidirectional iterators, running in O(n²) with O(log n) extra memory, but actually performing around n log n operations on most patterns (`std::nth_element` requires random-access iterators to run in O(n) time, so picking the median as a pivot isn't possible in reasonable time)
+* Taking advantage of the list data structure allows for sorting algorithms running in O(n log n) time with O(log n) extra memory, be it for stable sorting (mergesort) or unstable sorting (melsort), but those techniques can't be generically retrofitted to generically work with bidirectional iterators
+
+Now, those observations/claims are there to be challenged: if you know of any comparison sorting algorithm that runs on bidirectional iterators in O(n log n) with O(1) extra memory, don't hesitate to be the ones challenging those claims :)
+
 ### Vergesort
 
 The vergesort is a new sorting algorithm which combines merge operations on almost sorted data, and falls back to a [pattern-defeating quicksort][1] when the data is not sorted enough. Just like TimSort, it achieves linear time on some patterns, generally for almost sorted data, and should never be worse than O(n log n) in the worst case. This last statement has not been proven, but the many benchmarks show that it is only slightly slower than a pattern-defeating quicksort for shuffled data, which is its worst case, so...
