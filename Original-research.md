@@ -4,12 +4,12 @@ While most of **cpp-sort**'s algorithms are actually taken from other open-sourc
 
 One of the main observations which naturally occured as long as I was putting together this library was about the best complexity tradeoffs between running and memory depending on the iterator categories of the different sorting algorithms (only taking comparison sorts into account):
 * Algorithms that work on random-access iterators can run in O(n log n) time with O(1) extra memory, and can even be stable with such guarantees (block sort being the best example)
-* Algorithms that work on bidirectional iterators can run in O(n log n) time with O(n) extra memory (mergesort), or in O(n log²n) with O(1) extra memory (mergesort with in-place merge), and can be stable in both cases
-* Algorithms that work on forward iterators have the same known bounds since mergesort also works with them
-* Quicksort provides an interesting middle ground for forward and bidirectional iterators, running in O(n²) with O(log n) extra memory, but actually performing around n log n operations on most patterns (`std::nth_element` requires random-access iterators to run in O(n) time, so picking the median as a pivot isn't possible in reasonable time)
+* Unstable algorithms that work on bidirectional iterators can run in O(n log n) time with O(1) extra memory: QuickMergeSort can be implemented with a bottom-up mergesort and a raw median-of-medians algorithms (with the introselect mutual recursion)
+* Stable algorithms that work on bidirectional iterators can run in O(n log n) time with O(n) extra memory (mergesort), or in O(n log²n) with O(1) extra memory (mergesort with in-place merge)
+* Algorithms that work on forward iterators have the same known bounds than the ones that work with bidirectional iterators
 * Taking advantage of the list data structure allows for sorting algorithms running in O(n log n) time with O(1) extra memory, be it for stable sorting (mergesort) or unstable sorting (melsort), but those techniques can't be generically retrofitted to generically work with bidirectional iterators
 
-Now, those observations/claims are there to be challenged: if you know of any comparison sorting algorithm that runs on bidirectional iterators in O(n log n) with O(1) extra memory, don't hesitate to be the ones challenging those claims :)
+Now, those observations/claims are there to be challenged: if you know of any stable comparison sorting algorithm that runs on bidirectional iterators in O(n log n) with O(1) extra memory, don't hesitate to be the ones challenging those claims :)
 
 ### Vergesort
 
