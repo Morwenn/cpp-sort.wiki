@@ -244,7 +244,7 @@ Despite the name, this sorter actually implements some flavour of introsort: if 
 
 This sorter can't throw `std::bad_alloc`.
 
-*New in version 1.2.0:* `quick_sorter` used to run in O(n²), but a fallback to median-of-medians pivot selection was introduced to make it run in O(n log n), the tradeoff being the log²n space used by stack recursion (as opposed to the previous log n one).
+*Changed in version 1.2.0:* `quick_sorter` used to run in O(n²), but a fallback to median-of-medians pivot selection was introduced to make it run in O(n log n), the tradeoff being the log²n space used by stack recursion (as opposed to the previous log n one).
 
 ### `selection_sorter`
 
