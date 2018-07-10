@@ -118,6 +118,8 @@ class out_of_place_adapter;
 
 The *resulting sorter* accepts forward iterators, and the iterator category of the *adapted sorter* does not matter.
 
+*New in version 1.2.0*
+
 ### `schwartz_adapter`
 
 ```cpp
