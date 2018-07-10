@@ -103,6 +103,21 @@ class indirect_adapter;
 
 The *resulting sorter* only accepts random-access iterators, but the iterator category of the *adapted sorter* does not matter. Note that this algorithm performs even fewer move operations than [`low_moves_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters#low_moves_sorter), but at the cost of a higher constant factor that may not always be worth it for small collections.
 
+### `out_of_place_adapter`
+
+```cpp
+#include <cpp-sort/adapters/out_of_place_adapter.h>
+```
+
+This adapter is a straigthforward solution to sort forward iterators or bidirectional iterators fast: it moves the elements of the collection to sort to a buffer, sorts the buffer with the *adapted sorter*, then moves the sorted elements back to the original collection. If memory use isn't an issue it allows to use the fastest random-access sorters to sort any collection.
+
+```cpp
+template<typename Sorter>
+class out_of_place_adapter;
+```
+
+The *resulting sorter* accepts forward iterators, and the iterator category of the *adapted sorter* does not matter.
+
 ### `schwartz_adapter`
 
 ```cpp
