@@ -370,6 +370,7 @@ This sorter works with any type satisfying the trait `std::is_integral`. It can 
 
 Even though it isn't based on comparison, `ska_sorter` can sort a variety of types in ascending order:
 * Any type satisfying the trait `std::is_integral`.
+* `signed __int128` and `unsigned __int128` when available, even when they don't satisfy `std::is_integral`.
 * `float` and `double` if they satisfy the trait `std::numeric_limits::is_iec559`, and if their sizes are respectively the same as those of `std::uint32_t` and `std::uin64_t`.
 * Any `std::pair` or `std::tuple` provided the return type of `std::get<>` is also handled by `ska_sort`.
 * Any type implementing `operator[]` provided its return type is also handled by `ska_sort` (this includes standard strings and random-access collections).
