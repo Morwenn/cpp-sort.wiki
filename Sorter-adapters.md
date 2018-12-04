@@ -96,12 +96,16 @@ This adapter implements an indirect sort: a sorting algorithm that actually sort
 
 Note that `indirect_adapter` provides a rather good exception guarantee: as long as the collection of iterators is being sorted, if an exception is thrown, the collection to sort will remain in its original state. However, it doesn't provide the *strong exception guarantee* since exceptions could still be thrown when the elements are moved to their sorted position.
 
+In C++17 mode, `indirect_adapter` returns the result of the *adapted sorter* if any.
+
 ```cpp
 template<typename Sorter>
 class indirect_adapter;
 ```
 
 The *resulting sorter* only accepts random-access iterators, but the iterator category of the *adapted sorter* does not matter. Note that this algorithm performs even fewer move operations than [`low_moves_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters#low_moves_sorter), but at the cost of a higher constant factor that may not always be worth it for small collections.
+
+*Changed in 1.3.0:* `indirect_adapter` now returns the result of the *adapted sorter* in C++17 mode.
 
 ### `out_of_place_adapter`
 
@@ -110,6 +114,8 @@ The *resulting sorter* only accepts random-access iterators, but the iterator ca
 ```
 
 This adapter is a straigthforward solution to sort forward iterators or bidirectional iterators fast: it moves the elements of the collection to sort to a buffer, sorts the buffer with the *adapted sorter*, then moves the sorted elements back to the original collection. If memory use isn't an issue it allows to use the fastest random-access sorters to sort any collection.
+
+In C++17 mode, `out_of_place_adapter` returns the result of the *adapted sorter* if any.
 
 ```cpp
 template<typename Sorter>
@@ -120,6 +126,8 @@ The *resulting sorter* accepts forward iterators, and the iterator category of t
 
 *New in version 1.2.0*
 
+*Changed in 1.3.0:* `out_of_place_adapter` now returns the result of the *adapted sorter* in C++17 mode.
+
 ### `schwartz_adapter`
 
 ```cpp
@@ -127,6 +135,8 @@ The *resulting sorter* accepts forward iterators, and the iterator category of t
 ```
 
 This adapter implements a [Schwartzian transform](https://en.wikipedia.org/wiki/Schwartzian_transform) that helps to reduce the runtime cost when projections are expensive. A regular sorting algorithm generally projects elements on-the-fly during a comparison, that is, every time a sorting algorithm performs a comparison, it projects both operands before comparing the results, which is ok when the projection operation is cheap, but which might become a problem when the projection is more expensive. A sorter wrapped into `schwartz_adapter` will instead precompute the projection for every element in the collection to sort, then sort the original collection according to the projected elements. Compared to a raw sorter, it requires O(n) additional space to store the projected elements.
+
+`schwartz_adapter` returns the result of the *adapted sorter* if any.
 
 ```cpp
 template<typename Sorter>
@@ -136,6 +146,8 @@ struct schwartz_adapter;
 The mechanism used to synchronize the collection of projected objects with the original collection during the sort might be too expensive when the projection is cheap. When in doubt, time things before drawing conclusions.
 
 *Warning: a sorter wrapped into `schwartz_adapter` is only guaranteed to work if it properly handles proxy iterators.*
+
+*Changed in 1.3.0:* `schwartz_adapter` now returns the result of the *adapted sorter*.
 
 ### `self_sort_adapter`
 
