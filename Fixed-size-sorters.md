@@ -108,4 +108,5 @@ One of the main advantages of sorting networks is the fixed number of CEUs requi
 *Note:* don't be fooled by the name; none of the algorithms in this fixed-size sorter explicitly perform any operation in parallel. Everything is sequential. The algorithms are but long sequences of compare-exchange units.
 
 *Changed in 1.2.0:* sorting 21 inputs requires 100 CEUs instead of 101.
+
 *Changed in 1.3.0:* sorting 23, 24, 25 and 26 inputs respectively require 115, 120, 132 and 139 CEUs instead of 116, 121, 133 and 140.
