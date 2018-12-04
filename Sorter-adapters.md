@@ -33,6 +33,8 @@ Sorters in **cpp-sort** are typically container-agnostic: they only care about i
 
 `container_aware_adapter` is a tool that allows to make the wrapped sorter container-aware and to use dedicated algorithms when sorting known containers. For example, when given an `std::list`, `container_aware_adapter<selection_sorter>` will use a dedicated algorithm that stably sorts the list with O(1) splice operations.
 
+`container_aware_adapter` returns the result of the *adapted sorter* if any.
+
 ```cpp
 template<typename Sorter>
 struct container_aware_adapter;
@@ -81,6 +83,8 @@ using general_purpose_sorter = hybrid_adapter<
 ```
 
 This adapter uses `cppsort::iterator_category` to check the iterator category of the sorters to aggregate. Therefore, if you write a sorter and want it to be usable with `hybrid_adapter`, you will need your sorter to provide an `iterator_category` type alias corresponding to one of the standard iterator tags. If you write specific sorters that only work with some specific types, you might want to SFINAE out the overloads of `operator()` when they are not valid instead of triggering a hard error. Doing so will allow to use them with fallback sorters in `hybrid_adapter` to handle the cases where the type to sort cannot be handled by your sorter.
+
+`hybrid_adapter` returns the result of the *adapted sorter* called if any.
 
 If `hybrid_adapter` is wrapped into [`stable_adapter`](https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#stable_adapter), it wraps every *adapted sorter* into `stable_adapter`, forwarding it to better get the specific behaviour f some sorters or adapters when wrapped into it.
 
@@ -159,6 +163,8 @@ This adapter takes a sorter and, if the collection to sort has a suitable `sort`
 
 This sorter adapter allows to support out-of-the-box sorting for `std::list` and `std::forward_list` as well as other user-defined classes that implement a `sort` method with a compatible interface.
 
+`self_sort_adapter` returns the result of the *adapted sorter* if any.
+
 ```cpp
 template<typename Sorter>
 struct self_sort_adapter;
@@ -205,6 +211,8 @@ using sorter = cppsort::hybrid_adapter<
 ```
 
 This adapter takes a sorter and alters its behavior (if needed) to produce a stable sorter. It does so by associating every element of the collection to sort to its starting position and, whenever two elements compare equivalent, the algorithm uses the starting position of the compared elements to make sure that their relative starting positions are preserved. Compared to a raw sorter, it requires O(n) additional space to store the starting positions.
+
+`stable_adapter` returns the result of the *adapted sorter* if any.
 
 ```cpp
 template<typename Sorter>
