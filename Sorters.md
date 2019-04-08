@@ -281,6 +281,25 @@ Implements a [smoothsort](https://en.wikipedia.org/wiki/Smoothsort).
 
 While the complexity guarantees of this algorithm are optimal, this smoothsort isn't actually *performant* in practice. Except for some specific patterns (where `tim_sorter`, `pdq_sorter` or `verge_sorter` are still faster anyway), it is always almost twice as slow as `heap_sorter`. Huge collections and/or huge objects may make a difference, but I have yet to see a case where this is a useful sorting algorithm.
 
+### `split_sorter`
+
+```cpp
+#include <cpp-sort/sorters/split_sorter.h>
+```
+
+Implements an in-place *SplitSort* as descirbed in *Splitsort—an adaptive sorting algorithm* by Levcopoulos and Petersson. This library implements the simpler "in-place" version of the algorithm described in the paper.
+
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | n           | No          | Random-Access |
+
+SplitSort is a [*Rem*-adaptive](https://github.com/Morwenn/cpp-sort/wiki/Measures-of-presortedness#rem) sorting algorithm and shares many similarities with drop-merge sort but has the following differences:
+* It only works with random-access iterators.
+* While it uses O(n) extra memory to merge some elements, it can run perfectly fine with O(1) extra memory.
+* Benchmarks shows that drop-merge sort is better when few elements aren't in place, but SplitSort has a lower overhead on random data while still performing better than most general-purpose sorting algorithms when the data is already somewhat sorted.
+
+*New in version 1.4.0*
+
 ### `std_sorter`
 
 ```cpp
