@@ -149,7 +149,7 @@ Implements the Ford-Johnson merge-insertion sort. I am no researcher and I could
 
 | Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
-| ?           | ?           | ?           | ?           | No          | Random-access |
+| ?           | n log n     | n log n     | ?           | No          | Random-access |
 
 It is worth noting that the algorithm uses GNU's [`bitmap_allocator`](https://gcc.gnu.org/onlinedocs/libstdc++/manual/bitmap_allocator.html) when possible at some places instead of the default allocator. I noticed speed improvements up to 25%, but that still doesn't make the algorithm anywhere near fast.
 
