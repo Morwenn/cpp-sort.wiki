@@ -49,18 +49,16 @@ If the library throws any other exception, it will likely come from user code. T
 
     This means that some of the library's algorithms can actually perform self-swap operations, and it is the responsibility of the author of the class `T` to make sure that such code works as expected.
 
-*Note: in the current state of things, the library still hasn't been updated to avoid self-move operations (see [issue #141][141]). This guarantee should become effective for the next update.*
+*New in version 1.4.0*
 
 ### Miscellaneous
 
 This wiki also includes a small section about the [[original research|Original research]] that happened during the conception of the library and the results of this research. While it is not needed to understand how the library works or how to use it, it may be of interest if you want to discover new things about sorting.
 
-If you ever feel that this wiki is incomplete, that needs more examples or more detailed explanation about stuff, you are welcome to report it and/or contribute.
+If you ever feel that this wiki is incomplete, that it needs more examples or more detailed explanation about stuff, you are welcome to report it and/or contribute.
 
 *Always keep in mind that even if the library does contain production-ready algorithms, many of them are also experimental algorithms taken straight from research papers and reimplemented from scratch. If you are only interested in usable algorithms, you should look at the ones analyzed in the [[benchmarks]].*
 
 Hope you have fun!
 
-
-  [141]: https://github.com/Morwenn/cpp-sort/issues/141
   [swappable]: http://eel.is/c++draft/concept.swappable
