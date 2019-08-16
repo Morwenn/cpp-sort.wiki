@@ -106,6 +106,8 @@ struct grail_sorter;
 
 Whether this sorter works with types that are not default-constructible depends on the memory allocation strategy of the buffer provider. The default specialization works with such types.
 
+*Changed in version 1.5.0:* `grail_sorter` now handles comparison and projection objects that aren't default-constructible.
+
 ### `heap_sorter`
 
 ```cpp
@@ -336,6 +338,8 @@ Implements a [timsort](https://en.wikipedia.org/wiki/Timsort).
 | n           | n log n     | n log n     | n           | Yes         | Random-access |
 
 While the sorting algorithm is stable and the complexity guarantees are good enough, this sorter is rather slow compared to the some other ones when the data distribution is random. That said, it would probably be a good choice when comparing data is expensive, but moving it is inexpensive (this is the use case for which it was designed).
+
+*Changed in version 1.5.0:* `tim_sorter` now handles comparison and projection objects that aren't default-constructible.
 
 ### `verge_sorter`
 
