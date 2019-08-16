@@ -17,7 +17,14 @@ constexpr auto sort = sorter{};
 constexpr auto sort = indirect_adapter(quick_sort);
 ```
 
-It is worth nothing that *sorter adapters* currently do not store the passed *sorters* and thus don't play nice with *mutable sorters*. There are plans to properly handle *mutable sorters* too: you can track [the corresponding issue](https://github.com/Morwenn/cpp-sort/issues/104).
+Most of the library's *sorter adapters* can store the passed *sorters* in their internals, allowing them to use adapt *stateful sorters*. Unless explicitly mentioned otherwise in an adapter's description, it is safe to assume that the *sorter adapters* in the library have the following properties:
+* The *sorter adapter* stores a copy of every passed sorters in its internals and uses those copy when needed. If every *original sorter* is empty and default-constructible, then the *sorter adapter* is also empty and default-constructible. 
+* If the *sorter adapter* adapts a single *sorter*, then it has a member function called `get()` which returns a reference to the internal *sorter* whose reference and `const` qualifications match those of the *sorter adapter* instance. If the *sorter adapter* is empty and default-constructible, then a default-constructed instance of the type of the *original sorter* is returned instead.
+* If the *sorter adapter* is empty and default-constructible, then it can be converted to any function pointer whose signature matches that of its `operator()`.
+
+It is worth noting that in the current state of things, sorters & adapters are expected to have a `const operator()`, and thus don't play nice with *mutable sorters*. There are plans to properly handle *mutable sorters* in the future: you can track [the corresponding issue](https://github.com/Morwenn/cpp-sort/issues/104).
+
+*Changed in version 1.5.0:* adapters can store the sorters they adapt, enabling the use of *stateful sorters*. The overall semantics of sorters and adapters have evolved accordingly.
 
 ## Available sorter adapters
 
@@ -92,7 +99,7 @@ If `hybrid_adapter` is wrapped into [`stable_adapter`](https://github.com/Morwen
 
 The *resulting sorter*'s `is_always_stable` is `std::true_type` if and only if every *adapted sorter*'s `is_always_stable` is `std::true_type`. `is_stable` is specialized so that it will return the stability of the called *adapted sorter* with the given parameters. The iterator category of the *resulting sorter* is the most permissive iterator category among the *adapted sorters*.
 
-*Changed in 1.4.0:* nested `hybrid_adapter<A, hybrid_adapter<B, C>, D>` now unwrap to `hybrid_adapter<A, B, C, D>`.
+*Changed in version 1.4.0:* nested `hybrid_adapter<A, hybrid_adapter<B, C>, D>` now unwrap to `hybrid_adapter<A, B, C, D>`.
 
 ### `indirect_adapter`
 
@@ -113,7 +120,7 @@ class indirect_adapter;
 
 The *resulting sorter* only accepts random-access iterators, but the iterator category of the *adapted sorter* does not matter. Note that this algorithm performs even fewer move operations than [`low_moves_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters#low_moves_sorter), but at the cost of a higher constant factor that may not always be worth it for small collections.
 
-*Changed in 1.3.0:* `indirect_adapter` now returns the result of the *adapted sorter* in C++17 mode.
+*Changed in version 1.3.0:* `indirect_adapter` now returns the result of the *adapted sorter* in C++17 mode.
 
 ### `out_of_place_adapter`
 
@@ -134,7 +141,7 @@ The *resulting sorter* accepts forward iterators, and the iterator category of t
 
 *New in version 1.2.0*
 
-*Changed in 1.3.0:* `out_of_place_adapter` now returns the result of the *adapted sorter* in C++17 mode.
+*Changed in version 1.3.0:* `out_of_place_adapter` now returns the result of the *adapted sorter* in C++17 mode.
 
 ### `schwartz_adapter`
 
@@ -155,7 +162,7 @@ The mechanism used to synchronize the collection of projected objects with the o
 
 *Warning: a sorter wrapped into `schwartz_adapter` is only guaranteed to work if it properly handles proxy iterators.*
 
-*Changed in 1.3.0:* `schwartz_adapter` now returns the result of the *adapted sorter*.
+*Changed in version 1.3.0:* `schwartz_adapter` now returns the result of the *adapted sorter*.
 
 ### `self_sort_adapter`
 
@@ -207,6 +214,8 @@ using sorter = cppsort::hybrid_adapter<
 ```
 
 *Warning: this adapter does note take advantage of the C++17 deduction guides.*
+
+*Warning: this adapter only supports default-constructible stateless sorters.*
 
 ### `stable_adapter`
 
