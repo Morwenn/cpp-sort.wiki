@@ -33,7 +33,7 @@ Additionally, the type trait `refined_t` allows to easily deduced the type of a 
 
 ```cpp
 template<typename T, typename Function>
-using refined_t = std::decay_t<
+using refined_t = std::remove_cvref_t<
     decltype(refined<std::decay_t<T>>(std::declval<Function&>()))
 >;
 ```
