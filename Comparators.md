@@ -1,5 +1,9 @@
 While comparators are not inherent to sorting *per se*, most sorting algorithms (at least in this library) are *comparison sorts*, hence providing some common useful comparators along with the sorters can be useful. Every comparator in this module satisfies the [`BinaryPredicate`](http://en.cppreference.com/w/cpp/concept/BinaryPredicate) library concept.
 
+Every non-refined comparator described below is also a [transparent comparator][transparent-comparator]. While this ability is not used by the library itself, it means that the comparators can be used with the standard library associative containers to compare heterogeneous objects without having to create temporaries.
+
+*Changed in version 1.5.0:* every non-refined comparator is now a [transparent comparator][transparent-comparator].
+
 ### Total order comparators
 
 ```cpp
@@ -23,6 +27,8 @@ That said, the comparators are currently unable to discriminate between quiet an
 
 Total order comparators are considered as [generating branchless code](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#branchless-traits) when comparing instances of a type that satisfies [`std::is_integral`](http://en.cppreference.com/w/cpp/types/is_integral).
 
+*Changed in version 1.5.0:* `total_greater` and `total_less` are respectively of type `total_greater_t` and `total_less_t`.
+
 ### Weak order comparators
 
 ```cpp
@@ -43,6 +49,8 @@ When it doesn't handle a type natively and ADL doesn't find any suitable `weak_l
 
 Weak order comparators are considered as [generating branchless code](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#branchless-traits) when comparing instances of a type that satisfies [`std::is_integral`](http://en.cppreference.com/w/cpp/types/is_integral).
 
+*Changed in version 1.5.0:* `weak_greater` and `weak_less` are respectively of type `weak_greater_t` and `weak_less_t`.
+
 ### Partial order comparators
 
 ```cpp
@@ -56,13 +64,19 @@ When it doesn't handle a type natively and ADL doesn't find any suitable `partia
 
 Partial order comparators are considered as [generating branchless code](https://github.com/Morwenn/cpp-sort/wiki/Miscellaneous-utilities#branchless-traits) when comparing instances of a type that satisfies [`std::is_arithmetic`](http://en.cppreference.com/w/cpp/types/is_arithmetic).
 
+*Changed in version 1.5.0:* `partial_greater` and `partial_less` are respectively of type `partial_greater_t` and `partial_less_t`.
+
 ### Natural order comparator
 
 ```cpp
 #include <cpp-sort/comparators/natural_less.h>
 ```
 
-The comparator `natural_less` is a [customization point][custom-point] that can be used to perform a [natural sort][natural-sort]. The function handles any forward iterable sequence of `char` out of the box using [`std::isdigit`][is-digit] to identify digits (which includes `std::string`, `std::vector<char>` and `char[]`). Other character type and locales are currently not handled and it's unlikely that the library will evolve more than switching to `<locale>`'s `std::isdigit` instead of `<cctype>`'s one.
+The comparator `natural_less` is a [customization point][custom-point] that can be used to perform a [natural sort][natural-sort]. The function handles any two forward iterable sequences of `char` out of the box using [`std::isdigit`][is-digit] to identify digits (which includes `std::string`, `std::vector<char>` and `char[]`). Other character types and locales are currently not handled and it is unlikely that the library will evolve more than switching to `<locale>`'s `std::isdigit` instead of `<cctype>`'s one.
+
+*Changed in version 1.5.0:* `natural_less` can compare heterogeneous types as long as they provide `begin` and `end` functions returning iterators to a sequence of `char`.
+
+*Changed in version 1.5.0:* `natural_less` is an instance of type `natural_less_t`.
 
 ### Case-insensitive comparator
 
@@ -94,6 +108,8 @@ The two-parameter version of the customization point calls the three-parameter o
 
 *This comparator can be [refined][refining] for a specific type to provide better performance.*
 
+*Changed in version 1.5.0:* `case_insensitive_less` is an instance of type `case_insensitive_less_t`.
+
 
   [case-sensitivity]: https://en.wikipedia.org/wiki/Case_sensitivity
   [cppcon2015-compare]: https://github.com/CppCon/CppCon2015/tree/master/Presentations/Comparison%20is%20not%20simple%2C%20but%20it%20can%20be%20simpler%20-%20Lawrence%20Crowl%20-%20CppCon%202015
@@ -106,4 +122,5 @@ The two-parameter version of the customization point calls the three-parameter o
   [std-locale]: http://en.cppreference.com/w/cpp/locale/locale
   [to-lower]: http://en.cppreference.com/w/cpp/locale/ctype/tolower
   [total-order]: https://en.wikipedia.org/wiki/Total_order
+  [transparent-comparator]: https://stackoverflow.com/q/20317413/1364752
   [weak-order]: https://en.wikipedia.org/wiki/Weak_ordering
