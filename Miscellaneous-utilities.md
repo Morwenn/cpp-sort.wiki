@@ -1,4 +1,24 @@
-The following utilities are available in the directory `cpp-sort/utility` and live in the namespace `cppsort::utility`. While not always directly related to sorting, they might be useful to solve common problems when writing and/or using sorters.
+The following utilities are available in the directory `cpp-sort/utility` and live in the namespace `cppsort::utility`. While not always directly related to sorting, they might be useful to solve common problems when writing and/or using sorters or adapters.
+
+### `adapter_storage`
+
+```cpp
+#include <cpp-sort/utility/adapter_storage.h>
+```
+
+`adapter_storage` is a wrapper type meant to be used to store a *sorter* in the internals of *sorter adapter* which adapts a single *sorter*. One of its goal is to remain an empty type when possible in order to play nice with the parts of the libraries that allow to cast empty sorters to function pointers. It provides three different operations:
+* *Construction:* it is constructed with a copy of the wrapped sorter which it stores in its internals. If `Sorter` is empty and default-constructible, then `adapter_storage<Sorter>` is also empty and default-constructible.
+* *Sorter access:* a `get()` member function returns a reference to the wrapped sorter with `const` and reference qualifications matching those of the `adapter_storage` instance. If `Sorter` is empty and default-constructible, then `get()` returns a default-constructed instance of `Sorter` instead.
+* *Invocation:* it has a `const`-qualified `operator()` which forwards its parameter to the corresponding operator in the wrapped `Sorter` (or in a default-constructed instance of `Sorter`) and returns its result.
+
+```cpp
+template<typename Sorter>
+struct adapter_storage;
+```
+
+The usual way to use it when implementing a *sorter adapter* is to make said adapter inherit from `adapter_storage<Sorter>` and to feed it a copy of the *original sorter*. Then either `get()` or `operator()` can be used to correctly call the wrapped sorter.
+
+*New in version 1.5.0*
 
 ### `as_comparison` and `as_projection`
 
@@ -26,7 +46,7 @@ auto as_comparison(Function&& func)
 
 `as_function` is an utility function borrowed from Eric Niebler's [Ranges v3](https://github.com/ericniebler/range-v3) library. This function takes a parameter and does what it can to return an object callable with the usual function call syntax. It is notably useful to transform a pointer to member data into a function taking an instance of the class and returning the member.
 
-To be more specific, `as_function` returns the passed object as is if it is already callable with the usual function call syntax, and uses [`std::mem_fn`](http://en.cppreference.com/w/cpp/utility/functional/mem_fn) to wrap the passed object otherwise. It is worth noting that when the original object is returned, its potential to be called in a `constexpr` context remains the same, which makes `as_function` superior to `std::invoke` in this regard.
+To be more specific, `as_function` returns the passed object as is if it is already callable with the usual function call syntax, and uses [`std::mem_fn`](http://en.cppreference.com/w/cpp/utility/functional/mem_fn) to wrap the passed object otherwise. It is worth noting that when the original object is returned, its potential to be called in a `constexpr` context remains the same, which makes `as_function` superior to `std::invoke` in this regard (prior to C++20).
 
 ```cpp
 struct wrapper { int foo; };
@@ -53,8 +73,8 @@ constexpr bool is_probably_branchless_comparison_v
 ```
 
 This trait tells whether the comparison function `Compare` is likely to generate branchless code when comparing two instances of `T`. By default it considers that the following comparison functions are likely to be branchless:
-* `std::less<>` and `std::less<T>` for any `T` which satifies [`std::is_arithmetic`](http://en.cppreference.com/w/cpp/types/is_arithmetic)
-* `std::greater<>` and `std::greater<T>` for any `T` which satifies [`std::is_arithmetic`](http://en.cppreference.com/w/cpp/types/is_arithmetic)
+* `std::less<>` and `std::less<T>` for any `T` which satisfies [`std::is_arithmetic`](http://en.cppreference.com/w/cpp/types/is_arithmetic)
+* `std::greater<>` and `std::greater<T>` for any `T` which satisfies [`std::is_arithmetic`](http://en.cppreference.com/w/cpp/types/is_arithmetic)
 
 ```cpp
 template<typename Projection, typename T>
@@ -138,11 +158,11 @@ struct function_constant
 };
 ```
 
-This uility is modeled after [`std::integral_constant`](http://en.cppreference.com/w/cpp/types/integral_constant), but is different in that it takes its parameter as `template<auto>`, and `operator()` calls the wrapped value instead of returning it. The goal is to store function pointers and pointer to members "for free": they are only "stored" as a template parameter, which allows `function_constant` to be an empty class. This has two main advantages: `function_constant` can benefit from *Empty Base Class Optimization* since it weights virtually nothing, and it won't need to be pushed on the stack when passed to a function, while the wrapped pointer would have been if passed unwrapped. Unless you are micro-optimizing some specific piece of code, you shouldn't need this class.
+This utility is modeled after [`std::integral_constant`](http://en.cppreference.com/w/cpp/types/integral_constant), but is different in that it takes its parameter as `template<auto>`, and `operator()` calls the wrapped value instead of returning it. The goal is to store function pointers and pointer to members "for free": they are only "stored" as a template parameter, which allows `function_constant` to be an empty class. This has two main advantages: `function_constant` can benefit from *Empty Base Class Optimization* since it weights virtually nothing, and it won't need to be pushed on the stack when passed to a function, while the wrapped pointer would have been if passed unwrapped. Unless you are micro-optimizing some specific piece of code, you shouldn't need this class.
 
 `is_probably_branchless_comparison` and `is_probably_branchless_projection` will correspond to `std::true_type` if the wrapped `Function` also gives `std::true_type`. Moreover, you can even specialize these traits for specific `function_constant` instanciations if you need even more performance.
 
-*Warning: `function_constant` is only avalaible since C++17.*
+*Warning: `function_constant` is only available since C++17.*
 
 ### `iter_move` and `iter_swap`
 
