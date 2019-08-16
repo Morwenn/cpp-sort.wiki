@@ -29,7 +29,7 @@ auto refined(Function&& func)
     -> /* see above */;
 ```
 
-Additionally, the type trait `refined_t` allows to easily deduced the type of a given comparison of projection function once refined for a given type.
+Additionally, the type trait `refined_t` allows to easily deduce the type of a given comparison or projection function once refined for a given type.
 
 ```cpp
 template<typename T, typename Function>
