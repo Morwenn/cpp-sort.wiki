@@ -28,9 +28,9 @@ constexpr sorter_facade(Args&&... args):
 
 *Changed in version 1.5.0:* `sorter_facade` can now be constructed with any number of parameters and forwards them to the *sorter implementation*.
 
-### Conversions to function pointers
+### Conversion to function pointers
 
-`sorter_facade` provides the following member functions so that a sorter can be turned into a function pointer:
+As long as the *sorter implementation* it wraps is an empty and default-constructible type, `sorter_facade` provides the following member functions so that a sorter can be turned into a function pointer:
 
 ```cpp
 template<typename Iterable, typename... Args>
@@ -46,6 +46,8 @@ constexpr operator Ret(*)(Iterator, Iterator, Args...)() const;
 Note that the function pointer conversion syntax above is made up, but it allows to clearly highlight what it does while hiding the ugly `typedef`s needed for the syntax to be valid. In these signatures, `Ret` is an [`std::result_of_t`](http://en.cppreference.com/w/cpp/types/result_of) of the parameters (well, it is what you would expect it to be). The actual implementation is more verbose and redundant, but it allows to transform a sorter into a function pointer corresponding to any valid overload of `operator()`.
 
 Since C++17, these function pointer conversion operators are also `constexpr`.
+
+*Changed in version 1.5.0:* these conversion operators exists if and only if the wrapped *sorter implementation* is empty and default-constructible.
 
 ### `operator()` for pairs of iterators
 
@@ -167,4 +169,4 @@ auto operator()(Iterator first, Iterator last,
     -> /* implementation-defined */;
 ```
 
-While it does not appear in this documentation, `sorter_facade` actually relies on an extensive amount of SFINAE tricks to ensure that only the `operator()` overloads that are needed and viable are generated. For example, the magic `std::less<>` overloads won't be generated if the wrapped sorter already accepts a comparison function.
+While it does not appear in this documentation, `sorter_facade` actually relies on an extensive amount of SFINAE tricks to ensure that only the `operator()` overloads that are needed and viable are generated. For example, the magic `std::less<>` overloads won't be generated if the wrapped *sorter implementation* already accepts a comparison function.
