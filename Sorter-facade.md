@@ -13,6 +13,21 @@ struct frob_sorter:
 
 Moreover, `sorter_facade` inherits from its template parameter, therefore it has all the properties of the *sorter implementation* it wraps, including the nested type aliases and additional functions. The only things that may be overridden are described below, but all of them eventually end up calling functions from the *sorter implementation* anyway.
 
+### Construction
+
+`sorter_facade` is default-constructible if the *sorter implementation* is default-constructible.
+
+`sorter_facade` also has a constructor tailored to forward its parameters to the *sorter implementation*:
+
+```cpp
+template<typename... Args>
+constexpr sorter_facade(Args&&... args):
+    Sorter(std::forward<Args>(args)...)
+{}
+```
+
+*Changed in version 1.5.0:* `sorter_facade` can now be constructed with any number of parameters and forwards them to the *sorter implementation*.
+
 ### Conversions to function pointers
 
 `sorter_facade` provides the following member functions so that a sorter can be turned into a function pointer:
