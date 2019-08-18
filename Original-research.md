@@ -4,7 +4,7 @@ While most of **cpp-sort**'s algorithms are actually taken from other open-sourc
 
 One of the main observations which naturally occured as long as I was putting together this library was about the best complexity tradeoffs between running and memory depending on the iterator categories of the different sorting algorithms (only taking comparison sorts into account):
 * Algorithms that work on random-access iterators can run in O(n log n) time with O(1) extra memory, and can even be stable with such guarantees (block sort being the best example)
-* Unstable algorithms that work on bidirectional iterators can run in O(n log n) time with O(1) extra memory: QuickMergeSort can be implemented with a bottom-up mergesort and a raw median-of-medians algorithms (with the introselect mutual recursion)
+* Unstable algorithms that work on bidirectional iterators can run in O(n log n) time with O(1) extra memory: QuickMergeSort can be implemented with a bottom-up mergesort and a raw median-of-medians algorithms (instead of the introselect mutual recursion)
 * Stable algorithms that work on bidirectional iterators can run in O(n log n) time with O(n) extra memory (mergesort), or in O(n log²n) with O(1) extra memory (mergesort with in-place merge)
 * Algorithms that work on forward iterators have the same known bounds than the ones that work with bidirectional iterators
 * Taking advantage of the list data structure allows for sorting algorithms running in O(n log n) time with O(1) extra memory, be it for stable sorting (mergesort) or unstable sorting (melsort), but those techniques can't be generically retrofitted to generically work with bidirectional iterators
@@ -170,7 +170,13 @@ The mountain sort is a new indirect sorting algorithm designed to perform a mini
     Best        Average     Worst       Memory      Stable
     n log n     n log n     n log n     n           No
 
-However, **cpp-sort** implements it [as a sorter adapter][6] so you can actually choose the sorting algorithm that will be used to sort the iterators, making it possible to use a stable sorting algorithm instead. Note that the memory footprint of the algorithm is negligible when the size of the elements to sort is big since only iterators and booleans are stored. It makes mountain sort the ideal sorting algorithm when the objects to sort are huge and the comparisons are cheap (remember: you may want to sort fridges by price, or mountains by heihgt). You can find a standalone implementation of mountain sort in [the dedicated repository][7].
+However, **cpp-sort** implements it [as a sorter adapter][6] so you can actually choose the sorting algorithm that will be used to sort the iterators, making it possible to use a stable sorting algorithm instead. Note that the memory footprint of the algorithm is negligible when the size of the elements to sort is big since only iterators and booleans are stored. It makes mountain sort the ideal sorting algorithm when the objects to sort are huge and the comparisons are cheap (remember: you may want to sort fridges by price, or mountains by height). You can find a standalone implementation of mountain sort in [the dedicated repository][7].
+
+### Improvements to poplar sort & poplar heap
+
+**cpp-sort** ships an implementation of a poplar sort which roughly follows the algorithm as described by Coenraad Bron and Wim H. Hesselink in their paper *Smoothsort revisited*. However, I later managed to improve the bounds of the algorithm by making the underlying poplar heap data structure a proper implicit data structure. You can read more about this experiment in the [dedicated project page][9].
+
+I later realized that the data structure I called *poplar heap* had already been described by Nicholas J. A. Harvey and Kevin Zatloukal under the name [*post-order heap*][10]. I however believe that some of the heap construction methods described in my repository are novel.
 
 
   [1]: https://github.com/orlp/pdqsort
@@ -181,3 +187,5 @@ However, **cpp-sort** implements it [as a sorter adapter][6] so you can actually
   [6]: https://github.com/Morwenn/cpp-sort/wiki/Sorter-adapters#indirect_adapter
   [7]: https://github.com/Morwenn/mountain-sort
   [8]: http://www.dtic.mil/dtic/tr/fulltext/u2/737270.pdf
+  [9]: https://github.com/Morwenn/poplar-heap
+  [10]: https://people.csail.mit.edu/nickh/Publications/PostOrderHeap/FUN04-PostOrderHeap.pdf
