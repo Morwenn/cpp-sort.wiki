@@ -56,14 +56,3 @@ When compiled with C++17, **cpp-sort** might gain a few additional features depe
 * Some handy C++17 type traits such as `std::is_invocable` are manually reimplemented in C++14 mode while they are used as is in C++17 mode if available. It's likely that the C++17 implementation covers more corner cases and is thus more often correct than the manual C++14 implementation.
 
     The C++17 traits are used as is when the feature-test macro `__cpp_lib_is_invocable` is defined.
-
-## C++17 branch
-
-This branch is a "clean" C++17 branch which assumes that all C++17 features are available in the current compiler & standard library. It gets rid of legacy features and simplifies the code where possible. It notably comes with every C++17 improvement described above.
-
-**Removed features:**
-* `<cpp-sort/utility/static_const.h>` is gone: [`inline` variables](http://en.cppreference.com/w/cpp/language/inline) should be used instead.
-
-**Branch name:** `c++17`
-
-**Compatible compilers:** g++7.1, clang++6.0
