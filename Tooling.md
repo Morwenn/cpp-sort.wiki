@@ -34,7 +34,11 @@ conan search cpp-sort --remote=conan-center
 And then install any version to your local cache as follows (here with version 1.5.1):
 
 ```sh
-conan install cpp-sort/1.5.1@morwenn/stable
+conan install cpp-sort/1.5.1
 ```
 
 The packages downloaded from conan-center are minimal and only contain the files required to use **cpp-sort** as a library: the headers, CMake files and licensing information. If you need anything else you have to use the source available in this GitHub repository.
+
+Alternatively you can find the packages on [Bintray](https://api.bintray.com/conan/morwenn/cpp-sort). They are more or less equivalent to the conan-center ones, except that they contain the CMake config files for the library instead of relying on Conan to generate them. Unlike the ones on conan-center those packages have `@morwenn/stable` in their name.
+
+*Note: the `@morwenn/stable` packages on Bintray up to version 1.5.1 can also be found on conan-center, but the later conan-center versions use conan-center-index and follow its conventions.*
