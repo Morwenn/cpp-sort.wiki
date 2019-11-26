@@ -1,5 +1,7 @@
 While most of **cpp-sort**'s algorithms are actually taken from other open-source projects, and/or naive implementations of well-known sorting algorithms, it also contains a bit of original research. Most of the things described here are far from being ground-breaking discoveries, but even slight improvements to known algorithms deserve to at least be documented so that they can be reused, so... here we go.
 
+You can find some experiments and interesting pieces of code [in my Gist](https://gist.github.com/Morwenn) too - generally related to this library -, even though it doesn't always come with proper explanation or build instructions.
+
 ### Of iterator categories & algorithms complexity
 
 One of the main observations which naturally occured as long as I was putting together this library was about the best complexity tradeoffs between running and memory depending on the iterator categories of the different sorting algorithms (only taking comparison sorts into account):
