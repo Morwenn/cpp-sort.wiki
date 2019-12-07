@@ -36,6 +36,12 @@ If the library throws any other exception, it will likely come from user code. T
 
 **cpp-sort** makes no guarantee about the state of the passed collection after an exception is thrown while an algorithm runs. It might result in several objects in a moved-from state if an exception is thrown while elements of the collection to sort have been moved to a temporary buffer.
 
+### Assertions
+
+*Since version 1.6.0*
+
+Some algorithms have assertions to guard against accidental logic issues (mostly in algorithms adapted from other projects), but they are disabled by default. You can enable these assertions by defining the preprocessor macro `CPPSORT_ENABLE_ASSERTIONS`.
+
 ### Self-move and self-swap guarantees
 
 **cpp-sort** strives to follow the standard library guidance when it comes to self-move and self-swap operations: when sorting a collection of `T`, the expectations are as follows:
