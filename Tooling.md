@@ -13,6 +13,15 @@ find_package(cpp-sort REQUIRED)
 target_link_libraries(my-target PRIVATE cpp-sort::cpp-sort)
 ```
 
+Alternatively if you don't want to install **cpp-sort** directly, it can still be used directly as a subdirectory:
+
+```cmake
+add_subdirectory(third_party/cpp-sort)
+target_link_libraries(my-target PRIVATE cpp-sort::cpp-sort)
+```
+
+*New in version 1.6.0:* cpp-sort can be used directly with `add_subdirectory`.
+
 ### Building cpp-sort
 
 The project's CMake files do offer some options, but they are mainly used to configure the test suite and the examples:
