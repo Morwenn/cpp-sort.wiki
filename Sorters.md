@@ -382,9 +382,11 @@ The following sorters are available but will only work for some specific types i
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n           | n+r         | n+r         | n+r         | No*         | Forward       |
 
-This sorter works with any type satisfying the trait `std::is_integral`. It can be insanely faster than other sorting algorithms when there are only a few different values in a tight range (*e.g.* values between 0 and 100 in an array of 10000 elements), but will be far too slow and eat too much memory if the range is wider than the number of elements (*e.g.* an array with two elements whose values are 0 and 100000). No memory is used if the collection is already sorted.
+This sorter works with any type satisfying the trait `std::is_integral` (as well as `[un]signed __int128` even when the standard library isn't properly instrumented to handle them). It can be insanely faster than other sorting algorithms when there are only a few different values in a tight range (*e.g.* values between 0 and 100 in an array of 10000 elements), but will be far too slow and eat too much memory if the range is wider than the number of elements (*e.g.* an array with two elements whose values are 0 and 100000). No memory is used if the collection is already sorted.
 
 \* *Since the original integers are discarded and overwritten, whether the algorithm is stable or not does not mean much. Moreover, it can only sort integers, so the potential stability problems shouldn't even be observable.*
+
+*Changed in version 1.6.0:* support for `[un]signed __int128`.
 
 ### `ska_sorter`
 
@@ -406,6 +408,8 @@ Even though it isn't based on comparison, `ska_sorter` can sort a variety of typ
 * Any type implementing `operator[]` provided its return type is also handled by `ska_sort` (this includes standard strings and random-access collections).
 
 This sorter accepts projections, as long as `ska_sorter` can handle the return type of the projection.
+
+*Changed in version 1.2.0:* support for `[un]signed __int128`.
 
 ### `spread_sorter`
 
