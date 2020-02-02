@@ -281,7 +281,21 @@ Implements a [smoothsort](https://en.wikipedia.org/wiki/Smoothsort).
 | ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
 | n           | n log n     | n log n     | 1           | No          | Random-Access |
 
-While the complexity guarantees of this algorithm are optimal, this smoothsort isn't actually *performant* in practice. Except for some specific patterns (where `tim_sorter`, `pdq_sorter` or `verge_sorter` are still faster anyway), it is always almost twice as slow as `heap_sorter`. Huge collections and/or huge objects may make a difference, but I have yet to see a case where this is a useful sorting algorithm.
+While the complexity guarantees of this algorithm are optimal, this smoothsort isn't actually *fast* in practice. Except for some specific patterns (where `tim_sorter`, `pdq_sorter` or `verge_sorter` are still faster anyway), it is always almost twice as slow as `heap_sorter`. Huge collections and/or huge objects may make a difference, but I have yet to see a case where this is a useful sorting algorithm.
+
+### `spin_sorter`
+
+```cpp
+#include <cpp-sort/sorters/spin_sorter.h>
+```
+
+Implements a [spinsort](https://www.boost.org/doc/libs/1_72_0/libs/sort/doc/html/sort/single_thread/spinsort.html)
+
+| Best        | Average     | Worst       | Memory      | Stable      | Iterators     |
+| ----------- | ----------- | ----------- | ----------- | ----------- | ------------- |
+| n           | n log n     | n log n     | n           | Yes         | Random-Access |
+
+*New in version 1.6.0*
 
 ### `split_sorter`
 
