@@ -28,6 +28,10 @@ Compared to the previous graph, a few things have changed: while it's still bett
 
 The results for `std::deque` are close to those for `std::vector`. The most notable difference is that `heap_sorter` is even slower than for `std::vector` compared to the other sorters; apparently, random-access has a noticeable cost when the iterators are not contiguous. Otherwise, the conclusions are pretty much the same than with `std::vector`: when the distribution is truly random, `spread_sorter` is still the obvious winner, while `verge_sorter` beats distributions where big chunks of data are already sorted. `pdq_sorter` is still the best match when a small memory footprint is required. `std_sorter` still has some kind of worst case behaviour for the *Pipe organ*, *Push front* and *Push middle* patterns.
 
+## Stable sort for `std::vector` with 10⁷ `long double`
+
+![](https://i.imgur.com/iQNaaAR.png)
+
 ## Heap sorts for `std::vector` with 10⁶ `int`
 
 ![](https://i.imgur.com/JxKhs5c.png)
