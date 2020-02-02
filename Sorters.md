@@ -349,17 +349,22 @@ While the sorting algorithm is stable and the complexity guarantees are good eno
 #include <cpp-sort/sorters/verge_sorter.h>
 ```
 
-Implements a pdqsort-backed [vergesort](https://github.com/Morwenn/vergesort).
+Implements a [vergesort](https://github.com/Morwenn/vergesort) algorithm backed by a quicksort derivative.
 
 | Best        | Average     | Worst             | Memory      | Stable      | Iterators     |
 | ----------- | ----------- | ----------------- | ----------- | ----------- | ------------- |
 | n           | n log n     | n log n log log n | n           | No          | Random-access |
 | n           | n log n     | n log n           | log n       | No          | Random-access |
-| n           | n log n     | n²                | n           | No          | Bidirectional |
+| n           | n log n     | n log n log log n | n           | No          | Bidirectional |
+| n           | n log n     | n log n           | log² n      | No          | Bidirectional |
 
-Vergesort is a [*Runs*-adaptive](https://github.com/Morwenn/cpp-sort/wiki/Measures-of-presortedness#runs) algorithm (including descending runs) as long as the size of those runs is greater than *n / log n*; when the runs are smaller, it falls back to pdqsort.
+Vergesort is a [*Runs*-adaptive](https://github.com/Morwenn/cpp-sort/wiki/Measures-of-presortedness#runs) algorithm (including descending runs) as long as the size of those runs is greater than *n / log n*; when the runs are smaller, it falls back to another sorting algorithm to sort them (pdqsort for random-access iterators, QuickMergeSort otherwise).
 
-Since vergesort uses `std::inplace_merge`, it may use additional memory if any is available, in which case it is O(n log n). If there isn't much extra memory available, it may still require O(log n) extra memory (and thus raise an `std::bad_alloc` if there isn't that much memory available), and the complexity will be O(n log n log log n) instead. It shouldn't happen that much, and the additional *log log n* factor can probably be ignored for any real-world use.
+Vergesort's complexity is bound either by its optimization layer or by the fallback sorter's complexity:
+* When it doesn't find big runs, the complexity is bound by the fallback sorter: depending on the category of iterators you can refer to the tables of either `pdq_sorter` or `quick_merge_sorter`.
+* When it does find big runs, vergesort's complexity is bound by the merging phase of its optimization layer. In such a case, `inplace_merge` is used to merge the runs: it will use additional memory if any is available, in which case vergesort is O(n log n). If there isn't much extra memory available, it may still require O(log n) extra memory (and thus raise an `std::bad_alloc` if there isn't that much memory available) in which case the complexity falls to O(n log n log log n). It should not happen that much, and the additional *log log n* factor is likely irrelevant for most real-world applications.
+
+*Changed in version 1.6.0:* when sorting a collection made of bidirectional iterators, `verge_sorter` falls back to `quick_merge_sorter` instead of `quick_sorter`.
 
 ## Type-specific sorters
 
