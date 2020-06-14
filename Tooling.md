@@ -1,4 +1,4 @@
-**cpp-sort** offers some tooling support out-of-the-box, notably for CMake and Conan.
+**cpp-sort** offers some tooling support out-of-the-box, notably for [CMake][cmake] and [Conan][conan].
 
 The library's repository does contain files specific to other tools, but most of those exist to properly instrument the continuous integration, so they are not documented here. If you have use for such files outside of continuous integration, please open a documentation issue.
 
@@ -32,9 +32,13 @@ The project's CMake files do offer some options, but they are mainly used to con
 
 *New in version 1.6.0:* added the option `BUILD_EXAMPLES`.
 
+[Catch2][catch2] 2.6.0 or greater is required to build the tests: if a suitable version has been installed on the system it will be used, otherwise the latest Catch2 release will be downloaded.
+
+*Changed in version 1.7.0:* if a suitable Catch2 version is found on the system, it will be used.
+
 ## Conan
 
-**cpp-sort** is available directly on [conan-center](https://bintray.com/conan/conan-center). You can find the different versions available with the following command:
+**cpp-sort** is available directly on [Conan Center][conan-center]. You can find the different versions available with the following command:
 
 ```sh
 conan search cpp-sort --remote=conan-center
@@ -48,6 +52,13 @@ conan install cpp-sort/1.5.1
 
 The packages downloaded from conan-center are minimal and only contain the files required to use **cpp-sort** as a library: the headers, CMake files and licensing information. If you need anything else you have to use the source available in this GitHub repository.
 
-Alternatively you can find the packages on [Bintray](https://api.bintray.com/conan/morwenn/cpp-sort), generated with the recipe in this repository. They are more or less equivalent to the conan-center ones, except that they contain the CMake config files for the library instead of relying on Conan to generate them. Unlike the ones on conan-center those packages have `@morwenn/stable` in their name.
+Alternatively you can find the packages on [Bintray][bintray], generated with the recipe in this repository. They are more or less equivalent to the conan-center ones, except that they contain the CMake config files for the library instead of relying on Conan to generate them. Unlike the ones on conan-center those packages have `@morwenn/stable` in their name.
 
 *Note: the `@morwenn/stable` packages on Bintray up to version 1.5.1 can also be found on conan-center, but the later conan-center versions use conan-center-index and follow its conventions.*
+
+
+  [bintray]: https://api.bintray.com/conan/morwenn/cpp-sort
+  [catch2]: https://github.com/catchorg/Catch2
+  [cmake]: https://cmake.org/
+  [conan]: https://conan.io/
+  [conan-center]: https://bintray.com/conan/conan-center
