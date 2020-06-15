@@ -26,7 +26,9 @@ The usual way to use it when implementing a *sorter adapter* is to make said ada
 #include <cpp-sort/utility/functional.h>
 ```
 
-When given a function that satisfies both the comparison and projection concepts, every sorter in **cpp-sort** considers that it is a comparison function (unless it is a projection-only sorter, in which case the function is considered to be a projection). To make such ambiguous functions usable as projections, the utility function `as_projection` is provided, which wraps a function and exposes only its unary overload. A similar `as_comparison` function is also provided in case one needs to explicitly expose the binary overload of a function.
+When given a *Callable* that satisfies both the comparison and projection concepts, every sorter in **cpp-sort** considers that it is a comparison function (unless it is a projection-only sorter, in which case the function is considered to be a projection). To make such ambiguous callables usable as projections, the utility function `as_projection` is provided, which wraps a function and exposes only its unary overload. A similar `as_comparison` function is also provided in case one needs to explicitly expose the binary overload of a function.
+
+The result of `as_projection` also inherits from `projection_base`, which makes it usable to [[compose projections|Chainable projections]] with `operator|`.
 
 ```cpp
 template<typename Function>
@@ -37,6 +39,10 @@ template<typename Function>
 auto as_comparison(Function&& func)
     -> /* implementation-defined */;
 ```
+
+*Changed in version 1.7.0:* `as_comparison` and `as_projection` accept any *Callable*.
+
+*Changed in version 1.7.0:* the object returned by `as_projection` inherits from `projection_base`.
 
 ### `as_function`
 
@@ -119,7 +125,9 @@ This buffer provider allocates on the heap a number of elements depending on a g
 #include <cpp-sort/utility/functional.h>
 ```
 
-The struct `identity` is a function object that can type any value of any movable type and return it as is. It is used as a default for every projection parameter in the library so that sorters view the values as they are by default, without a modification.
+This header provides the class `projection_base` and the mechanism used to compose projections with `operator|`. See [[Chainable projections]] for more information.
+
+Also available in this header, the struct `identity` is a function object that can type any value of any movable type and return it as is. It is used as a default for every projection parameter in the library so that sorters view the values as they are by default, without a modification.
 
 ```cpp
 struct identity
@@ -163,6 +171,8 @@ This utility is modeled after [`std::integral_constant`](http://en.cppreference.
 `is_probably_branchless_comparison` and `is_probably_branchless_projection` will correspond to `std::true_type` if the wrapped `Function` also gives `std::true_type`. Moreover, you can even specialize these traits for specific `function_constant` instanciations if you need even more performance.
 
 *Warning: `function_constant` is only available since C++17.*
+
+*New in version 1.7.0:* `projection_base` and chainable projections.
 
 ### `iter_move` and `iter_swap`
 
