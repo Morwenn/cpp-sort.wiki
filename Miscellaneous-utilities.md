@@ -130,7 +130,8 @@ This header provides the class `projection_base` and the mechanism used to compo
 Also available in this header, the struct `identity` is a function object that can type any value of any movable type and return it as is. It is used as a default for every projection parameter in the library so that sorters view the values as they are by default, without a modification.
 
 ```cpp
-struct identity
+struct identity:
+    projection_base
 {
     template<typename T>
     constexpr auto operator()(T&& t) const noexcept
