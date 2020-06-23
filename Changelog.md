@@ -73,4 +73,6 @@ When compiled with C++17, **cpp-sort** might gain a few additional features depe
 
     This improvement is made available through the check `__has_include(<ext/bitmap_allocator.h>)`, which means that it should be available for every compiler where `__has_include` and libstdc++ are available (old and new Clang, and more recent GCC).
 
+    *Changed in version 1.7.0:* `merge_insertion_sorter` uses a custom list implementation which does not need to take advantage of `bitmap_allocator` anymore.
+
 * Bit manipulation intrinsics: there are a few places where bit tricks are used to perform a few operations faster. Some of those operations are made faster with bitwise manipulation intrinsics when those are available.
