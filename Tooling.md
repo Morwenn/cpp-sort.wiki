@@ -57,7 +57,7 @@ Alternatively you can find the packages on [Bintray][bintray], generated with th
 *Note: the `@morwenn/stable` packages on Bintray up to version 1.5.1 can also be found on conan-center, but the later conan-center versions use conan-center-index and follow its conventions.*
 
 
-  [bintray]: https://api.bintray.com/conan/morwenn/cpp-sort
+  [bintray]: https://bintray.com/morwenn/cpp-sort/cpp-sort%3Amorwenn
   [catch2]: https://github.com/catchorg/Catch2
   [cmake]: https://cmake.org/
   [conan]: https://conan.io/
