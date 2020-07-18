@@ -4,6 +4,35 @@ You probably read the introduction in the README, so I won't repeat it here. Thi
 
 If you find a library feature which isn't documented, don't hesitate to open an issue. It generally means that we either need to hide it in a subnamespace or to let it available and document it.
 
+## General algorithm properties
+
+### Exception safety
+
+Every library function provides the no-leak guarantee, which means that all the memory allocated by components of the library will automatically be deallocated, even when an exception is thrown. The library itself should never throw exceptions, except `std::bad_alloc` when memory couldn't be allocated: in the different parts of the documentation, algorithms whose space complexity is worse than O(1) can throw `std::bad_alloc` unless the documentation explicitly mentions that they can't.
+
+If the library throws any other exception, it will likely come from user code. The main functions that are likely to throw exceptions are the following ones:
+* User-defined comparison functions
+* User-defined projection functions
+* Move & swap operations of the objects to sort
+* Operations of the iterators/containers passed to the algorithms
+
+**cpp-sort** makes no guarantee about the state of the passed collection after an exception is thrown while an algorithm runs. It might result in several objects in a moved-from state if an exception is thrown while elements of the collection to sort have been moved to a temporary buffer.
+
+### Self-move and self-swap guarantees
+
+**cpp-sort** strives to follow the standard library guidance when it comes to self-move and self-swap operations: when sorting a collection of `T`, the expectations are as follows:
+* The algorithms in the library should never perform a blind self-move operation since there is no guarantee about the result of such an operation.
+* However the different algorithms expect `T` to satisfy the C++20 [`Swappable` concept][swappable] concept. This concepts requires that, for any value `x` of type `T`, the following code doesn't change the value of `x`:
+    ```cpp
+    using std::swap;
+    swap(x, x);
+    ```
+    This means that some of the library's algorithms can actually perform self-swap operations, and it is the responsibility of the author of class `T` to make sure that such code works as expected.
+
+*New in version 1.4.0*
+
+## Library information & configuration
+
 ### Versioning
 
 **cpp-sort** follows semantic versioning and provides the following macros in `<cpp-sort/version.h>` to check the current major, minor and patch versions:
@@ -24,17 +53,11 @@ CPPSORT_VERSION_PATCH
 
 Including that header will provide forward declarations for sorters, fixed-size sorters, and sorter adapters.
 
-### Exception safety
+### Deprecation warnings
 
-Every library function provides the no-leak guarantee, which means that all the memory allocated by components of the library will automatically be deallocated, even when an exception is thrown. The library itself should never throw exceptions, except `std::bad_alloc` when memory couldn't be allocated: in the different parts of the documentation, algorithms whose space complexity is worse than O(1) can throw `std::bad_alloc` unless the documentation explicitly mentions that they can't.
+Some old components undergo deprecation before being removed in the following major revisions of the library. Those components are marked as `[[deprecated]]` and thus will warn when used. You can silence the deprecation warnings by defining the preprocessor macro `CPPSORT_DISABLE_DEPRECATION_WARNINGS`.
 
-If the library throws any other exception, it will likely come from user code. The main functions that are likely to throw exceptions are the following ones:
-* User-defined comparison functions
-* User-defined projection functions
-* Move & swap operations of the objects to sort
-* Operations of the iterators/containers passed to the algorithms
-
-**cpp-sort** makes no guarantee about the state of the passed collection after an exception is thrown while an algorithm runs. It might result in several objects in a moved-from state if an exception is thrown while elements of the collection to sort have been moved to a temporary buffer.
+*New in version 1.8.0*
 
 ### Assertions
 
@@ -42,22 +65,7 @@ Some algorithms have assertions to guard against accidental logic issues (mostly
 
 *New in version 1.6.0*
 
-### Self-move and self-swap guarantees
-
-**cpp-sort** strives to follow the standard library guidance when it comes to self-move and self-swap operations: when sorting a collection of `T`, the expectations are as follows:
-* The algorithms in the library should never perform a blind self-move operation since there is no guarantee about the result of such an operation.
-* However the different algorithms expect `T` to satisfy the C++20 [`Swappable` concept][swappable] concept. This concepts requires that, for any value `x` of type `T`, the following code doesn't change the value of `x`:
-
-    ```cpp
-    using std::swap;
-    swap(x, x);
-    ```
-
-    This means that some of the library's algorithms can actually perform self-swap operations, and it is the responsibility of the author of the class `T` to make sure that such code works as expected.
-
-*New in version 1.4.0*
-
-### Miscellaneous
+## Miscellaneous
 
 This wiki also includes a small section about the [[original research|Original research]] that happened during the conception of the library and the results of this research. While it is not needed to understand how the library works or how to use it, it may be of interest if you want to discover new things about sorting.
 
