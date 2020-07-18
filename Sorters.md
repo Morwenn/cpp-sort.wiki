@@ -43,6 +43,8 @@ Whether this sorter works with types that are not default-constructible depends 
 #include <cpp-sort/sorters/default_sorter.h>
 ```
 
+***WARNING:** `default_sorter` is deprecated in version 1.8.0 and removed in version 2.0.0, see [issue #168](https://github.com/Morwenn/cpp-sort/issues/167) for the rationale.*
+
 Sorter striving to use a sorting algorithm as optimized as possible. It is the fallback sorter used by [`cppsort::sort`](https://github.com/Morwenn/cpp-sort/wiki/sorting-function) when no sorter is given. The current implementation defines it as follows:
 
 ```cpp
@@ -68,6 +70,10 @@ struct stable_adapter<default_sorter>:
     merge_sorter
 {};
 ```
+
+*Deprecated in version 1.8.0*
+
+*Removed in version 2.0.0*
 
 ### `drop_merge_sorter`
 
