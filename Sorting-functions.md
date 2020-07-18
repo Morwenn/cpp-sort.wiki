@@ -1,3 +1,5 @@
+***WARNING:** sorting functions are deprecated in version 1.8.0 and removed in version 2.0.0, see [issue #167](https://github.com/Morwenn/cpp-sort/issues/167) for the rationale.*
+
 **cpp-sort** has two general sorting functions designed to match the ones in the standard library: `cppsort::sort` and `cppsort::stable_sort`. Both of them have several overloads: some take a [[sorter|Sorters]] to sort the given iterable while others call the library's default sorter instead. They are designed so that it is possible to pass either a collection to sort or a pair of iterators, and to specify a comparison function and/or a projection function. They can also be passed a sorter to perform the sort.
 
 ## `cppsort::sort`
