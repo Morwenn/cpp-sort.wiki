@@ -58,6 +58,8 @@ Computes the maximum distance determined by an inversion. Its worst case returns
 
 *Warning: this algorithm might be noticeably slower when the passed iterable is not random-access.*
 
+*Changed in version 1.8.0:* `probe::dis` is now O(n²) instead of accidentally being O(n³) when passed forward or bidirectional iterators.
+
 ### *Enc*
 
 ```cpp
