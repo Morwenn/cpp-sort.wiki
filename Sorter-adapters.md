@@ -118,9 +118,11 @@ template<typename Sorter>
 class indirect_adapter;
 ```
 
-The *resulting sorter* only accepts random-access iterators, but the iterator category of the *adapted sorter* does not matter. Note that this algorithm performs even fewer move operations than [`low_moves_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters#low_moves_sorter), but at the cost of a higher constant factor that may not always be worth it for small collections.
+The *resulting sorter* accepts forward iterators, and the iterator category of the *adapted sorter* does not matter. Note that this algorithm performs even fewer move operations than [`low_moves_sorter`](https://github.com/Morwenn/cpp-sort/wiki/Fixed-size-sorters#low_moves_sorter), but at the cost of a higher constant factor that may not always be worth it for small collections.
 
 *Changed in version 1.3.0:* `indirect_adapter` now returns the result of the *adapted sorter* in C++17 mode.
+
+*Changed in version 1.8.0:* `indirect_adapter` now accepts forward and bidirectional iterators.
 
 ### `out_of_place_adapter`
 
