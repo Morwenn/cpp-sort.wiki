@@ -17,6 +17,7 @@
 * Tutorials
     * [Writing a sorter](Writing-a-sorter)
     * [Writing a `bubble_sorter`](Writing-a-bubble_sorter)
+    * [Writing a `randomizing_adapter`](Writing-a-randomizing_adapter)
     * [Writing a container-aware algorithm](Writing-a-container-aware-algorithm)
 * [Tooling](Tooling)
 * [Benchmarks](Benchmarks)
