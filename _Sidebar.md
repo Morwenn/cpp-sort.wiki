@@ -1,4 +1,5 @@
 * [Home](Home)
+* [Quickstart](Quickstart)
 * Sorting library
     * [Library nomenclature](Library-nomenclature)
     * [Sorting functions](Sorting-functions)
