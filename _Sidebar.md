@@ -6,6 +6,7 @@
     * [Sorters](Sorters)
     * [Fixed-size sorters](Fixed-size-sorters)
     * [Sorter adapters](Sorter-adapters)
+      * [Metrics](Metrics)
     * [Sorter facade](Sorter-facade)
     * [Sorter traits](Sorter-traits)
     * [Measures of presortedness](Measures-of-presortedness)
