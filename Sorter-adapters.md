@@ -6,14 +6,14 @@ Sorter adapters are the main reason for using sorter function objects instead of
 
 In this documentation, we call *adapted sorters* the sorters passed to the adapters and *resulting sorter* the sorter class that results from the adaption of a sorter by an adapter. If not specified, the stability and the iterator category of the *resulting sorter* is that of the *adapted sorter* provided there is a single *adapted sorter*. The *resulting sorter* is expected to follow the *unified sorting interface*.
 
-In C++17, *sorter adapters* can be used in a function-like fashion thanks to `explicit` constructors (taking one or several sorters) by taking advantage of implicit [deduction guides][ctad]. The following example illustrates how it simplifies their use:
+*sorter adapters* can be used in a function-like fashion thanks to `explicit` constructors (taking one or several sorters) by taking advantage of implicit [deduction guides][ctad]. The following example illustrates how it simplifies their use:
 
 ```cpp
-// C++14
+// With explicit template parameter
 using sorter = indirect_adapter<quick_sorter>;
 constexpr auto sort = sorter{};
 
-// C++17
+// With CTAD
 constexpr auto sort = indirect_adapter(quick_sort);
 ```
 
@@ -23,8 +23,6 @@ Most of the library's *sorter adapters* can store the passed *sorters* in their 
 * If the *sorter adapter* is empty and default-constructible, then it can be converted to any function pointer whose signature matches that of its `operator()`.
 
 It is worth noting that in the current state of things, sorters & adapters are expected to have a `const operator()`, and thus don't play nice with *mutable sorters*. There are plans to properly handle *mutable sorters* in the future: you can track [the corresponding issue][issue-104].
-
-*Changed in version 1.5.0:* adapters can store the sorters they adapt, enabling the use of *stateful sorters*. The overall semantics of sorters and adapters have evolved accordingly.
 
 ## Available sorter adapters
 
@@ -51,34 +49,6 @@ Some sorters in the library already have dedicated algorithms for `std::list` an
 
 An interesting property of dedicated sorting algorithms is that one can craft an algorithm for a structure that holds forward iterators even if the *adapted sorter* is only able to handle bidirectional iterators (*e.g.* `container_aware_adapter<insertion_sorter>` can handle an `std::forward_list` while it default implementation only handles bidirectional iterators).
 
-### `counting_adapter`
-
-```cpp
-#include <cpp-sort/adapters/counting_adapter.h>
-```
-
-***WARNING:** `counting_adapter` is deprecated in version 1.16.0 and removed in version 2.0.0, use [`metrics::comparisons`][metrics-comparisons] instead.*
-
-Unlike usual sorters, `counting_adapter::operator()` does not return `void` but the number of comparisons that have been needed to sort the iterable. It will adapt the comparison function so that it can count the number of comparisons made by any other sorter with a reasonable implementation. The actual number of comparisons needed to sort an iterable can be used as a heuristic in hybrid sorts and may constitute interesting information nevertheless.
-
-The actual counter type can be configured with the template parameter `CountType`, which defaults to `std::size_t` if not specified.
-
-```cpp
-template<
-    typename ComparisonSorter,
-    typename CountType = std::size_t
->
-struct counting_adapter;
-```
-
-Note that this adapter only works with sorters that satisfy the `ComparisonSorter` concept since it needs to adapt a comparison function.
-
-*Changed in version 1.16.0:* `counting_adapter` now honours [`is_probably_branchless_comparison`][branchless-traits] to better represent the branches taken by the analyzed comparison function.
-
-*Deprecated in version 1.16.0*
-
-*Removed in version 2.0.0*
-
 ### `drop_merge_adapter`
 
 ```cpp
@@ -101,8 +71,6 @@ struct drop_merge_adapter;
 ```
 
 Adapting any *sorter* with `drop_merge_adapter` effectively makes it [*Rem*-adaptive][probe-rem], making it a valuable tool to add adaptiveness to existing sorters.
-
-*New in version 1.14.0*
 
 ### `hybrid_adapter`
 
@@ -132,8 +100,6 @@ If `hybrid_adapter` is wrapped into [`stable_adapter`][stable-adapter], it wraps
 
 The *resulting sorter*'s `is_always_stable` is `std::true_type` if and only if every *adapted sorter*'s `is_always_stable` is `std::true_type`. `is_stable` is specialized so that it will return the stability of the called *adapted sorter* with the given parameters. The iterator category of the *resulting sorter* is the most permissive iterator category among the *adapted sorters*.
 
-*Changed in version 1.4.0:* nested `hybrid_adapter<A, hybrid_adapter<B, C>, D>` now unwrap to `hybrid_adapter<A, B, C, D>`.
-
 ### `indirect_adapter`
 
 ```cpp
@@ -144,7 +110,7 @@ This adapter implements an indirect sort: a sorting algorithm that actually sort
 
 Note that `indirect_adapter` provides a rather good exception guarantee: as long as the collection of iterators is being sorted, if an exception is thrown, the collection to sort will remain in its original state. However, it doesn't provide the *strong exception guarantee* since exceptions could still be thrown when the elements are moved to their sorted position.
 
-In C++17 mode, `indirect_adapter` returns the result of the *adapted sorter* if any.
+`indirect_adapter` returns the result of the *adapted sorter* if any.
 
 ```cpp
 template<typename Sorter>
@@ -152,10 +118,6 @@ class indirect_adapter;
 ```
 
 The *resulting sorter* accepts forward iterators, and the iterator category of the *adapted sorter* does not matter. Note that this algorithm performs even fewer move operations than [`low_moves_sorter`][low-moves-sorter], but at the cost of a higher constant factor that may not always be worth it for small collections.
-
-*Changed in version 1.3.0:* `indirect_adapter` now returns the result of the *adapted sorter* in C++17 mode.
-
-*Changed in version 1.8.0:* `indirect_adapter` now accepts forward and bidirectional iterators.
 
 ### `out_of_place_adapter`
 
@@ -165,7 +127,7 @@ The *resulting sorter* accepts forward iterators, and the iterator category of t
 
 This adapter is a straigthforward solution to sort forward iterators or bidirectional iterators fast: it moves the elements of the collection to sort to a buffer, sorts the buffer with the *adapted sorter*, then moves the sorted elements back to the original collection. If memory use isn't an issue it allows to use the fastest random-access sorters to sort any collection.
 
-In C++17 mode, `out_of_place_adapter` returns the result of the *adapted sorter* if any.
+`out_of_place_adapter` returns the result of the *adapted sorter* if any.
 
 ```cpp
 template<typename Sorter>
@@ -173,10 +135,6 @@ class out_of_place_adapter;
 ```
 
 The *resulting sorter* accepts forward iterators, and the iterator category of the *adapted sorter* does not matter.
-
-*New in version 1.2.0*
-
-*Changed in version 1.3.0:* `out_of_place_adapter` now returns the result of the *adapted sorter* in C++17 mode.
 
 ### `schwartz_adapter`
 
@@ -197,8 +155,6 @@ The mechanism used to synchronize the collection of projected objects with the o
 
 *Warning: a sorter wrapped into `schwartz_adapter` is only guaranteed to work if it properly handles proxy iterators.*
 
-*Changed in version 1.3.0:* `schwartz_adapter` now returns the result of the *adapted sorter*.
-
 ### `self_sort_adapter`
 
 ```cpp
@@ -216,7 +172,7 @@ template<typename Sorter>
 struct self_sort_adapter;
 ```
 
-Since it is impossible to guarantee the stability of the `sort` method of a given iterable, the *resulting sorter*'s `is_always_stable` is `std::false_type`. However, [`is_stable`][is-stable] will be `std::true_type` if a container's `stable_sort` is called or if a call to the *adapted sorter* is stable. A special case considers valid calls to `std::list::sort` and `std::forward_list::sort` to be stable.
+Since it is impossible to guarantee the stability of the `sort` method of a given container, the *resulting sorter*'s `is_always_stable` is `std::false_type`. However, [`is_stable`][is-stable] is `std::true_type` when a container's `stable_sort` is called or if a call to the *adapted sorter* is stable. It is special-cased to consider calls to `std::list::sort` and `std::forward_list::sort` to be stable.
 
 ### `small_array_adapter`
 
@@ -248,7 +204,7 @@ using sorter = cppsort::hybrid_adapter<
 >;
 ```
 
-*Warning: this adapter does note take advantage of the C++17 deduction guides.*
+*Warning: this adapter does note take advantage of deduction guides.*
 
 *Warning: this adapter only supports default-constructible stateless sorters.*
 
@@ -281,8 +237,6 @@ struct split_adapter;
 
 Adapting any *sorter* with `split_adapter` effectively makes it [*Rem*-adaptive][probe-rem], making it a valuable tool to add adaptiveness to existing sorters.
 
-*New in version 1.14.0*
-
 ### `stable_adapter`, `make_stable` and `stable_t`
 
 ```cpp
@@ -310,9 +264,7 @@ struct stable_adapter;
 
 `stable_adapter` is the main customization point of those stable sorting facilities, and as such can be specialized to provide stable versions of your own unstable sorters or adapters. **cpp-sort** itself provides `stable_adapter` specializations for the following components:
 
-* [`default_sorter`][default-sorter]
 * [`std_sorter`][std-sorter] (calls [`std::stable_sort`][std-stable-sort] instead of [`std::sort`][std-sort])
-* [`verge_sorter`][verge-sorter]
 * [`hybrid_adapter`][hybrid-adapter]
 * [`self_sort_adapter`][self-sort-adapter]
 * `stable_adapter` itself (automatic unnesting)
@@ -320,7 +272,7 @@ struct stable_adapter;
 
 Specializations of `stable_adapter` must provide an `is_always_stable` member type aliasing [`std::true_type`][std-true-type]. Additionally, they might expose a `type` member type aliasing either the *adapted sorter* or some intermediate sorter which is guaranteed to always be stable (it can also alias the `stable_adapter` specialization itself, but it is generally useless). Its goal is to provide the least nested type that is known to always be stable in order to sometimes skip some template nesting. When present, this `::type` must be constructible from an instance of the *adapted sorter* (note however that `stable_adapter<T>::type` does not have to be constructible from an instance of `stable_adapter<T>`!).
 
-The main `stable_adapter` template uses [`is_stable`][is-stable] when called to check whether the *adapted sorter* produces a stable sorter when called with a given set of parameters. If the call is already stable then th *adapted sorter* is used directly otherwise `make_stable` is used to artificially turn it into a stable sort.
+The main `stable_adapter` template uses [`is_stable`][is-stable] when called to check whether the *adapted sorter* produces a stable sorter when called with a given set of parameters. If the call is already stable then the *adapted sorter* is used directly otherwise `make_stable` is used to artificially turn it into a stable sort.
 
 ![Visual explanation of what stable_adapter does](images/stable_adapter.png)
 
@@ -339,20 +291,24 @@ This little dance sometimes allows to reduce the nesting of function calls and t
 
 ![Visual explanation of what stable_t aliases](images/stable_t.png)
 
-*New in version 1.9.0:* `stable_t` and `stable_adapter<Sorter>::type`
-
 ### `verge_adapter`
 
 ```cpp
 #include <cpp-sort/adapters/verge_adapter.h>
 ```
 
-The complexity analysis is a bit too complicated to be included in this documentation. Additionally, the space and time complexity changes depending on whether the merging algorithm has enough space to run in O(n) time or whether it needs to fall back to an O(n log n) algorithm. Assuming that the *adapted sorter* works in O(n log n) time and O(1) space, the complexity of the *resulting sorter* is as follows:
+Vergesort is a [*Mono*-adaptive][probe-mono] algorithm as long as the size of those runs is greater than *n / log n*; when the runs are smaller, it falls back to the *adapted sorted* to sort them.
+
+The space and time complexities of this adapter change depending on whether the merging algorithm has enough space to run in O(n) time or whether it needs to fall back to an O(n log n) algorithm for merging. Assuming that the *adapted sorter* works in O(n log n) time and O(1) space, the complexity of the *resulting sorter* is as follows:
 
 | Best        | Average     | Worst             | Memory      | Stable      | Iterators     |
 | ----------- | ----------- | ----------------- | ----------- | ----------- | ------------- |
 | n           | n log n     | n log n log log n | n           | No          | Bidirectional |
 | n           | n log n     | n log n           | log n       | No          | Bidirectional |
+
+We can understand that complexity as being bound by either the vergesort optimization layer or, by the *adapted sorter*'s complexity:
+* When vergesort doesn't find big enough runs, the complexity is bound by that of the *adapted sorter*.
+* When it does find big enough runs, the complexity is bound by the merging phase of the optimization layer. In such a case, `inplace_merge` is used to merge the runs: it uses additional memory if any is available, in which case vergesort is O(n log n). If there isn't much extra memory available, it may still require O(log n) extra memory (and thus raise an `std::bad_alloc` if there isn't that much memory available) in which case the complexity falls to O(n log n log log n).
 
 The *resulting sorter* is always unstable, no matter the stability of the *adapted sorter*. It accepts bidirectional ranges.
 
@@ -365,15 +321,10 @@ When wrapped into [`stable_adapter`][stable-adapter], it has a slightly differen
 
 [This page][vergesort-fallbacks] contains benchmarks of vergesort on top of several sorting algorithms, showing that it can be valuable tool to add on top of most sorting algorithms.
 
-*New in version 1.9.0:* explicit specialization for `stable_adapter<verge_sorter>`.
-
-*Changed in version 1.15.0:* `verge_adapter` now supports bidirectional iterators.
-
 
   [branchless-traits]: Miscellaneous-utilities#branchless-traits
   [ctad]: https://en.cppreference.com/w/cpp/language/class_template_argument_deduction
   [cycle-sort]: https://en.wikipedia.org/wiki/Cycle_sort
-  [default-sorter]: Sorters#default_sorter
   [drop-merge-sort]: https://github.com/emilk/drop-merge-sort
   [fixed-size-sorters]: Fixed-size-sorters
   [fixed-sorter-traits]: Sorter-traits#fixed_sorter_traits
@@ -386,8 +337,8 @@ When wrapped into [`stable_adapter`][stable-adapter], it has a slightly differen
   [low-moves-sorter]: Fixed-size-sorters#low_moves_sorter
   [metrics-comparisons]: Metrics#comparisons
   [mountain-sort]: https://github.com/Morwenn/mountain-sort
-  [probe-mono]: Measures-of-presortedness#mono
-  [probe-rem]: Measures-of-presortedness#rem
+  [probe-mono]: Measures-of-disorder#mono
+  [probe-rem]: Measures-of-disorder#rem
   [schwartzian-transform]: https://en.wikipedia.org/wiki/Schwartzian_transform
   [stable-adapter]: Sorter-adapters#stable_adapter-make_stable-and-stable_t
   [self-sort-adapter]: Sorter-adapters#self_sort_adapter
@@ -397,5 +348,4 @@ When wrapped into [`stable_adapter`][stable-adapter], it has a slightly differen
   [std-stable-sort]: https://en.cppreference.com/w/cpp/algorithm/stable_sort
   [std-true-type]: https://en.cppreference.com/w/cpp/types/integral_constant
   [verge-adapter]: Sorter-adapters#verge_adapter
-  [verge-sorter]: Sorters#verge_sorter
   [vergesort-fallbacks]: https://github.com/Morwenn/vergesort/blob/trunk/fallbacks.md

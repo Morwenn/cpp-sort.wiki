@@ -1,4 +1,4 @@
-Fixed-size sorters, sometimes called *fixed sorters* for simplicity are a special kind of sorters designed to sort a fixed number of values. Their `operator()` also takes either an iterable or a pair of iterators as well as an optional comparison and projection functions. Most of the time the end iterator is unused, but future versions of the library may start to use it to optionally perform bound-checking.
+Fixed-size sorters, sometimes called *fixed sorters* for simplicity are a special kind of sorters designed to sort a fixed number of values. Their `operator()` also takes either a range or a pair of iterators as well as an optional comparison and projection functions. Most of the time the end iterator is unused, but future versions of the library may start to use it to optionally perform bound-checking.
 
 Fixed-size sorters are not actual sorters *per se* but class templates that take an `std::size_t` template parameter. Every valid specialization of a fixed-size sorter for a given size yields a "valid" sorter. Several fixed-size sorters have specializations for some sizes only and will trigger a compile-time error when one tries to instantiate a specialization which is not part of the fixed-size sorter's domain (the domain corresponds to the set of valid specializations). Information about fixed-size sorters can be obtained via [`fixed_sorter_traits`][fixed-sorter-traits]. One can also make sure that a given fixed-size sorter is automatically used to sort small fixed-size arrays thanks to [`small_array_adapter`][small-array-adapter].
 
@@ -105,8 +105,6 @@ template<typename DifferenceType=std::ptrdiff_t>
     -> std::array<utility::index_pair<DifferenceType>, /* Number of CEs in the network */>;
 ```
 
-*New in version 1.11.0*
-
 ### `odd_even_merge_network_sorter`
 
 ```cpp
@@ -131,8 +129,6 @@ template<typename DifferenceType=std::ptrdiff_t>
 [[nodiscard]] static constexpr auto index_pairs() noexcept
     -> std::array<utility::index_pair<DifferenceType>, /* Number of CEs in the network */>;
 ```
-
-*New in version 1.11.0*
 
 ### `sorting_network_sorter`
 
@@ -170,28 +166,6 @@ template<typename DifferenceType=std::ptrdiff_t>
 [[nodiscard]] static constexpr auto index_pairs() noexcept
     -> std::array<utility::index_pair<DifferenceType>, /* Number of CEs in the network */>;
 ```
-
-*Changed in version 1.2.0:* sorting 21 inputs requires 100 CEs instead of 101.
-
-*Changed in version 1.3.0:* sorting 23, 24, 25 and 26 inputs respectively require 115, 120, 132 and 139 CEs instead of 116, 121, 133 and 140.
-
-*Changed in version 1.8.0:* sorting 18 inputs requires 77 CEs instead of 78.
-
-*Changed in version 1.10.0:* added `sorting_network_sorter<N>::index_pairs<DifferenceType>`.
-
-*Changed in version 1.13.0:* sorting 21, 22, 23, 25, 27 and 29 inputs respectively require 99, 106, 114, 131, 149 and 164 CEs instead of 100, 107, 115, 132, 150 and 165.
-
-*Changed in version 1.13.1:* sorting 25 inputs requires 130 CEs instead of 131.
-
-*Changed in version 1.13.1:* `index_pair()` is now `[[nodiscard]]` when possible for all `sorting_network_sorter` specializations.
-
-*Changed in version 1.15.0:* new specializations for 33 thru 64 inputs.
-
-*Changed in version 1.15.0:* sorting 27 inputs requires 174 CEs instead of 148.
-
-*Changed in version 1.15.0:* sorting 3 inputs is now stable. Specializations 0, 1, 2 and 3 are marked as stable.
-
-*Changed in version 1.16.0:* sorting 37 and 42 inputs respectively require 240 and 291 CEs instead of 241 and 292.
 
 
   [double-insertion-sort]: Original-research#double-insertion-sort

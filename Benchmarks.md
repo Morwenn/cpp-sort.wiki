@@ -1,10 +1,10 @@
 *Note: this page only benchmarks sorting algorithms under specific conditions. It can be used as a quick guide but if you really need a fast algorithm for a specific use case, you better run your own benchmarks.*
 
 *Last meaningful updates:*
+* *2.0.0 for measures of disorder*
 * *1.16.0 for slow O(n log n) sorts*
 * *1.14.0 for small array sorts*
 * *1.13.1 for unstable random-access sorts, forward sorts, and the expensive move/cheap comparison benchmark*
-* *1.12.0 for measures of presortedness*
 * *1.9.0 otherwise*
 
 Benchmarking is hard and I might not be doing it right. Moreover, benchmarking sorting algorithms highlights that the time needed to sort a collection of elements depends on several things: the type to sort, the size of the collection, the cost of comparing two values, the cost of moving an element, the patterns formed by the distribution of the values in the collection to sort, the type of the collection itself, etc. The aim of this page is to help you choose a sorting algorithm depending on your needs. You can find two main kinds of benchmarks: the ones that compare algorithms against shuffled collections of different sizes, and the ones that compare algorithms against different data patterns for a given collection size.
@@ -15,7 +15,7 @@ All of the graphs on this page have been generated with slightly modified versio
 
 *The latest benchmarks were run on Windows 10 with 64-bit MinGW-w64 g++12.0, with the flags -O3 -march=native -std=c++20.*
 
-# Random-access iterables
+# Random-access collections
 
 Most sorting algorithms are designed to work with random-access iterators, so this section is deemed to be bigger than the other ones. Note that many of the algorithms work better with contiguous iterators; the results for `std::vector` and `std::deque` are probably different.
 
@@ -59,7 +59,7 @@ Pretty much all stable sorts in the library are different flavours of merge sort
 
 These plots highlight a few important things:
 * `spin_sort` consistently beats pretty much anything else.
-* `block_sort` and `grail_sort` in this benchmark run with O(1) extra memory, which makes them decent stable sorting algorithms for their category.
+* `wiki_sort` and `grail_sort` in this benchmark run with O(1) extra memory, which makes them decent stable sorting algorithms for their category.
 * Interestingly `stable_adapter(pdq_sort)` is among the best algorithms, despite the overhead of making `pdq_sort` artificially stable.
 
 ## Slow O(n log n) sorts
@@ -76,7 +76,7 @@ The analysis is pretty simple here:
 * As a result `smooth_sort` and `poplar_sort` beat each other depending on the type of the collection to sort.
 * Slabsort has an unusual graph: even for shuffled data it might end up beating `heap_sort` when the collection becomes big enough.
 
-# Bidirectional iterables
+# Bidirectional collections
 
 Sorting algorithms that handle non-random-access iterators are often second class citizens, but **cpp-sort** still provides a few ones. The most interesting part is that we can see how generic sorting algorithms perform compared to algorithms such as [`std::list::sort`][std-list-sort] which are aware of the data structure they are sorting.
 
@@ -92,14 +92,14 @@ For elements as small as `double`, there are two clear winners here: `drop_merge
 * `quick_sort` and `quick_merge_sort` are good enough contenders when trying to avoid heap memory allocations.
 * `mel_sort` is bad.
 
-# Forward iterables
+# Forward collections
 
 Even fewer sorters can handle forward iterators. `out_of_place_adapter(pdq_sort)` was not included in the patterns benchmark, because it adapts to patterns the same way `pdq_sort` does.
 
 ![Benchmark speed of sorts with increasing size for std::forward_list<double>](https://i.imgur.com/if15kX1.png)
 ![Benchmark sorts over different patterns for std::forward_list<double>](https://i.imgur.com/uF0UzLm.png)
 
-The results are roughly the same than with bidirectional iterables:
+The results are roughly the same than with bidirectional collections:
 * Sorting out-of-place is faster than anything else.
 * [`std::forward_list::sort`][std-forward-list-sort] doesn't scale well when moves are inexpensive.
 * `quick_sort` and `quick_merge_sort` are good enough contenders when trying to avoid heap memory allocations.
@@ -144,13 +144,13 @@ The improvements are not always as clear as in this benchmark, but it shows that
 
 ## Sorting stably without heap memory
 
-Only a few algorithms allow to sort a collection stably without using extra heap memory: `grail_sort` and `block_sort` can accept a fixed-size buffer (possibly of size 0) while `merge_sort` has a fallback algorithm when no heap memory is available.
+Only a few algorithms allow to sort a collection stably without using extra heap memory: `grail_sort` and `wiki_sort` can accept a fixed-size buffer (possibly of size 0) while `merge_sort` has a fallback algorithm when no heap memory is available.
 
 ![Benchmark speed of stable sorts with no heap memory with increasing size for std::vector<double>](https://i.imgur.com/1a64irX.png)
 ![Benchmark speed of stable sorts with no heap memory with increasing size for std::deque<double>](https://i.imgur.com/U5uD8Er.png)
 ![Detail of the previous benchmark](https://i.imgur.com/owUictQ.png)
 
-`merge_sort` is definitely losing this benchmark. Interestingly enough `block_sort` is way better with a fixed buffer of 512 elements while it hardly affects `grail_sort` at all. For `std::deque`, `grail_sort` is almost always the fastest no matter what.
+`merge_sort` is definitely losing this benchmark. Interestingly enough `wiki_sort` is way better with a fixed buffer of 512 elements while it hardly affects `grail_sort` at all. For `std::deque`, `grail_sort` is almost always the fastest no matter what.
 
 ![Benchmark stable sorts with no heap memory over different patterns for std::vector<double>](https://i.imgur.com/74YxCLI.png)
 ![Benchmark stable sorts with no heap memory over different patterns for std::deque<double>](https://i.imgur.com/jqek5Ii.png)
@@ -170,23 +170,23 @@ We can see several trends in these benchmarks, rather consistant across `int` an
 * [`low_comparisons_sorter`][low-comparisons-sorter] is second-best here but has a very limited range.
 * [`selection_sorter`][selection-sorter] and [`low_moves_sorter`][low-moves-sorter] are the worst contenders here. They are both different flavours of selection sorts, and as a results are pretty similar.
 
-# Measures of presortedness
+# Measures of disorder
 
-This benchmark for [measures of presortedness][measures-of-presortedness] is small and only intends to show the cost that these tools might incur. It is not meant to be exhaustive in any way.
+This benchmark for [measures of disorder][Measures-of-disorder] is small and only intends to show the cost that these tools might incur. It is not meant to be exhaustive in any way.
 
-![Benchmark speed of measures of presortedness for increasing size for std::vector<int>](https://i.imgur.com/pjc7zJF.png)
+![Benchmark speed of measures of disorder for increasing size for std::vector<int>](https://i.imgur.com/7QZqe0m.png)
 
 It makes rather easy to see the different groups of complexities:
-* *Run(X)* and *Mono(X)* are obvious O(n) algorithms.
+* *Runs(X)* and *Mono(X)* are obvious O(n) algorithms.
 * *Dis(X)* is a more involved O(n) algorithm.
-* All of the other measures of presortedness run in O(n log n) time.
+* All of the other measures of disorder run in O(n log n) time.
 
 
   [fixed-size-sorters]: Fixed-size-sorters
   [insertion-sorter]: Sorters#insertion_sorter
   [low-comparisons-sorter]: Fixed-size-sorters#low_comparisons_sorter
   [low-moves-sorter]: Fixed-size-sorters#low_moves_sorter
-  [measures-of-presortedness]: Measures-of-presortedness
+  [Measures-of-disorder]: Measures-of-disorder
   [merge-exchange-network-sorter]: Fixed-size-sorters#merge_exchange_network_sorter
   [selection-sorter]: Sorters#selection_sorter
   [sorting-network-sorter]: Fixed-size-sorters#sorting_network_sorter

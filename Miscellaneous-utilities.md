@@ -18,8 +18,6 @@ struct adapter_storage;
 
 The usual way to use it when implementing a *sorter adapter* is to make said adapter inherit from `adapter_storage<Sorter>` and to feed it a copy of the *original sorter*. Then either `get()` or `operator()` can be used to correctly call the wrapped sorter.
 
-*New in version 1.5.0*
-
 ### `apply_permutation`
 
 ```cpp
@@ -33,15 +31,13 @@ The algorithm requires both the elements range and the indices range to be mutab
 ```cpp
 template<typename RandomAccessIterator1, typename RandomAccessIterator2>
 auto apply_permutation(RandomAccessIterator1 first, RandomAccessIterator1 last,
-                        RandomAccessIterator2 indices_first, RandomAccessIterator2 indices_last)
+                       RandomAccessIterator2 indices_first, RandomAccessIterator2 indices_last)
     -> void;
 
-template<typename RandomAccessIterable1, typename RandomAccessIterable2>
-auto apply_permutation(RandomAccessIterable1&& iterable, RandomAccessIterable2&& indices)
+template<typename RandomAccessRange1, typename RandomAccessRange2>
+auto apply_permutation(RandomAccessRange1&& range, RandomAccessRange2&& indices)
     -> void;
 ```
-
-*New in version 1.14.0*
 
 ### `as_comparison` and `as_projection`
 
@@ -64,12 +60,6 @@ constexpr auto as_comparison(Function&& func)
 ```
 
 When the object passed to `as_comparison` or `as_projection` is a [*transparent function object*][transparent-func], then the object returned by those functions will also be *transparent*.
-
-*Changed in version 1.7.0:* `as_comparison` and `as_projection` accept any *Callable*.
-
-*Changed in version 1.7.0:* the object returned by `as_projection` inherits from `projection_base`.
-
-*Changed in version 1.13.0:* the objects returned by `as_comparison` and `as_projection` are now conditionally [*transparent*][transparent-func].
 
 ### `as_function`
 
@@ -125,10 +115,6 @@ This trait tells whether the projection function `Projection` is likely to gener
 
 These traits can be specialized for user-defined types. If one of the traits is specialized to consider that a user-defined type is likely to be branchless with a comparison/projection function, cv-qualified and reference-qualified versions of the same user-defined type will also be considered to produce branchless code when compared/projected with the same function.
 
-*Changed in version 1.9.0:* conditional support for [`std::ranges::less`][std-ranges-less] and [`std::ranges::greater`][std-ranges-greater].
-
-*Changed in version 1.9.0:* conditional support for [`std::identity`][std-identity].
-
 ### Buffer providers
 
 ```cpp
@@ -157,9 +143,9 @@ This buffer provider allocates on the heap a number of elements depending on a g
 #include <cpp-sort/utility/functional.h>
 ```
 
-***WARNING:** `utility::identity` is removed in version 2.0.0, use `std::identity` instead.*
+***WARNING:** `utility::identity` is removed in version 3.0.0, use `std::identity` instead.*
 
-This header provides the class `projection_base` and the mechanism used to compose projections with `operator|`. See [Chainable projections][chainable-projections] for more information.
+This header provides the class template `projection_base` and the mechanism used to compose projections with `operator|`. See [Chainable projections][chainable-projections] for more information.
 
 Also available in this header, the struct `identity` is a function object that can type any value of any movable type and return it as is. It is used as a default for every projection parameter in the library so that sorters view the values as they are by default, without a modification.
 
@@ -181,7 +167,7 @@ Another simple yet very handy projection available in the header is `indirect`: 
 
 ```cpp
 struct indirect:
-    projection_base
+    projection_base<indirect>
 {
     template<typename T>
     constexpr auto operator()(T&& indirect_value)
@@ -200,7 +186,7 @@ This header also provides additional function objects implementing basic unary o
 
 All of those function objects inherit from `projection_base` and are [*transparent function objects*][transparent-func].
 
-Since C++17, the following utility is also available when some level of micro-optimization is needed:
+The following utility is also available when some level of micro-optimization is needed:
 
 ```cpp
 template<auto Function>
@@ -223,23 +209,13 @@ This utility is modeled after [`std::integral_constant`][std-integral-constant],
 
 `is_probably_branchless_comparison` and `is_probably_branchless_projection` will correspond to `std::true_type` if the wrapped `Function` also gives `std::true_type`. Moreover, you can even specialize these traits for specific `function_constant` instanciations if you need even more performance.
 
-*Warning: `function_constant` is only available since C++17.*
-
-*New in version 1.7.0:* `projection_base` and chainable projections.
-
-*Changed in version 1.9.0:* `std::identity` is now also supported wherever the library has special behavior for `utility::identity`.
-
-*Changed in version 1.13.0:* `half`, `log` and `sqrt` are now [*transparent function objects*][transparent-func].
-
-*New in version 1.14.0:* `indirect`.
-
 ### `iter_move` and `iter_swap`
 
 ```cpp
 #include <cpp-sort/utility/iter_move.h>
 ```
 
-***WARNING:** this header is removed in version 2.0.0, use `mstd::iter_move` and `mstd::iter_swap` instead.*
+***WARNING:** this header is removed in version 3.0.0, use `mstd::iter_move` and `mstd::iter_swap` instead.*
 
 The functions `iter_move` and `iter_swap` are equivalent to the same functions as proposed by [P0022][p0022]: utility functions intended to be used with ADL to handle proxy iterators among other things. An algorithm can use them instead of `std::move` and possibly ADL-found `swap` to handle tricky classes such as `std::vector<bool>`.
 
@@ -256,39 +232,6 @@ constexpr auto iter_swap(Iterator lhs, Iterator rhs)
 ```
 
 *NOTE:* while both overloads are marked as `constexpr`, the generic version of `iter_swap` might use `std::swap`, which is not `constexpr` before C++20.
-
-*Changed in version 1.10.0:* generic `iter_move` and `iter_swap` overloads are now marked as `constexpr`.
-
-### `make_integer_range`
-
-```cpp
-#include <cpp-sort/utility/make_integer_range.h>
-```
-
-***WARNING:** `make_integer_range` and `make_index_range` are deprecated in version 1.8.0 and removed in version 2.0.0.*
-
-The class template `make_integer_range` can be used wherever an [`std::integer_sequence`][std-integer-sequence] can be used. An `integer_range` takes a type template parameter that shall be an integer type, then three integer template parameters which correspond to the beginning of the range, the end of the range and the « step ».
-
-```cpp
-template<
-    typename Integer,
-    Integer Begin,
-    Integer End,
-    Integer Step = 1
->
-using make_integer_range = /* implementation-defined */;
-```
-
-`make_index_range` is a specialization of `integer_range` for `std::size_t`.
-
-```cpp
-template<
-    std::size_t Begin,
-    std::size_t End,
-    std::size_t Step = 1u
->
-using make_index_range = make_integer_range<std::size_t, Begin, End, Step>;
-```
 
 ### Metrics tools
 
@@ -317,9 +260,9 @@ public:
     metric(metric&&) = default;
 
     constexpr explicit metric(const T& value)
-        noexcept(std::is_nothrow_copy_constructible<T>::value);
+        noexcept(std::is_nothrow_copy_constructible_v<T>);
     constexpr explicit metric(T&& value)
-        noexcept(std::is_nothrow_move_constructible<T>::value);
+        noexcept(std::is_nothrow_move_constructible_v<T>);
 
     ////////////////////////////////////////////////////////////
     // Accessors
@@ -336,19 +279,19 @@ public:
     metric& operator=(metric&&) = default;
 
     constexpr auto operator=(const T& other)
-        noexcept(std::is_nothrow_copy_assignable<T>::value)
+        noexcept(std::is_nothrow_copy_assignable_v<T>)
         -> metric&;
     constexpr auto operator=(T&& other)
-        noexcept(std::is_nothrow_move_assignable<T>::value)
+        noexcept(std::is_nothrow_move_assignable_v<T>)
         -> metric&;
 
     template<typename U>
     constexpr auto operator=(const metric<U, Tag>& other)
-        noexcept(std::is_nothrow_assignable<T&, const U&>::value)
+        noexcept(std::is_nothrow_assignable_v<T&, const U&>)
         -> metric&;
     template<typename U>
     constexpr auto operator=(metric<U, Tag>&& other)
-        noexcept(std::is_nothrow_assignable<T&, U>::value)
+        noexcept(std::is_nothrow_assignable_v<T&, U>)
         -> metric&;
 
     ////////////////////////////////////////////////////////////
@@ -424,19 +367,15 @@ auto m = get<foo_tag>(mm);
 
 `utility::metrics` is still mostly experimental and unused in the rest of the library. As such this documentation is voluntarily thin.
 
-*New in version 1.15.0*
-
 ### `size`
 
 ```cpp
 #include <cpp-sort/utility/size.h>
 ```
 
-***WARNING:** this header is removed in version 2.0.0, use `mstd::distance` instead.*
+***WARNING:** this header is removed in version 3.0.0, use `mstd::distance` instead.*
 
-`size` is a function that can be used to get the size of an iterable. It is equivalent to the C++17 function [`std::size`][std-size] but has an additional tweak so that, if the iterable is not a fixed-size C array and doesn't have a `size` method, it calls `std::distance(std::begin(iter), std::end(iter))` on the iterable. Therefore, this function can also be used for `std::forward_list` as well as some implementations of ranges.
-
-*Changed in version 1.12.1:* `utility::size()` now also works for collections that only provide non-`const` `begin()` and `end()`.
+`size` is a function that can be used to get the size of a container. It is equivalent to [`std::size`][std-size] but has an additional tweak so that, if the container is not a fixed-size C array and doesn't have a `size` method, it calls `std::distance(std::begin(cont), std::end(cont))` on the container. Therefore, this function can also be used for `std::forward_list` as well as some views.
 
 ### `sorted_indices`
 
@@ -454,8 +393,6 @@ auto indices = get_sorted_indices_for(vec);
 ```
 
 When the collection contains *equivalent elements*, the order of their indices in the result depends on the sorter being used. However that order should be consistent across all stable sorters. `sorted_indices` follows the [`is_stable` protocol][is-stable], so the trait can be used to check whether the indices of *equivalent elements* appear in a stable order in the result.
-
-*New in version 1.14.0*
 
 ### `sorted_iterators`
 
@@ -479,8 +416,6 @@ for (auto it: iterators) {
 It can be thought of as a kind of sorted view of the passed collection - as long as said collection does not change. It can be useful when the order of the original collection must be preserved, but operations have to be performed on the sorted collection.
 
 When the collection contains *equivalent elements*, the order of the corresponding iterators in the result depends on the sorter being used. However that order should be consistent across all stable sorters. `sorted_iterators` follows the [`is_stable` protocol][is-stable], so the trait can be used to check whether the iterators to *equivalent elements* appear in a stable order in the result.
-
-*New in version 1.14.0*
 
 ### Sorting network tools
 
@@ -531,36 +466,12 @@ auto swap_index_pairs_force_unroll(RandomAccessIterator first,
 
 `swap_index_pairs` loops over the index pairs in the simplest fashion and calls the compare-exchange operations in the simplest possible way. `swap_index_pairs_force_unroll` is a best effort function trying to achieve the same job by unrolling the loop over indices the best it can - a perfect unrolling is thus attempted, but never guaranteed, which might or might result in faster runtime and/or increased binary size.
 
-*New in version 1.11.0*
-
-### `static_const`
-
-```cpp
-#include <cpp-sort/utility/static_const.h>
-```
-
-***WARNING:** `utility::static_const` is removed in version 2.0.0, use [`inline` variables][inline-variables] instead.*
-
-`static_const` is a tiny utility used to instantiate function objects (for example sorters) and expose a single global instance to users of the library while avoiding ODR problems. It is taken straight from [Range-v3][range-v3]. The general pattern to instantiate function objects is as follows:
-
-```cpp
-namespace
-{
-    constexpr auto&& awesome_sort
-        = cppsort::utility::static_const<awesome_sorter>::value;
-}
-```
-
-You can read more about this instantiation pattern in [this article][eric-niebler-static-const] by Eric Niebler.
-
 
   [apply-permutation]: Miscellaneous-utilities#apply_permutation
   [chainable-projections]: Chainable-projections
   [callable]: https://en.cppreference.com/w/cpp/named_req/Callable
   [ebo]: https://en.cppreference.com/w/cpp/language/ebo
-  [eric-niebler-static-const]: https://ericniebler.com/2014/10/21/customization-point-design-in-c11-and-beyond/
   [fixed-size-sorters]: Fixed-size-sorters
-  [inline-variables]: https://en.cppreference.com/w/cpp/language/inline
   [is-stable]: Sorter-traits#is_stable
   [metrics]: Metrics
   [numpy-argsort]: https://numpy.org/doc/stable/reference/generated/numpy.argsort.html

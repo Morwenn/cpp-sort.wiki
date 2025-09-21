@@ -22,7 +22,7 @@ Obviously such a trick does not guarantee a O(n log n) runtime for the resulting
 
 ### Hyrum's law
 
-An arguably more useful use for a `randomizing_adapter` would be to avoid becoming a victim of [Hyrum's law][hyrums-law].
+An arguably more compelling use case for `randomizing_adapter` would be to avoid becoming a victim of [Hyrum's law][hyrums-law].
 
 > With a sufficient number of users of an API,
 > it does not matter what you promise in the contract:
@@ -31,7 +31,7 @@ An arguably more useful use for a `randomizing_adapter` would be to avoid becomi
 
 Danila Kutenin rightfully mentions that [changing `std::sort` is harder than meets the eye][changing-std-sort], the main reason being that pieces of code accidentally rely on the observable yet not guaranteed properties of [`std::sort`][std-sort], namely the order of *equivalent elements*. The article gives [golden tests][golden-tests] as an example of things that might break when changing a sorting algorithm.
 
-In order to make it less likely for users to rely on the order of *equivalent elements*, the author proposes to shuffle the collection prior to sorting it debug mode. This makes the order of *equivalent elements* non deterministic, which in turns can purposefuly break code accidentally relying on this order.
+In order to make it less likely for users to rely on the order of *equivalent elements*, the author proposes to shuffle the collection prior to sorting it in debug mode. This makes the order of *equivalent elements* non-deterministic, which in turn can purposefuly break a piece code that accidentally relies on this specific order.
 
 It might seem at first that **cpp-sort**'s algorithms are not vulnerable to such changes since the name of the algorithm is part of sorter's name, but the truth is that their implementation still changes, and a user of the library might still want to swap a sorter for another one and suffer the same fate.
 
@@ -72,20 +72,20 @@ When possible, a proper *sorter adapter* is expected to be callable with the sam
 
 ## Returned value
 
-There is currently no strict rule about what a sorter adapter should return (this is actually a [open design issue][issue-134]), though the general wisdom is that an adapter should transparently provide as many features as the sorter it adapts when it reasonably can. The idea is that replacing the sorter by its wrapped counterpart should be easy.
+There is currently no strict rule about what a *sorter adapter* should return (this is actually a [open design issue][issue-134]), though the general wisdom is that an adapter should transparently provide as many features as the sorter it adapts when it reasonably can. The idea is that replacing the sorter by its wrapped counterpart should be easy.
 
 We don't have a specific use for the return channel of `randomizing_adapter` and it is simple to make it transitively return whatever the wrapped sorter returns - and even convenient -, so I decided to do just that.
 
 ## Construction
 
-A sorter adapter should be exmplicitly constructible from an instance of the sorter it adapts, so we need to give it appropriate constructors:
+A sorter adapter should be explicitly constructible from an instance of the sorter it adapts, so we need to give it appropriate constructors:
 
 ```cpp
 randomizing_adapter() = default;
 constexpr explicit randomizing_adapter(Sorter) {}
 ```
 
-It might seem useless since our adapter does not store an instance of the sorter it wraps, but it adds expressiveness with C++17 [class template argument deduction][ctad]:
+It might seem useless since our adapter does not store an instance of the sorter it wraps, but it adds expressiveness with [class template argument deduction][ctad]:
 
 ```cpp
 auto sort = randomizing_adapter(cppsort::poplar_sorter);
@@ -93,7 +93,7 @@ auto sort = randomizing_adapter(cppsort::poplar_sorter);
 
 ## `utility::adapter_storage`
 
-As previously mentioned, our `randomizing_adapter` currently does not store the adapted sorter even though it might be desirable since sorters can be stateful. **cpp-sort** provides the class template [`utility::adapter_storage`][adapter-storage] that adapters can inherit from to take care of storing a sorter instance.
+As previously mentioned, our `randomizing_adapter` currently does not store the *adapted sorter* even though it might be desirable since sorters can be stateful. **cpp-sort** provides the class template [`utility::adapter_storage`][adapter-storage] that adapters can inherit from to take care of storing a sorter instance.
 
 ```cpp
 template<typename Sorter>
@@ -120,17 +120,17 @@ struct randomizing_adapter:
 
 `adapter_storage<Sorter>` is constructed with an instance of `Sorter` and has value semantics: it holds a copy of the sorter, not a reference to it. The stored sorter can be accessed via the `get()` method.
 
-It is special-cased for empty sorters: when constructed with one, it doesn't store it and instead default-constructs a new instance when `get()` is called. The lack of storage allows the adapter to be converted to a function pointer when it stores an empty sorter.
+It is special-cased for empty sorters: when constructed with one, it doesn't store it and instead default-constructs a new instance when `get()` is called. The absence of storage allows the adapter to be converted to a function pointer when it stores an empty sorter.
 
 ## Polishing it a bit
 
 `randomizing_adapter` is already usable as is, but it can still benefit from small improvements like those we gave to `bubble_sorter` [in the other tutorial][writing-a-bubble-sorter]:
-* Add an `operator()` overload accepting an iterable to benefit from O(1) `.size()` functions.
+* Add an `operator()` overload accepting a range to benefit from containers that provide a O(1) `.size()` function.
 * Add a `static_assert` to make it clear when it isn't given random-access iterators.
 
 ## Conclusion
 
-We have seen how to write a simple sorter adapter which gives users the option to harden their code against Hyrum's law in a more granular fashion that simply sticking a macro in every sorter.
+We have seen how to write a simple sorter adapter which gives users the option to harden their code against Hyrum's law in a more granular fashion than simply sticking a macro in every sorter.
 
 This one was pretty straightforward, but writing adapters can occasionally be much more challenging. Good adapters can ideally replace the sorter they wrap without effort, and there's generally more to it than meets the eye.
 
@@ -150,5 +150,6 @@ The full implementation can be found in the `examples` folder.
   [sorter-adapters]: Sorter-adapters
   [sorter-facade]: Sorter-facade
   [sorter-traits]: Sorter-traits#sorter_traits
+  [std-sort]: https://en.cppreference.com/w/cpp/algorithm/sort.html
   [writing-a-sorter]: Writing-a-sorter
   [writing-a-bubble-sorter]: Writing-a-bubble_sorter
